@@ -59,6 +59,10 @@ from app.schemas.recommendations import (
 from app.services.filters import Filters
 
 logger = logging.getLogger(__name__)
+
+# Fields the user owns after a recommendation is generated. Regenerating must
+# never overwrite them, or triage work (status, owner, target date, notes) is lost.
+USER_MANAGED_FIELDS = ("status", "owner", "target_completion_date", "notes")
 from app.services.scope import (
     data_range,
     order_scope,
@@ -2558,11 +2562,19 @@ def _upsert_recommendations(db: Session, recommendations: List[Dict]) -> None:
         if existing:
             rec["id"] = existing.id
             for k, v in rec.items():
-                if k not in ("id", "created_at") and k in valid_columns:
-                    if k == "explanation" and v is not None:
-                        setattr(existing, k, v.json() if hasattr(v, "json") else str(v))
-                    else:
-                        setattr(existing, k, v)
+                # Keep what the user set: status, owner, target date and notes.
+                if k in USER_MANAGED_FIELDS or k in ("id", "created_at"):
+                    continue
+                if k not in valid_columns:
+                    continue
+                if k == "explanation" and v is not None:
+                    setattr(existing, k, v.json() if hasattr(v, "json") else str(v))
+                else:
+                    setattr(existing, k, v)
+            # Return the stored values so the response matches the database.
+            for k in USER_MANAGED_FIELDS:
+                if k in rec and k in valid_columns:
+                    rec[k] = getattr(existing, k)
         else:
             rec_id = f"rec-{next_num:04d}"
             next_num += 1

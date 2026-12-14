@@ -137,7 +137,7 @@ status — no destructive global actions.
 | Data access | SQLAlchemy 2.0 ORM + Core, SQLite (PostgreSQL-compatible URLs) |
 | Analytics | pandas 2.1, NumPy 1.26, scikit-learn 1.5 (RFM/quantile scoring support) |
 | Reporting | ReportLab 4.2 (PDF), openpyxl 3.1 (Excel), stdlib csv/json |
-| Testing | pytest 8.3 (224 tests), httpx + FastAPI TestClient; TypeScript `tsc --noEmit` |
+| Testing | pytest 8.3 (225 tests), httpx + FastAPI TestClient; TypeScript `tsc --noEmit` |
 | Tooling | `dev.sh` one-command dev stack; Vite proxy `/api` → `127.0.0.1:8000` |
 
 No paid services, no external API keys and no cloud dependency are required to run the demo.
@@ -303,7 +303,7 @@ npm install
   does not import it at run time. Use this version: older 3.0.x pins are not on PyPI, so
   `pip install` fails.
 - All backend pins are exact. `pip install -r requirements.txt` and `npm install` install
-  everything the build and the 224 tests need; no extra packages are required.
+  everything the build and the 225 tests need; no extra packages are required.
 
 ### Environment
 
@@ -418,9 +418,9 @@ source .venv/bin/activate
 python -m pytest tests/ -v
 ```
 
-14 test modules plus shared fixtures (`tests/conftest.py`) covering services, accounting
+15 test modules plus shared fixtures (`tests/conftest.py`) covering services, accounting
 rules, filters, API contracts, recommendations and report generation. Last verified run:
-**224 tests passed** in ~10 s on a freshly seeded database (a re-run on a warm one
+**225 tests passed** in ~10 s on a freshly seeded database (a re-run on a warm one
 takes ~7 s).
 
 ### Frontend (TypeScript + build)
@@ -531,7 +531,7 @@ venturex/
 │   │   ├── schemas/       # Pydantic models
 │   │   ├── services/      # business logic per module
 │   │   └── main.py        # FastAPI app
-│   ├── tests/             # 224 pytest tests, 14 modules
+│   ├── tests/             # 225 pytest tests, 15 modules
 │   ├── data/              # SQLite database (generated)
 │   ├── reports/           # generated report files
 │   └── requirements.txt
