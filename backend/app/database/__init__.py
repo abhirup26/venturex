@@ -7,17 +7,14 @@ SQLAlchemy/asyncpg implementation without touching routes or services.
 """
 
 import sqlite3
-from pathlib import Path
-
-from app.database.models import model_classes  # noqa: F401
-
 
 from app.core.config import settings
+from app.database.models import model_classes  # noqa: F401
 
-DB_DIR = Path(__file__).resolve().parents[2] / "data"
 # Follow VENTUREX_DATABASE_URL so the test suite (and any override) uses its own
 # database file instead of the development one.
 DB_PATH = settings.sqlite_file_path
+DB_DIR = DB_PATH.parent
 
 
 def get_connection(autocommit: bool = False) -> sqlite3.Connection:

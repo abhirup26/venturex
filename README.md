@@ -468,6 +468,8 @@ The project is **deployment-ready but not deployed**. Nothing below is claimed a
    - `VENTUREX_DATABASE_URL` — SQLite on a Render disk works for a demo; the free tier has an
      **ephemeral filesystem**, so data resets on redeploy unless a persistent disk is attached
      (paid). Use PostgreSQL for anything durable.
+   - `VENTUREX_REPORTS_DIR` — folder for generated report files (default `backend/reports`).
+     Point it at a persistent disk if you want downloads to survive a redeploy.
    - `VENTUREX_CORS_ORIGINS=https://<your-frontend>.vercel.app`
 5. Free-tier limits: services sleep after inactivity (cold start of tens of seconds) and
    monthly instance hours are capped.

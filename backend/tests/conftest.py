@@ -51,7 +51,6 @@ def _temporary_database() -> Iterator[Path]:
     assert active == TEST_DB.resolve(), (
         f"tests are pointed at {active}, not the temporary copy {TEST_DB.resolve()}"
     )
-    assert active != (BACKEND_ROOT / "data" / "venturex.db").resolve()
 
     from app.services import reports_service
 

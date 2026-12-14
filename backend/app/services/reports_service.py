@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional
 from sqlalchemy.orm import Session
 
 from app.analytics.queries import city_totals, category_totals, revenue_series
+from app.core.config import settings
 from app.database.sa_models import City, Customer, Order
 from app.services import (
     customer_service,
@@ -46,10 +47,7 @@ logger = logging.getLogger(__name__)
 
 # Report storage directory. VENTUREX_REPORTS_DIR overrides it; the test suite
 # points it at a temporary folder so a test run writes no files into the project.
-DEFAULT_REPORTS_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "reports"
-)
-REPORTS_DIR = os.environ.get("VENTUREX_REPORTS_DIR") or DEFAULT_REPORTS_DIR
+REPORTS_DIR = settings.reports_dir
 os.makedirs(REPORTS_DIR, exist_ok=True)
 
 # Report history store (in-memory for demo; in production would be DB-backed)
