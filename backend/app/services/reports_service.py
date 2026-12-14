@@ -44,8 +44,12 @@ from app.schemas.reports import REPORT_TEMPLATES
 
 logger = logging.getLogger(__name__)
 
-# Report storage directory
-REPORTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "reports")
+# Report storage directory. VENTUREX_REPORTS_DIR overrides it; the test suite
+# points it at a temporary folder so a test run writes no files into the project.
+DEFAULT_REPORTS_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "reports"
+)
+REPORTS_DIR = os.environ.get("VENTUREX_REPORTS_DIR") or DEFAULT_REPORTS_DIR
 os.makedirs(REPORTS_DIR, exist_ok=True)
 
 # Report history store (in-memory for demo; in production would be DB-backed)

@@ -12,8 +12,12 @@ from pathlib import Path
 from app.database.models import model_classes  # noqa: F401
 
 
+from app.core.config import settings
+
 DB_DIR = Path(__file__).resolve().parents[2] / "data"
-DB_PATH = DB_DIR / "venturex.db"
+# Follow VENTUREX_DATABASE_URL so the test suite (and any override) uses its own
+# database file instead of the development one.
+DB_PATH = settings.sqlite_file_path
 
 
 def get_connection(autocommit: bool = False) -> sqlite3.Connection:

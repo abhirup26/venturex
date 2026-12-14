@@ -31,8 +31,12 @@ TEST_DB = _TEMP_DIR / SOURCE_DB.name
 for source in SOURCE_DB.parent.glob(SOURCE_DB.name + "*"):
     shutil.copy2(source, _TEMP_DIR / source.name)
 
+# Generated report files go to the temp folder too, not to backend/reports/.
+TEST_REPORTS_DIR = _TEMP_DIR / "reports"
+
 # Must be set before app.core.config (and therefore app.main) is imported.
 os.environ["VENTUREX_DATABASE_URL"] = f"sqlite:///{TEST_DB}"
+os.environ["VENTUREX_REPORTS_DIR"] = str(TEST_REPORTS_DIR)
 
 from fastapi.testclient import TestClient  # noqa: E402  - after the env var above
 
@@ -48,6 +52,13 @@ def _temporary_database() -> Iterator[Path]:
         f"tests are pointed at {active}, not the temporary copy {TEST_DB.resolve()}"
     )
     assert active != (BACKEND_ROOT / "data" / "venturex.db").resolve()
+
+    from app.services import reports_service
+
+    reports_dir = Path(reports_service.REPORTS_DIR).resolve()
+    assert reports_dir == TEST_REPORTS_DIR.resolve(), (
+        f"reports go to {reports_dir}, not the temporary folder {TEST_REPORTS_DIR.resolve()}"
+    )
     yield TEST_DB
     shutil.rmtree(_TEMP_DIR, ignore_errors=True)
 
