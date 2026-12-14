@@ -1,13 +1,55 @@
-"""Shared pytest fixtures for the Part 3 API tests."""
+"""Shared pytest fixtures for the Part 3 API tests.
 
+The suite never touches the development database. Before the app or its settings
+are imported, this file copies ``backend/data/venturex.db`` (and any SQLite
+journal files) into a temporary folder and points ``VENTUREX_DATABASE_URL`` at
+the copy. Tests can then write freely; the copy is deleted when the session ends.
+"""
+
+import os
+import shutil
 import sqlite3
+import tempfile
+from pathlib import Path
 from typing import Iterator
 
 import pytest
-from fastapi.testclient import TestClient
 
-from app.core.config import settings
-from app.main import app
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
+SOURCE_DB = BACKEND_ROOT / "data" / "venturex.db"
+
+if not SOURCE_DB.exists():
+    raise RuntimeError(
+        f"Test database not found at {SOURCE_DB}. "
+        "Run `python -m app.database.init_db init` in backend/ first."
+    )
+
+# One temp folder per test session; removed by _temporary_database at the end.
+_TEMP_DIR = Path(tempfile.mkdtemp(prefix="venturex-tests-"))
+TEST_DB = _TEMP_DIR / SOURCE_DB.name
+
+for source in SOURCE_DB.parent.glob(SOURCE_DB.name + "*"):
+    shutil.copy2(source, _TEMP_DIR / source.name)
+
+# Must be set before app.core.config (and therefore app.main) is imported.
+os.environ["VENTUREX_DATABASE_URL"] = f"sqlite:///{TEST_DB}"
+
+from fastapi.testclient import TestClient  # noqa: E402  - after the env var above
+
+from app.core.config import settings  # noqa: E402
+from app.main import app  # noqa: E402
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _temporary_database() -> Iterator[Path]:
+    """Fail loudly if the suite is not using the temporary copy, then clean up."""
+    active = Path(settings.sqlite_file_path).resolve()
+    assert active == TEST_DB.resolve(), (
+        f"tests are pointed at {active}, not the temporary copy {TEST_DB.resolve()}"
+    )
+    assert active != (BACKEND_ROOT / "data" / "venturex.db").resolve()
+    yield TEST_DB
+    shutil.rmtree(_TEMP_DIR, ignore_errors=True)
 
 
 @pytest.fixture(scope="session")
