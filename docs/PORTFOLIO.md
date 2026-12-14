@@ -40,7 +40,7 @@ would need before it can act", not as a product that improved a metric.
 
 **Stack:** React 18 with TypeScript 5.7, Vite 6, Tailwind 3.4 and Recharts 2.15; FastAPI 0.115 +
 SQLAlchemy 2.0 + Pydantic v2; SQLite; pandas 2.1 and NumPy 1.26; ReportLab 4.2 and openpyxl 3.1
-for exports; pytest 8.3 for 224 API and business-rule tests.
+for exports; pytest 8.3 for 225 API and business-rule tests.
 
 ---
 
@@ -64,7 +64,7 @@ Use three to five of these, chosen to match the role you are applying for.
 - **Delivered an eight-template reporting engine** producing PDF (ReportLab), multi-sheet Excel
   (openpyxl), CSV and JSON exports of the same computed metrics, with preview, download,
   history, deletion and a path-traversal-safe download contract.
-- **Established test coverage of 224 pytest cases** across analytics, accounting rules,
+- **Established test coverage of 225 pytest cases** across analytics, accounting rules,
   filters, API contracts and report generation, and a TypeScript-clean React build
   (`tsc --noEmit` + Vite production bundle).
 
