@@ -1,0 +1,30 @@
+# VentureX backend dependencies
+# Install with: pip install -r requirements.txt
+
+# Web framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.3
+pydantic-settings==2.10.1
+python-multipart==0.0.9
+
+# Database
+SQLAlchemy==2.0.58
+
+# Analytics
+pandas==2.1.4
+numpy==1.26.4
+scikit-learn==1.5.2
+python-dateutil==2.9.0
+chardet==5.0.0
+
+# Report generation (Part 11)
+openpyxl==3.1.4
+reportlab==4.2.0
+
+# Testing (Part 3)
+pytest==8.3.4
+httpx==0.28.1
+
+# PDF verification (optional, local QA only)
+pypdf==3.17.4

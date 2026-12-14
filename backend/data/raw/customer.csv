@@ -1,0 +1,501 @@
+0,1,2,3,4,5,6,7,8,9,10,11,12,13
+1,CUST-0001,Myra Taylor,cust-0001@outlook.com,10,2025-06-05,Potential Loyalists,547,8,1145.72,2245.62,high,1,2024-01-01
+2,CUST-0002,Mohammed Thompson,cust-0002@gmail.com,1,2026-09-15,Potential Loyalists,80,12,2351.16,5736.82,high,1,2024-01-01
+3,CUST-0003,Sara Allen,cust-0003@hotmail.com,4,2023-12-29,Potential Loyalists,1071,7,1269.97,2336.74,medium,1,2024-01-01
+4,CUST-0004,Sara Biswas,cust-0004@hotmail.com,2,2024-08-26,New Customers,830,4,751.74,1112.58,high,1,2024-01-01
+5,CUST-0005,Zain Varma,cust-0005@yahoo.com,8,2024-03-01,Loyal Customers,1008,17,3262.93,9919.31,medium,1,2024-01-01
+6,CUST-0006,Myra Baker,cust-0006@gmail.com,4,2025-08-27,Potential Loyalists,464,12,3043.29,7425.62,low,1,2024-01-01
+7,CUST-0007,Suresh Rao,cust-0007@icloud.com,8,2024-01-27,Champions,1042,22,3288.46,11970.0,low,1,2024-01-01
+8,CUST-0008,Kian Perez,cust-0008@hotmail.com,5,2024-04-26,New Customers,952,2,395.67,490.63,high,1,2024-01-01
+9,CUST-0009,Meena Martinez,cust-0009@yahoo.com,5,2025-07-20,Potential Loyalists,502,9,1602.14,3332.44,medium,1,2024-01-01
+10,CUST-0010,Aanya Torres,cust-0010@yahoo.com,10,2023-01-25,Loyal Customers,1409,19,3474.18,11395.31,medium,1,2024-01-01
+11,CUST-0011,Fatima Sharma,cust-0011@gmail.com,5,2026-04-24,Potential Loyalists,224,11,1778.07,4125.11,low,1,2024-01-01
+12,CUST-0012,Zoya Anderson,cust-0012@yahoo.com,3,2024-04-01,Potential Loyalists,977,7,1749.29,3218.7,medium,1,2024-01-01
+13,CUST-0013,Mohammed Mukherjee,cust-0013@yahoo.com,9,2023-02-19,At Risk,1384,8,1497.62,2935.33,high,1,2024-01-01
+14,CUST-0014,Zara Torres,cust-0014@outlook.com,4,2024-08-27,New Customers,829,1,181.73,203.53,high,1,2024-01-01
+15,CUST-0015,Ishaan Lewis,cust-0015@outlook.com,4,2025-08-06,New Customers,485,2,434.32,538.55,medium,1,2024-01-01
+16,CUST-0016,Aadhya Chatterjee,cust-0016@yahoo.com,10,2023-07-23,Champions,1230,22,3945.33,14361.0,medium,1,2024-01-01
+17,CUST-0017,Ahmed Jackson,cust-0017@hotmail.com,5,2025-05-31,Potential Loyalists,552,10,2101.68,4623.69,medium,1,2024-01-01
+18,CUST-0018,Myra Smith,cust-0018@outlook.com,5,2023-04-10,Lost Customers,1334,5,810.11,1296.18,high,0,2024-01-01
+19,CUST-0019,Nitya Perez,cust-0019@yahoo.com,10,2023-02-11,Champions,1392,27,4683.83,19859.43,low,1,2024-01-01
+20,CUST-0020,Fatima Reddy,cust-0020@outlook.com,10,2025-08-25,New Customers,466,2,297.58,369.0,low,1,2024-01-01
+21,CUST-0021,Aanya Verma,cust-0021@hotmail.com,6,2025-07-19,New Customers,503,4,839.02,1241.75,low,1,2024-01-01
+22,CUST-0022,Zain Verma,cust-0022@hotmail.com,5,2023-10-21,Loyal Customers,1140,14,2117.46,5674.79,low,1,2024-01-01
+23,CUST-0023,Sara Nguyen,cust-0023@yahoo.com,6,2026-01-08,New Customers,330,4,740.42,1095.83,medium,1,2024-01-01
+24,CUST-0024,Arjun Yadav,cust-0024@yahoo.com,6,2023-12-04,Loyal Customers,1096,17,4337.94,13187.33,medium,1,2024-01-01
+25,CUST-0025,Layla Thompson,cust-0025@hotmail.com,3,2025-01-15,New Customers,688,1,238.64,267.28,low,1,2024-01-01
+26,CUST-0026,Nitya Young,cust-0026@outlook.com,9,2025-01-01,Potential Loyalists,702,6,1129.0,1941.88,low,1,2024-01-01
+27,CUST-0027,Vihaan Clark,cust-0027@hotmail.com,5,2024-12-08,Potential Loyalists,726,6,995.08,1711.54,high,1,2024-01-01
+28,CUST-0028,Arjun Das,cust-0028@icloud.com,1,2023-03-22,Lost Customers,1353,3,539.96,734.34,high,0,2024-01-01
+29,CUST-0029,Ananya Sharma,cust-0029@yahoo.com,10,2025-09-28,Potential Loyalists,432,8,1186.11,2324.78,high,1,2024-01-01
+30,CUST-0030,Zara Allen,cust-0030@gmail.com,5,2023-06-11,Lost Customers,1272,3,437.06,594.4,high,0,2024-01-01
+31,CUST-0031,Zara Moore,cust-0031@hotmail.com,2,2025-03-24,New Customers,620,4,919.99,1361.58,low,1,2024-01-01
+32,CUST-0032,Reyansh Clark,cust-0032@yahoo.com,7,2023-01-27,Champions,1407,30,5138.59,23637.53,medium,1,2024-01-01
+33,CUST-0033,Nitya Martin,cust-0033@gmail.com,2,2026-08-20,New Customers,106,1,197.87,221.62,low,1,2024-01-01
+34,CUST-0034,Nitya King,cust-0034@icloud.com,8,2023-01-08,Loyal Customers,1426,15,2810.17,7868.47,low,1,2024-01-01
+35,CUST-0035,Anika Joshi,cust-0035@hotmail.com,6,2024-07-16,Potential Loyalists,871,7,1617.89,2976.91,low,1,2024-01-01
+36,CUST-0036,Nitya Patel,cust-0036@icloud.com,1,2025-11-22,New Customers,377,2,515.65,639.4,low,1,2024-01-01
+37,CUST-0037,Aanya Robinson,cust-0037@gmail.com,5,2025-09-01,Potential Loyalists,459,11,1706.81,3959.79,high,1,2024-01-01
+38,CUST-0038,Srinivas Sharma,cust-0038@hotmail.com,2,2024-01-02,Loyal Customers,1067,22,4965.99,18076.22,low,1,2024-01-01
+39,CUST-0039,Nitya Martin,cust-0039@icloud.com,2,2025-09-22,Potential Loyalists,438,5,768.41,1229.46,low,1,2024-01-01
+40,CUST-0040,Diya Verma,cust-0040@icloud.com,1,2024-10-10,Potential Loyalists,785,6,1070.08,1840.53,high,1,2024-01-01
+41,CUST-0041,Atharv Chatterjee,cust-0041@gmail.com,8,2023-09-10,Loyal Customers,1181,25,4079.4,16317.6,medium,1,2024-01-01
+42,CUST-0042,Ayla Wright,cust-0042@hotmail.com,5,2025-03-28,New Customers,616,1,180.1,201.72,medium,1,2024-01-01
+43,CUST-0043,Omar Iyer,cust-0043@gmail.com,3,2023-07-03,Champions,1250,23,6068.28,22816.73,low,1,2024-01-01
+44,CUST-0044,Ramesh Bhatt,cust-0044@icloud.com,3,2026-05-21,Potential Loyalists,197,11,2850.83,6613.91,low,1,2024-01-01
+45,CUST-0045,Anika Robinson,cust-0045@yahoo.com,10,2024-07-11,Potential Loyalists,876,9,1617.29,3363.97,high,1,2024-01-01
+46,CUST-0046,Aaradhya Allen,cust-0046@yahoo.com,6,2024-07-28,Potential Loyalists,859,11,2147.39,4981.94,high,1,2024-01-01
+47,CUST-0047,Zara Gonzalez,cust-0047@icloud.com,7,2023-12-15,Loyal Customers,1085,24,4671.3,18124.63,medium,1,2024-01-01
+48,CUST-0048,Lakshmi Mondal,cust-0048@icloud.com,4,2025-12-20,Potential Loyalists,349,7,1525.81,2807.5,low,1,2024-01-01
+49,CUST-0049,Meena Carter,cust-0049@yahoo.com,1,2026-02-24,Potential Loyalists,283,12,2404.09,5865.98,low,1,2024-01-01
+50,CUST-0050,Ishita Nair,cust-0050@icloud.com,5,2023-12-23,Champions,1077,22,4520.01,16452.85,medium,1,2024-01-01
+51,CUST-0051,Zara Williams,cust-0051@icloud.com,3,2026-03-04,New Customers,275,2,499.47,619.34,high,1,2024-01-01
+52,CUST-0052,Vihaan Mehta,cust-0052@icloud.com,6,2024-04-24,New Customers,954,2,520.15,644.98,low,1,2024-01-01
+53,CUST-0053,Zara Iyer,cust-0053@gmail.com,10,2023-08-29,Lost Customers,1193,1,170.34,190.78,high,0,2024-01-01
+54,CUST-0054,Saanvi Agarwal,cust-0054@hotmail.com,1,2024-11-30,Potential Loyalists,734,6,1158.8,1993.13,medium,1,2024-01-01
+55,CUST-0055,Reyansh Joshi,cust-0055@gmail.com,1,2026-05-07,Potential Loyalists,211,5,1154.42,1847.06,high,1,2024-01-01
+56,CUST-0056,Anaya Shah,cust-0056@hotmail.com,2,2024-04-10,New Customers,968,1,218.68,244.92,medium,1,2024-01-01
+57,CUST-0057,Layla Wilson,cust-0057@yahoo.com,3,2023-06-03,Champions,1280,27,6240.81,26461.02,low,1,2024-01-01
+58,CUST-0058,Zain Rodriguez,cust-0058@hotmail.com,6,2024-07-30,New Customers,857,4,1081.45,1600.55,low,1,2024-01-01
+59,CUST-0059,Srinivas Reddy,cust-0059@yahoo.com,2,2026-11-06,New Customers,28,1,165.72,185.61,high,1,2024-01-01
+60,CUST-0060,Aanya Lewis,cust-0060@outlook.com,9,2024-09-22,Potential Loyalists,803,7,1009.73,1857.9,low,1,2024-01-01
+61,CUST-0061,Hania Verma,cust-0061@icloud.com,8,2024-09-09,Potential Loyalists,816,11,2080.35,4826.42,high,1,2024-01-01
+62,CUST-0062,Zain Jackson,cust-0062@yahoo.com,10,2024-04-13,Potential Loyalists,965,6,795.78,1368.74,medium,1,2024-01-01
+63,CUST-0063,Riya Nguyen,cust-0063@yahoo.com,2,2024-08-06,Potential Loyalists,850,11,2740.05,6356.91,high,1,2024-01-01
+64,CUST-0064,Anand Verma,cust-0064@icloud.com,7,2026-05-23,New Customers,195,3,600.81,817.1,low,1,2024-01-01
+65,CUST-0065,Atharv Jain,cust-0065@yahoo.com,1,2024-12-26,New Customers,708,3,657.52,894.22,medium,1,2024-01-01
+66,CUST-0066,Hania Allen,cust-0066@yahoo.com,8,2026-02-03,Potential Loyalists,304,5,946.07,1513.72,high,1,2024-01-01
+67,CUST-0067,Rohan Nair,cust-0067@gmail.com,2,2024-06-14,Potential Loyalists,903,12,2243.31,5473.69,high,1,2024-01-01
+68,CUST-0068,Reyanshi Sharma,cust-0068@icloud.com,7,2024-08-15,New Customers,841,3,468.32,636.92,low,1,2024-01-01
+69,CUST-0069,Kiara Robinson,cust-0069@yahoo.com,6,2023-11-10,Loyal Customers,1120,24,6021.71,23364.25,medium,1,2024-01-01
+70,CUST-0070,Fatima Agarwal,cust-0070@outlook.com,1,2023-08-21,At Risk,1201,6,1334.67,2295.63,high,1,2024-01-01
+71,CUST-0071,Myra Verma,cust-0071@icloud.com,8,2025-11-18,New Customers,381,1,162.78,182.31,high,1,2024-01-01
+72,CUST-0072,Reyanshi Shah,cust-0072@icloud.com,6,2025-12-19,New Customers,350,3,583.13,793.06,low,1,2024-01-01
+73,CUST-0073,Fatima Martinez,cust-0073@gmail.com,7,2024-06-23,New Customers,894,3,475.33,646.45,medium,1,2024-01-01
+74,CUST-0074,Kamala Ramirez,cust-0074@gmail.com,7,2026-10-09,Potential Loyalists,56,7,1423.83,2619.84,high,1,2024-01-01
+75,CUST-0075,Anand Kumar,cust-0075@gmail.com,2,2024-07-02,New Customers,885,1,226.55,253.73,low,1,2024-01-01
+76,CUST-0076,Mohammed Walker,cust-0076@icloud.com,2,2023-06-08,Champions,1275,39,7732.41,43920.09,medium,1,2024-01-01
+77,CUST-0077,Ishita Roy,cust-0077@gmail.com,3,2026-10-06,Potential Loyalists,59,7,1547.4,2847.21,high,1,2024-01-01
+78,CUST-0078,Partik Miller,cust-0078@gmail.com,3,2025-03-05,Potential Loyalists,639,6,1232.24,2119.45,high,1,2024-01-01
+79,CUST-0079,Saanvi Menon,cust-0079@gmail.com,4,2026-08-17,Potential Loyalists,109,12,2845.68,6943.45,high,1,2024-01-01
+80,CUST-0080,Sana Carter,cust-0080@yahoo.com,10,2024-07-11,New Customers,876,2,319.55,396.25,low,1,2024-01-01
+81,CUST-0081,Aarush Martinez,cust-0081@icloud.com,6,2024-01-25,Champions,1044,38,7982.83,44384.53,medium,1,2024-01-01
+82,CUST-0082,Jhanvi Nguyen,cust-0082@outlook.com,4,2024-04-06,Potential Loyalists,972,6,1050.54,1806.93,high,1,2024-01-01
+83,CUST-0083,Diya Thompson,cust-0083@hotmail.com,4,2025-09-22,Potential Loyalists,438,11,1823.67,4230.92,medium,1,2024-01-01
+84,CUST-0084,Praveen Varma,cust-0084@gmail.com,8,2026-03-12,New Customers,267,3,466.75,634.79,medium,1,2024-01-01
+85,CUST-0085,Partik Anderson,cust-0085@outlook.com,7,2024-05-26,New Customers,922,1,140.77,157.67,high,1,2024-01-01
+86,CUST-0086,Riya Johnson,cust-0086@yahoo.com,8,2026-04-28,New Customers,220,1,163.01,182.57,low,1,2024-01-01
+87,CUST-0087,Ayan Young,cust-0087@hotmail.com,3,2026-03-15,Potential Loyalists,264,5,1403.92,2246.28,low,1,2024-01-01
+88,CUST-0088,Nitya Taylor,cust-0088@gmail.com,8,2026-07-13,New Customers,144,2,432.29,536.04,medium,1,2024-01-01
+89,CUST-0089,Myra Banerjee,cust-0089@gmail.com,1,2024-11-02,Potential Loyalists,762,6,1356.95,2333.96,low,1,2024-01-01
+90,CUST-0090,Vihaan Young,cust-0090@outlook.com,8,2026-11-17,New Customers,17,3,558.19,759.13,medium,1,2024-01-01
+91,CUST-0091,Sara Menon,cust-0091@icloud.com,6,2023-05-06,Champions,1308,33,7477.24,37087.11,low,1,2024-01-01
+92,CUST-0092,Zain Iyer,cust-0092@outlook.com,9,2023-12-10,Loyal Customers,1090,22,3695.22,13450.61,low,1,2024-01-01
+93,CUST-0093,Meena Hernandez,cust-0093@yahoo.com,5,2023-03-08,Loyal Customers,1367,19,2800.95,9187.13,low,1,2024-01-01
+94,CUST-0094,Praveen Bhatt,cust-0094@icloud.com,4,2024-07-26,New Customers,861,3,553.11,752.23,medium,1,2024-01-01
+95,CUST-0095,Sana Thomas,cust-0095@outlook.com,10,2025-07-28,New Customers,494,3,435.26,591.95,high,1,2024-01-01
+96,CUST-0096,Anika Campbell,cust-0096@outlook.com,9,2025-01-03,Potential Loyalists,700,5,1126.97,1803.15,high,1,2024-01-01
+97,CUST-0097,Ramesh Thomas,cust-0097@gmail.com,1,2023-04-29,Lost Customers,1315,3,612.77,833.37,high,0,2024-01-01
+98,CUST-0098,Aarush Prasad,cust-0098@hotmail.com,9,2026-05-28,Potential Loyalists,190,11,2259.54,5242.14,low,1,2024-01-01
+99,CUST-0099,Ishaan Kumar,cust-0099@gmail.com,4,2023-09-30,Champions,1161,24,4259.78,16527.97,low,1,2024-01-01
+100,CUST-0100,Atharv Walker,cust-0100@outlook.com,6,2023-12-16,Loyal Customers,1084,20,5360.75,18226.55,medium,1,2024-01-01
+101,CUST-0101,Layla Baker,cust-0101@icloud.com,9,2025-09-15,New Customers,445,2,374.42,464.28,high,1,2024-01-01
+102,CUST-0102,Layla Green,cust-0102@hotmail.com,2,2026-06-26,New Customers,161,2,374.57,464.46,low,1,2024-01-01
+103,CUST-0103,Aaradhya Green,cust-0103@hotmail.com,3,2026-06-23,New Customers,164,3,849.88,1155.84,low,1,2024-01-01
+104,CUST-0104,Aarav Agarwal,cust-0104@yahoo.com,7,2025-09-09,New Customers,451,4,568.07,840.74,high,1,2024-01-01
+105,CUST-0105,Reyansh Mitchell,cust-0105@yahoo.com,4,2024-04-14,New Customers,964,1,189.51,212.26,medium,1,2024-01-01
+106,CUST-0106,Arjun Rivera,cust-0106@icloud.com,8,2026-04-19,New Customers,229,4,763.68,1130.25,low,1,2024-01-01
+107,CUST-0107,Nitya Jain,cust-0107@outlook.com,8,2023-10-23,Potential Loyalists,1138,10,2052.19,4514.82,high,1,2024-01-01
+108,CUST-0108,Aarav Clark,cust-0108@yahoo.com,5,2023-11-23,Champions,1107,29,4103.5,18383.66,low,1,2024-01-01
+109,CUST-0109,Sara Taylor,cust-0109@hotmail.com,8,2023-10-04,Loyal Customers,1157,22,3155.19,11484.9,medium,1,2024-01-01
+110,CUST-0110,Jhanvi Sarkar,cust-0110@icloud.com,6,2026-02-22,New Customers,285,1,240.64,269.52,medium,1,2024-01-01
+111,CUST-0111,Anaya Hernandez,cust-0111@gmail.com,3,2023-09-30,Potential Loyalists,1161,5,1128.79,1806.06,low,1,2024-01-01
+112,CUST-0112,Jhanvi Singh,cust-0112@gmail.com,7,2026-01-18,New Customers,320,4,737.54,1091.57,medium,1,2024-01-01
+113,CUST-0113,Ivaan Das,cust-0113@outlook.com,5,2026-08-09,New Customers,117,4,675.06,999.09,medium,1,2024-01-01
+114,CUST-0114,Lakshmi Campbell,cust-0114@hotmail.com,1,2026-02-06,Potential Loyalists,301,7,1517.27,2791.78,medium,1,2024-01-01
+115,CUST-0115,Ramesh Kurup,cust-0115@icloud.com,8,2026-07-11,Potential Loyalists,146,12,2043.65,4986.5,high,1,2024-01-01
+116,CUST-0116,Srinivas Reddy,cust-0116@icloud.com,3,2024-04-11,New Customers,967,2,484.87,601.24,medium,1,2024-01-01
+117,CUST-0117,Aarav Carter,cust-0117@hotmail.com,3,2025-03-04,Potential Loyalists,640,12,3150.04,7686.09,medium,1,2024-01-01
+118,CUST-0118,Suresh White,cust-0118@icloud.com,2,2023-11-11,Potential Loyalists,1119,5,913.4,1461.45,low,1,2024-01-01
+119,CUST-0119,Jhanvi Anderson,cust-0119@gmail.com,8,2025-08-09,New Customers,482,4,640.53,947.99,low,1,2024-01-01
+120,CUST-0120,Anand Thomas,cust-0120@icloud.com,3,2025-01-31,New Customers,672,1,241.94,270.98,low,1,2024-01-01
+121,CUST-0121,Kian Wilson,cust-0121@hotmail.com,5,2025-02-06,Potential Loyalists,666,9,1486.22,3091.34,low,1,2024-01-01
+122,CUST-0122,Partik Wright,cust-0122@outlook.com,9,2026-04-27,New Customers,221,1,163.76,183.41,medium,1,2024-01-01
+123,CUST-0123,Sana Nair,cust-0123@hotmail.com,4,2023-06-03,At Risk,1280,11,2086.25,4840.1,medium,1,2024-01-01
+124,CUST-0124,Ayla Wright,cust-0124@outlook.com,10,2025-03-23,New Customers,621,3,604.72,822.43,high,1,2024-01-01
+125,CUST-0125,Varsha Lopez,cust-0125@outlook.com,1,2025-01-07,Potential Loyalists,696,9,1849.42,3846.8,medium,1,2024-01-01
+126,CUST-0126,Vivaan Jain,cust-0126@outlook.com,5,2026-04-11,Potential Loyalists,237,6,1093.56,1880.92,low,1,2024-01-01
+127,CUST-0127,Myra Verma,cust-0127@outlook.com,6,2026-07-03,New Customers,154,1,234.24,262.34,medium,1,2024-01-01
+128,CUST-0128,Prisha Reddy,cust-0128@outlook.com,1,2026-11-07,Potential Loyalists,27,11,2549.86,5915.67,high,1,2024-01-01
+129,CUST-0129,Prisha Das,cust-0129@outlook.com,3,2023-11-10,Potential Loyalists,1120,12,3033.88,7402.66,low,1,2024-01-01
+130,CUST-0130,Ayan Saraf,cust-0130@outlook.com,6,2026-08-20,New Customers,106,2,450.35,558.44,medium,1,2024-01-01
+131,CUST-0131,Kaira Flores,cust-0131@gmail.com,5,2024-11-10,Potential Loyalists,754,6,1106.95,1903.96,low,1,2024-01-01
+132,CUST-0132,Aarush Mehta,cust-0132@hotmail.com,3,2026-05-11,Potential Loyalists,207,7,1814.7,3339.04,low,1,2024-01-01
+133,CUST-0133,Varsha Iyer,cust-0133@yahoo.com,5,2025-09-20,Potential Loyalists,440,5,865.59,1384.95,medium,1,2024-01-01
+134,CUST-0134,Prisha Young,cust-0134@hotmail.com,6,2025-04-09,New Customers,604,4,875.88,1296.3,medium,1,2024-01-01
+135,CUST-0135,Aarav Moore,cust-0135@gmail.com,6,2026-04-27,Potential Loyalists,221,7,1306.15,2403.32,medium,1,2024-01-01
+136,CUST-0136,Varsha Patel,cust-0136@gmail.com,8,2025-03-28,Potential Loyalists,616,6,1281.45,2204.09,low,1,2024-01-01
+137,CUST-0137,Rohan Young,cust-0137@yahoo.com,1,2025-11-08,Potential Loyalists,391,10,1736.23,3819.7,high,1,2024-01-01
+138,CUST-0138,Sara Agarwal,cust-0138@yahoo.com,4,2024-10-21,New Customers,774,3,647.35,880.39,medium,1,2024-01-01
+139,CUST-0139,Raghav Rivera,cust-0139@gmail.com,4,2024-08-09,New Customers,847,3,699.04,950.69,medium,1,2024-01-01
+140,CUST-0140,Kaira Pandey,cust-0140@yahoo.com,8,2026-09-29,Potential Loyalists,66,6,1107.28,1904.52,medium,1,2024-01-01
+141,CUST-0141,Praveen Menon,cust-0141@outlook.com,6,2025-01-05,Potential Loyalists,698,10,2121.42,4667.13,medium,1,2024-01-01
+142,CUST-0142,Nitya Green,cust-0142@outlook.com,8,2026-04-11,Potential Loyalists,237,5,758.04,1212.87,high,1,2024-01-01
+143,CUST-0143,Aarush Wilson,cust-0143@hotmail.com,2,2024-06-18,New Customers,899,3,528.65,718.97,medium,1,2024-01-01
+144,CUST-0144,Aarush Flores,cust-0144@icloud.com,5,2026-04-06,Potential Loyalists,242,8,1207.53,2366.76,medium,1,2024-01-01
+145,CUST-0145,Kian Shah,cust-0145@icloud.com,4,2026-06-30,Potential Loyalists,157,10,1905.02,4191.05,low,1,2024-01-01
+146,CUST-0146,Aanya Wilson,cust-0146@icloud.com,10,2024-08-19,New Customers,837,3,500.7,680.95,medium,1,2024-01-01
+147,CUST-0147,Ramesh Banerjee,cust-0147@outlook.com,7,2025-06-12,New Customers,540,4,800.72,1185.07,high,1,2024-01-01
+148,CUST-0148,Prisha Rodriguez,cust-0148@outlook.com,1,2026-02-25,Potential Loyalists,282,11,2117.92,4913.57,low,1,2024-01-01
+149,CUST-0149,Ananya Sharma,cust-0149@outlook.com,10,2024-08-11,New Customers,845,3,360.48,490.25,high,1,2024-01-01
+150,CUST-0150,Aanya Flores,cust-0150@gmail.com,9,2023-06-14,Loyal Customers,1269,14,2946.22,7895.86,medium,1,2024-01-01
+151,CUST-0151,Rohan Wilson,cust-0151@hotmail.com,1,2026-07-22,Potential Loyalists,135,9,1587.42,3301.83,high,1,2024-01-01
+152,CUST-0152,Aaradhya Davis,cust-0152@hotmail.com,2,2023-05-08,Lost Customers,1306,4,875.51,1295.76,high,0,2024-01-01
+153,CUST-0153,Aadhya Martin,cust-0153@yahoo.com,10,2026-01-13,New Customers,325,2,343.17,425.53,low,1,2024-01-01
+154,CUST-0154,Riya Gonzalez,cust-0154@hotmail.com,7,2025-12-28,Potential Loyalists,341,7,1383.2,2545.09,high,1,2024-01-01
+155,CUST-0155,Sara Mitchell,cust-0155@gmail.com,3,2024-12-31,New Customers,703,1,212.14,237.59,medium,1,2024-01-01
+156,CUST-0156,Omar Menon,cust-0156@gmail.com,10,2024-09-18,New Customers,807,2,271.31,336.42,high,1,2024-01-01
+157,CUST-0157,Yusuf Campbell,cust-0157@outlook.com,3,2023-10-10,Loyal Customers,1151,23,5059.44,19023.51,low,1,2024-01-01
+158,CUST-0158,Aarav Agarwal,cust-0158@yahoo.com,8,2023-08-10,Lost Customers,1212,5,672.78,1076.44,high,0,2024-01-01
+159,CUST-0159,Anika Patel,cust-0159@gmail.com,2,2023-02-08,Champions,1395,34,6955.18,35332.29,medium,1,2024-01-01
+160,CUST-0160,Ayla Young,cust-0160@icloud.com,7,2026-06-16,Potential Loyalists,171,11,1534.82,3560.79,medium,1,2024-01-01
+161,CUST-0161,Kian Menon,cust-0161@hotmail.com,3,2025-07-25,New Customers,497,1,187.77,210.31,high,1,2024-01-01
+162,CUST-0162,Lakshmi Sharma,cust-0162@yahoo.com,8,2023-06-07,Loyal Customers,1276,14,2152.34,5768.27,low,1,2024-01-01
+163,CUST-0163,Advik Rao,cust-0163@yahoo.com,5,2026-03-18,Potential Loyalists,261,12,1912.3,4666.01,medium,1,2024-01-01
+164,CUST-0164,Prisha Martin,cust-0164@yahoo.com,10,2026-06-07,New Customers,180,1,142.31,159.38,high,1,2024-01-01
+165,CUST-0165,Yusuf Malhotra,cust-0165@icloud.com,5,2023-11-10,Loyal Customers,1120,15,2922.04,8181.72,medium,1,2024-01-01
+166,CUST-0166,Raghav Joshi,cust-0166@hotmail.com,4,2023-03-06,Champions,1369,22,4206.49,15311.64,low,1,2024-01-01
+167,CUST-0167,Aanya Banerjee,cust-0167@gmail.com,8,2025-08-06,Potential Loyalists,485,11,1735.58,4026.54,high,1,2024-01-01
+168,CUST-0168,Atharv Banerji,cust-0168@hotmail.com,1,2023-11-29,Potential Loyalists,1101,12,2517.58,6142.89,low,1,2024-01-01
+169,CUST-0169,Srinivas Chatterjee,cust-0169@gmail.com,9,2024-06-04,Potential Loyalists,913,7,1098.27,2020.82,low,1,2024-01-01
+170,CUST-0170,Riya Bhatt,cust-0170@yahoo.com,1,2023-06-30,At Risk,1253,13,3045.95,7797.63,high,1,2024-01-01
+171,CUST-0171,Ayla Roberts,cust-0171@yahoo.com,9,2024-08-25,Potential Loyalists,831,9,1433.58,2981.84,low,1,2024-01-01
+172,CUST-0172,Suresh Williams,cust-0172@hotmail.com,6,2026-11-17,Potential Loyalists,17,11,2515.64,5836.28,medium,1,2024-01-01
+173,CUST-0173,Reyanshi Jones,cust-0173@gmail.com,4,2025-04-27,Potential Loyalists,586,9,2214.32,4605.79,medium,1,2024-01-01
+174,CUST-0174,Suresh Banerjee,cust-0174@gmail.com,9,2025-06-04,New Customers,548,1,159.32,178.44,high,1,2024-01-01
+175,CUST-0175,Shaurya Shah,cust-0175@icloud.com,4,2026-07-23,New Customers,134,3,564.93,768.31,low,1,2024-01-01
+176,CUST-0176,Kaira Ramirez,cust-0176@hotmail.com,6,2026-08-19,New Customers,107,2,490.13,607.76,low,1,2024-01-01
+177,CUST-0177,Anaya Nelson,cust-0177@outlook.com,1,2026-07-15,Potential Loyalists,142,7,1264.4,2326.5,medium,1,2024-01-01
+178,CUST-0178,Ramesh Bhatt,cust-0178@yahoo.com,6,2026-04-02,New Customers,246,1,238.0,266.57,medium,1,2024-01-01
+179,CUST-0179,Mohammed Brown,cust-0179@hotmail.com,7,2023-02-05,Lost Customers,1398,5,1010.73,1617.17,high,0,2024-01-01
+180,CUST-0180,Saanvi Verma,cust-0180@icloud.com,8,2023-07-26,Lost Customers,1227,1,171.06,191.58,high,0,2024-01-01
+181,CUST-0181,Varsha Ganguly,cust-0181@yahoo.com,4,2024-04-29,Potential Loyalists,949,11,2747.92,6375.17,low,1,2024-01-01
+182,CUST-0182,Atharv Anderson,cust-0182@outlook.com,1,2024-10-25,New Customers,770,1,196.38,219.95,medium,1,2024-01-01
+183,CUST-0183,Hania Carter,cust-0183@gmail.com,8,2026-05-14,New Customers,204,1,147.79,165.53,low,1,2024-01-01
+184,CUST-0184,Ayla Jones,cust-0184@yahoo.com,3,2024-10-29,Potential Loyalists,766,11,3409.13,7909.18,high,1,2024-01-01
+185,CUST-0185,Lakshmi Baker,cust-0185@icloud.com,2,2023-05-15,Champions,1299,34,7090.42,36019.34,medium,1,2024-01-01
+186,CUST-0186,Yusuf Mondal,cust-0186@gmail.com,5,2024-11-22,New Customers,742,3,513.73,698.67,medium,1,2024-01-01
+187,CUST-0187,Zara Singh,cust-0187@gmail.com,6,2024-03-12,Potential Loyalists,997,6,1520.93,2616.0,medium,1,2024-01-01
+188,CUST-0188,Ahmed White,cust-0188@hotmail.com,6,2023-03-04,Lost Customers,1371,5,1196.38,1914.21,high,0,2024-01-01
+189,CUST-0189,Suresh Malhotra,cust-0189@yahoo.com,9,2025-03-10,New Customers,634,4,828.7,1226.47,medium,1,2024-01-01
+190,CUST-0190,Kian Yadav,cust-0190@hotmail.com,6,2023-06-22,Champions,1261,26,5565.35,22929.25,medium,1,2024-01-01
+191,CUST-0191,Ayan Carter,cust-0191@hotmail.com,8,2023-11-28,Loyal Customers,1102,24,3539.73,13734.14,low,1,2024-01-01
+192,CUST-0192,Kaira Carter,cust-0192@yahoo.com,3,2023-02-17,Loyal Customers,1386,18,3807.8,12032.66,low,1,2024-01-01
+193,CUST-0193,Hania Reddy,cust-0193@hotmail.com,5,2024-12-31,New Customers,703,1,150.66,168.74,low,1,2024-01-01
+194,CUST-0194,Kabir Nelson,cust-0194@gmail.com,3,2024-06-14,New Customers,903,4,1077.78,1595.12,medium,1,2024-01-01
+195,CUST-0195,Nitya Roberts,cust-0195@icloud.com,7,2024-01-03,Loyal Customers,1066,13,2680.31,6861.6,medium,1,2024-01-01
+196,CUST-0196,Aadhya Young,cust-0196@outlook.com,6,2026-06-03,Potential Loyalists,184,6,1316.22,2263.89,low,1,2024-01-01
+197,CUST-0197,Praveen Verma,cust-0197@yahoo.com,1,2023-01-08,Loyal Customers,1426,17,3515.57,10687.33,medium,1,2024-01-01
+198,CUST-0198,Jhanvi Wright,cust-0198@gmail.com,1,2023-09-01,Champions,1190,36,5938.3,31591.77,low,1,2024-01-01
+199,CUST-0199,Varsha Kumar,cust-0199@outlook.com,9,2026-11-13,New Customers,21,1,193.25,216.44,low,1,2024-01-01
+200,CUST-0200,Shaurya Joshi,cust-0200@icloud.com,9,2024-04-15,Potential Loyalists,963,6,1147.15,1973.1,low,1,2024-01-01
+201,CUST-0201,Zara Thomas,cust-0201@outlook.com,7,2025-04-19,New Customers,594,1,163.88,183.54,low,1,2024-01-01
+202,CUST-0202,Rohan Menon,cust-0202@outlook.com,10,2025-10-14,New Customers,416,3,468.98,637.81,low,1,2024-01-01
+203,CUST-0203,Zara Roy,cust-0203@outlook.com,3,2023-08-07,Loyal Customers,1215,20,4671.88,15884.41,low,1,2024-01-01
+204,CUST-0204,Advik Jackson,cust-0204@outlook.com,2,2025-01-24,New Customers,679,2,429.86,533.03,low,1,2024-01-01
+205,CUST-0205,Shaurya Hall,cust-0205@hotmail.com,4,2025-08-30,New Customers,461,4,733.09,1084.97,low,1,2024-01-01
+206,CUST-0206,Anika Mukherjee,cust-0206@icloud.com,7,2024-03-22,Loyal Customers,987,13,1842.38,4716.49,low,1,2024-01-01
+207,CUST-0207,Meena Shah,cust-0207@icloud.com,9,2026-08-18,Potential Loyalists,108,10,1805.93,3973.04,medium,1,2024-01-01
+208,CUST-0208,Meena Sarkar,cust-0208@outlook.com,1,2026-03-17,New Customers,262,3,654.53,890.17,high,1,2024-01-01
+209,CUST-0209,Kabir Baker,cust-0209@yahoo.com,6,2025-04-06,Potential Loyalists,607,11,2938.98,6818.42,low,1,2024-01-01
+210,CUST-0210,Ivaan Perez,cust-0210@yahoo.com,4,2023-02-14,Champions,1389,33,5603.12,27791.47,low,1,2024-01-01
+211,CUST-0211,Anand Mitchell,cust-0211@outlook.com,6,2023-02-25,Loyal Customers,1378,23,5393.54,20279.73,medium,1,2024-01-01
+212,CUST-0212,Advik Jain,cust-0212@hotmail.com,6,2026-08-14,New Customers,112,2,459.65,569.97,high,1,2024-01-01
+213,CUST-0213,Rohan White,cust-0213@outlook.com,10,2023-02-06,Loyal Customers,1397,24,4321.73,16768.31,low,1,2024-01-01
+214,CUST-0214,Shaurya Young,cust-0214@outlook.com,2,2026-05-06,New Customers,212,2,501.21,621.51,high,1,2024-01-01
+215,CUST-0215,Zain Robinson,cust-0215@hotmail.com,4,2024-05-27,Potential Loyalists,921,12,2765.94,6748.88,medium,1,2024-01-01
+216,CUST-0216,Reyansh Verma,cust-0216@gmail.com,3,2026-11-03,New Customers,31,3,699.25,950.98,high,1,2024-01-01
+217,CUST-0217,Kiara Mitchell,cust-0217@icloud.com,10,2023-05-05,Lost Customers,1309,1,178.24,199.63,high,0,2024-01-01
+218,CUST-0218,Aarush Wilson,cust-0218@outlook.com,3,2024-12-09,Potential Loyalists,725,7,1763.4,3244.65,low,1,2024-01-01
+219,CUST-0219,Yusuf Joshi,cust-0219@hotmail.com,5,2025-10-21,Potential Loyalists,409,8,1547.61,3033.32,medium,1,2024-01-01
+220,CUST-0220,Kabir Harris,cust-0220@hotmail.com,7,2025-12-04,Potential Loyalists,365,5,986.82,1578.91,low,1,2024-01-01
+221,CUST-0221,Omar Banerji,cust-0221@gmail.com,1,2025-08-27,New Customers,464,3,693.58,943.27,high,1,2024-01-01
+222,CUST-0222,Advik Agarwal,cust-0222@outlook.com,7,2025-03-06,New Customers,638,4,590.71,874.26,high,1,2024-01-01
+223,CUST-0223,Arjun Roy,cust-0223@outlook.com,1,2024-08-31,Potential Loyalists,825,10,2447.78,5385.12,medium,1,2024-01-01
+224,CUST-0224,Omar Johnson,cust-0224@outlook.com,10,2025-04-10,New Customers,603,1,123.16,137.93,high,1,2024-01-01
+225,CUST-0225,Ananya Chakraborty,cust-0225@yahoo.com,8,2026-06-16,Potential Loyalists,171,6,1126.97,1938.39,high,1,2024-01-01
+226,CUST-0226,Omar King,cust-0226@gmail.com,7,2025-05-06,Potential Loyalists,577,8,1051.24,2060.43,high,1,2024-01-01
+227,CUST-0227,Anika Roberts,cust-0227@icloud.com,5,2025-09-21,New Customers,439,3,647.99,881.26,high,1,2024-01-01
+228,CUST-0228,Aarush Hill,cust-0228@hotmail.com,10,2025-07-27,New Customers,495,4,725.71,1074.06,medium,1,2024-01-01
+229,CUST-0229,Myra Prasad,cust-0229@hotmail.com,5,2023-11-01,Champions,1129,34,4742.49,24091.86,medium,1,2024-01-01
+230,CUST-0230,Reyanshi Jain,cust-0230@outlook.com,1,2024-01-21,Potential Loyalists,1048,6,1214.29,2088.58,medium,1,2024-01-01
+231,CUST-0231,Rohan Rodriguez,cust-0231@yahoo.com,4,2023-03-23,At Risk,1352,15,3230.95,9046.66,medium,1,2024-01-01
+232,CUST-0232,Suresh Prasad,cust-0232@icloud.com,2,2025-10-20,New Customers,410,2,329.04,408.01,low,1,2024-01-01
+233,CUST-0233,Praveen Bhatt,cust-0233@outlook.com,7,2023-01-29,Champions,1405,25,4263.1,17052.4,low,1,2024-01-01
+234,CUST-0234,Vihaan Davis,cust-0234@yahoo.com,5,2024-01-20,Loyal Customers,1049,24,3518.96,13653.55,low,1,2024-01-01
+235,CUST-0235,Mohammed Nair,cust-0235@hotmail.com,8,2026-10-27,Potential Loyalists,38,5,889.56,1423.3,low,1,2024-01-01
+236,CUST-0236,Reyanshi Menon,cust-0236@gmail.com,6,2025-04-12,New Customers,601,4,1020.09,1509.74,low,1,2024-01-01
+237,CUST-0237,Diya Wright,cust-0237@icloud.com,4,2023-06-13,Lost Customers,1270,3,661.99,900.3,high,0,2024-01-01
+238,CUST-0238,Aanya Agarwal,cust-0238@gmail.com,4,2026-11-17,Potential Loyalists,17,10,2266.44,4986.18,low,1,2024-01-01
+239,CUST-0239,Zara Torres,cust-0239@hotmail.com,8,2025-06-17,New Customers,535,3,531.17,722.39,high,1,2024-01-01
+240,CUST-0240,Aadhya Garcia,cust-0240@yahoo.com,10,2025-12-10,Potential Loyalists,359,10,1335.09,2937.19,low,1,2024-01-01
+241,CUST-0241,Mohammed Hernandez,cust-0241@hotmail.com,10,2026-10-06,Potential Loyalists,59,8,1155.63,2265.04,high,1,2024-01-01
+242,CUST-0242,Kian Kumar,cust-0242@icloud.com,8,2025-06-26,Potential Loyalists,526,10,1721.63,3787.58,medium,1,2024-01-01
+243,CUST-0243,Sara Allen,cust-0243@outlook.com,1,2023-03-12,Champions,1363,21,4329.09,15238.38,medium,1,2024-01-01
+244,CUST-0244,Prisha Torres,cust-0244@yahoo.com,8,2025-12-01,Potential Loyalists,368,6,834.88,1436.0,high,1,2024-01-01
+245,CUST-0245,Praveen Jackson,cust-0245@outlook.com,1,2025-01-10,Potential Loyalists,693,7,1544.11,2841.17,low,1,2024-01-01
+246,CUST-0246,Sana Mitchell,cust-0246@outlook.com,5,2024-05-30,New Customers,918,1,143.5,160.72,high,1,2024-01-01
+247,CUST-0247,Aarav Yadav,cust-0247@hotmail.com,3,2025-10-17,New Customers,413,2,483.81,599.92,medium,1,2024-01-01
+248,CUST-0248,Ananya Chatterjee,cust-0248@outlook.com,5,2024-12-15,New Customers,719,2,273.8,339.52,medium,1,2024-01-01
+249,CUST-0249,Kabir Chatterjee,cust-0249@gmail.com,7,2026-02-04,New Customers,303,4,711.61,1053.18,medium,1,2024-01-01
+250,CUST-0250,Yusuf Mukherjee,cust-0250@gmail.com,1,2026-03-16,Potential Loyalists,263,5,864.35,1382.96,high,1,2024-01-01
+251,CUST-0251,Omar Bhatt,cust-0251@gmail.com,2,2026-04-15,Potential Loyalists,233,5,880.5,1408.8,medium,1,2024-01-01
+252,CUST-0252,Ayla Malhotra,cust-0252@outlook.com,3,2023-11-04,Potential Loyalists,1126,5,1240.67,1985.07,medium,1,2024-01-01
+253,CUST-0253,Kiara Prasad,cust-0253@outlook.com,5,2025-05-25,New Customers,558,3,439.91,598.28,low,1,2024-01-01
+254,CUST-0254,Layla Banerjee,cust-0254@yahoo.com,8,2023-08-17,Loyal Customers,1205,25,4749.76,18999.03,medium,1,2024-01-01
+255,CUST-0255,Aadhya Sanchez,cust-0255@icloud.com,3,2025-06-30,Potential Loyalists,522,8,2369.76,4644.72,medium,1,2024-01-01
+256,CUST-0256,Riya Menon,cust-0256@outlook.com,4,2025-10-31,New Customers,399,4,755.02,1117.43,low,1,2024-01-01
+257,CUST-0257,Aadhya Lee,cust-0257@outlook.com,8,2024-04-23,New Customers,955,2,344.84,427.6,low,1,2024-01-01
+258,CUST-0258,Omar Thomas,cust-0258@icloud.com,10,2025-01-05,Potential Loyalists,698,8,1476.13,2893.21,low,1,2024-01-01
+259,CUST-0259,Raghav Thomas,cust-0259@gmail.com,2,2026-03-12,Potential Loyalists,267,5,984.85,1575.76,low,1,2024-01-01
+260,CUST-0260,Ayan Nair,cust-0260@icloud.com,7,2023-03-21,Champions,1354,35,5377.57,27963.38,low,1,2024-01-01
+261,CUST-0261,Aarav Yadav,cust-0261@outlook.com,2,2023-09-26,Champions,1165,27,6523.55,27659.83,medium,1,2024-01-01
+262,CUST-0262,Zara Flores,cust-0262@yahoo.com,4,2024-03-25,Loyal Customers,984,17,3453.99,10500.12,low,1,2024-01-01
+263,CUST-0263,Anaya Verma,cust-0263@outlook.com,3,2025-05-10,New Customers,573,2,484.04,600.21,low,1,2024-01-01
+264,CUST-0264,Yusuf Khatri,cust-0264@icloud.com,4,2024-02-08,Loyal Customers,1030,22,4064.41,14794.45,low,1,2024-01-01
+265,CUST-0265,Kaira Banerji,cust-0265@outlook.com,5,2026-04-18,Potential Loyalists,230,5,998.63,1597.81,medium,1,2024-01-01
+266,CUST-0266,Ishaan Menon,cust-0266@outlook.com,8,2023-03-21,Loyal Customers,1354,13,2683.62,6870.07,medium,1,2024-01-01
+267,CUST-0267,Anand Varma,cust-0267@hotmail.com,6,2025-06-14,Potential Loyalists,538,5,1218.11,1948.98,medium,1,2024-01-01
+268,CUST-0268,Partik Martinez,cust-0268@icloud.com,10,2026-06-08,New Customers,179,1,173.02,193.78,high,1,2024-01-01
+269,CUST-0269,Diya Pandey,cust-0269@icloud.com,7,2023-03-12,Lost Customers,1363,1,134.92,151.11,high,0,2024-01-01
+270,CUST-0270,Atharv Johnson,cust-0270@hotmail.com,4,2023-12-04,Potential Loyalists,1096,10,1890.6,4159.32,high,1,2024-01-01
+271,CUST-0271,Sana Varma,cust-0271@outlook.com,4,2025-12-12,New Customers,357,3,602.25,819.05,medium,1,2024-01-01
+272,CUST-0272,Reyansh Sanchez,cust-0272@gmail.com,9,2024-10-04,Potential Loyalists,791,7,1361.2,2504.6,high,1,2024-01-01
+273,CUST-0273,Aaradhya Sanchez,cust-0273@outlook.com,7,2025-12-13,New Customers,356,4,734.05,1086.4,high,1,2024-01-01
+274,CUST-0274,Ananya Gonzalez,cust-0274@yahoo.com,7,2025-02-12,New Customers,660,2,328.58,407.44,high,1,2024-01-01
+275,CUST-0275,Vivaan Flores,cust-0275@outlook.com,2,2023-11-24,Potential Loyalists,1106,10,1948.03,4285.66,high,1,2024-01-01
+276,CUST-0276,Sara Chakraborty,cust-0276@hotmail.com,2,2023-03-03,Champions,1372,38,8378.08,46582.11,low,1,2024-01-01
+277,CUST-0277,Layla Johnson,cust-0277@gmail.com,1,2023-02-19,Lost Customers,1384,3,732.03,995.56,high,0,2024-01-01
+278,CUST-0278,Suresh Singh,cust-0278@gmail.com,8,2024-12-23,New Customers,711,1,204.59,229.14,high,1,2024-01-01
+279,CUST-0279,Sara Johnson,cust-0279@icloud.com,10,2024-03-28,Champions,981,21,3697.82,13016.34,medium,1,2024-01-01
+280,CUST-0280,Zara Kumar,cust-0280@gmail.com,3,2025-04-12,New Customers,601,3,908.49,1235.55,low,1,2024-01-01
+281,CUST-0281,Omar Joshi,cust-0281@gmail.com,4,2026-10-14,Potential Loyalists,51,12,2999.58,7318.97,medium,1,2024-01-01
+282,CUST-0282,Ramesh Garcia,cust-0282@icloud.com,10,2026-04-17,New Customers,231,4,485.46,718.47,low,1,2024-01-01
+283,CUST-0283,Aarav Jain,cust-0283@yahoo.com,8,2025-04-21,Potential Loyalists,592,7,1383.41,2545.47,low,1,2024-01-01
+284,CUST-0284,Aarush Lee,cust-0284@hotmail.com,6,2024-01-21,Loyal Customers,1048,19,4042.59,13259.68,medium,1,2024-01-01
+285,CUST-0285,Zara Hall,cust-0285@hotmail.com,5,2024-02-29,Champions,1009,39,6519.72,37031.99,medium,1,2024-01-01
+286,CUST-0286,Kian Reddy,cust-0286@outlook.com,7,2023-02-07,Lost Customers,1396,1,144.73,162.09,high,0,2024-01-01
+287,CUST-0287,Ishita Clark,cust-0287@gmail.com,3,2026-01-08,New Customers,330,3,842.06,1145.2,high,1,2024-01-01
+288,CUST-0288,Kiara Verma,cust-0288@yahoo.com,1,2023-01-01,At Risk,1433,12,2266.27,5529.7,high,1,2024-01-01
+289,CUST-0289,Prisha Young,cust-0289@outlook.com,2,2025-02-14,Potential Loyalists,658,6,1420.24,2442.81,high,1,2024-01-01
+290,CUST-0290,Sara Mitchell,cust-0290@icloud.com,2,2025-02-07,Potential Loyalists,665,9,1969.43,4096.41,medium,1,2024-01-01
+291,CUST-0291,Rohan Reddy,cust-0291@outlook.com,9,2023-01-20,Loyal Customers,1414,14,2567.41,6880.66,medium,1,2024-01-01
+292,CUST-0292,Vihaan Mehta,cust-0292@yahoo.com,1,2025-12-02,Potential Loyalists,367,6,1382.89,2378.57,medium,1,2024-01-01
+293,CUST-0293,Aadhya Jones,cust-0293@icloud.com,1,2023-08-19,Champions,1203,33,6226.56,30883.75,medium,1,2024-01-01
+294,CUST-0294,Aarush Green,cust-0294@hotmail.com,8,2024-04-25,New Customers,953,2,277.25,343.78,high,1,2024-01-01
+295,CUST-0295,Nitya Menon,cust-0295@gmail.com,5,2026-09-06,Potential Loyalists,89,7,1287.06,2368.2,medium,1,2024-01-01
+296,CUST-0296,Varsha Williams,cust-0296@outlook.com,2,2023-05-22,Loyal Customers,1292,15,3336.57,9342.4,low,1,2024-01-01
+297,CUST-0297,Zara Smith,cust-0297@yahoo.com,6,2024-11-18,New Customers,746,1,233.19,261.17,high,1,2024-01-01
+298,CUST-0298,Aanya Rao,cust-0298@yahoo.com,10,2025-04-12,New Customers,601,3,438.42,596.25,high,1,2024-01-01
+299,CUST-0299,Vihaan Jones,cust-0299@gmail.com,3,2025-10-01,Potential Loyalists,429,12,2906.04,7090.74,high,1,2024-01-01
+300,CUST-0300,Myra Mukherjee,cust-0300@outlook.com,8,2023-12-01,Loyal Customers,1099,17,2962.62,9006.36,low,1,2024-01-01
+301,CUST-0301,Kiara Mehta,cust-0301@yahoo.com,1,2025-09-18,New Customers,442,3,501.69,682.3,medium,1,2024-01-01
+302,CUST-0302,Rohan Torres,cust-0302@gmail.com,3,2026-11-19,New Customers,15,4,955.87,1414.68,high,1,2024-01-01
+303,CUST-0303,Lakshmi Jones,cust-0303@outlook.com,8,2026-02-01,New Customers,306,4,710.57,1051.64,low,1,2024-01-01
+304,CUST-0304,Zoya Walker,cust-0304@outlook.com,8,2023-06-03,Loyal Customers,1280,12,2256.27,5505.29,medium,1,2024-01-01
+305,CUST-0305,Myra Mehta,cust-0305@outlook.com,8,2025-05-07,New Customers,576,1,160.32,179.55,high,1,2024-01-01
+306,CUST-0306,Nitya Rodriguez,cust-0306@hotmail.com,9,2023-07-31,Champions,1222,23,5014.11,18853.07,medium,1,2024-01-01
+307,CUST-0307,Ananya Jones,cust-0307@hotmail.com,10,2025-02-13,Potential Loyalists,659,8,1172.2,2297.51,high,1,2024-01-01
+308,CUST-0308,Ayan Singh,cust-0308@yahoo.com,5,2024-10-03,New Customers,792,3,649.76,883.67,high,1,2024-01-01
+309,CUST-0309,Zara Rivera,cust-0309@hotmail.com,1,2023-09-02,Loyal Customers,1189,17,3177.83,9660.6,low,1,2024-01-01
+310,CUST-0310,Anaya Sinha,cust-0310@outlook.com,9,2025-04-15,Potential Loyalists,598,5,963.23,1541.16,high,1,2024-01-01
+311,CUST-0311,Arjun Malhotra,cust-0311@outlook.com,8,2023-05-30,Champions,1284,24,3910.34,15172.13,low,1,2024-01-01
+312,CUST-0312,Shaurya Hall,cust-0312@hotmail.com,6,2024-09-19,New Customers,806,4,888.6,1315.12,medium,1,2024-01-01
+313,CUST-0313,Arjun Hill,cust-0313@hotmail.com,10,2024-07-11,Potential Loyalists,876,12,1696.14,4138.57,high,1,2024-01-01
+314,CUST-0314,Sana Varma,cust-0314@hotmail.com,10,2025-07-12,New Customers,510,3,565.57,769.17,low,1,2024-01-01
+315,CUST-0315,Aanya Kurup,cust-0315@gmail.com,2,2025-11-07,Potential Loyalists,392,6,935.78,1609.54,low,1,2024-01-01
+316,CUST-0316,Reyansh Chakraborty,cust-0316@yahoo.com,2,2026-04-23,New Customers,225,4,760.1,1124.95,low,1,2024-01-01
+317,CUST-0317,Suresh Mukherjee,cust-0317@gmail.com,6,2025-04-07,New Customers,606,1,240.38,269.23,high,1,2024-01-01
+318,CUST-0318,Atharv Thomas,cust-0318@icloud.com,6,2023-02-19,At Risk,1384,8,1962.7,3846.9,medium,1,2024-01-01
+319,CUST-0319,Reyansh Reddy,cust-0319@icloud.com,6,2024-04-11,Potential Loyalists,967,8,1586.65,3109.82,medium,1,2024-01-01
+320,CUST-0320,Ramesh Verma,cust-0320@gmail.com,3,2024-07-03,New Customers,884,1,212.37,237.86,medium,1,2024-01-01
+321,CUST-0321,Aanya Mukherjee,cust-0321@outlook.com,6,2025-09-08,New Customers,452,4,981.57,1452.72,medium,1,2024-01-01
+322,CUST-0322,Meena Adams,cust-0322@outlook.com,2,2023-09-26,Champions,1165,20,4644.25,15790.45,low,1,2024-01-01
+323,CUST-0323,Kamala Sanchez,cust-0323@hotmail.com,5,2026-06-10,New Customers,177,2,331.88,411.53,high,1,2024-01-01
+324,CUST-0324,Ramesh White,cust-0324@icloud.com,7,2026-06-07,Potential Loyalists,180,12,2542.15,6202.85,low,1,2024-01-01
+325,CUST-0325,Atharv Hernandez,cust-0325@icloud.com,5,2024-10-17,Potential Loyalists,778,7,1375.13,2530.24,high,1,2024-01-01
+326,CUST-0326,Yusuf Rao,cust-0326@icloud.com,7,2026-06-26,New Customers,161,3,393.61,535.31,high,1,2024-01-01
+327,CUST-0327,Rohan Nair,cust-0327@outlook.com,4,2026-02-28,Potential Loyalists,279,9,2022.73,4207.29,medium,1,2024-01-01
+328,CUST-0328,Atharv Kurup,cust-0328@outlook.com,5,2024-10-14,New Customers,781,1,159.42,178.55,high,1,2024-01-01
+329,CUST-0329,Ananya Agarwal,cust-0329@gmail.com,6,2024-02-21,Champions,1017,36,10807.84,57497.73,medium,1,2024-01-01
+330,CUST-0330,Arjun Kumar,cust-0330@outlook.com,3,2023-11-27,Loyal Customers,1103,15,3191.93,8937.4,medium,1,2024-01-01
+331,CUST-0331,Ivaan Baker,cust-0331@gmail.com,3,2026-06-18,New Customers,169,4,1040.28,1539.62,low,1,2024-01-01
+332,CUST-0332,Hania Mondal,cust-0332@outlook.com,8,2024-09-03,Potential Loyalists,822,5,1026.76,1642.82,low,1,2024-01-01
+333,CUST-0333,Mohammed Baker,cust-0333@yahoo.com,10,2026-07-05,New Customers,152,4,624.39,924.09,medium,1,2024-01-01
+334,CUST-0334,Nitya Sinha,cust-0334@gmail.com,8,2025-03-30,Potential Loyalists,614,11,1869.54,4337.32,low,1,2024-01-01
+335,CUST-0335,Kaira Gupta,cust-0335@yahoo.com,5,2025-12-07,New Customers,362,1,198.23,222.02,low,1,2024-01-01
+336,CUST-0336,Varsha Campbell,cust-0336@outlook.com,10,2025-11-26,New Customers,373,3,528.92,719.34,high,1,2024-01-01
+337,CUST-0337,Shaurya Nair,cust-0337@gmail.com,10,2024-07-28,Potential Loyalists,859,7,900.19,1656.35,low,1,2024-01-01
+338,CUST-0338,Riya Shah,cust-0338@yahoo.com,10,2025-03-17,New Customers,627,1,140.81,157.7,low,1,2024-01-01
+339,CUST-0339,Ishita Sharma,cust-0339@hotmail.com,3,2023-05-28,At Risk,1286,13,2995.67,7668.92,high,1,2024-01-01
+340,CUST-0340,Mohammed Bhatt,cust-0340@hotmail.com,10,2026-09-11,Potential Loyalists,84,9,1825.86,3797.79,medium,1,2024-01-01
+341,CUST-0341,Kabir Garcia,cust-0341@outlook.com,10,2023-12-04,Loyal Customers,1096,12,2041.24,4980.61,medium,1,2024-01-01
+342,CUST-0342,Ishaan Lopez,cust-0342@hotmail.com,8,2024-05-13,New Customers,935,3,541.35,736.23,medium,1,2024-01-01
+343,CUST-0343,Vivaan Wilson,cust-0343@icloud.com,10,2026-11-21,New Customers,13,1,138.83,155.49,low,1,2024-01-01
+344,CUST-0344,Riya Harris,cust-0344@icloud.com,8,2025-01-15,New Customers,688,4,731.75,1083.0,medium,1,2024-01-01
+345,CUST-0345,Kian Wilson,cust-0345@outlook.com,10,2025-08-25,Potential Loyalists,466,7,1037.91,1909.76,medium,1,2024-01-01
+346,CUST-0346,Ramesh Patel,cust-0346@gmail.com,1,2025-01-07,Potential Loyalists,696,12,2337.37,5703.17,low,1,2024-01-01
+347,CUST-0347,Ishaan Robinson,cust-0347@gmail.com,8,2023-10-19,Loyal Customers,1142,19,3716.2,12189.13,medium,1,2024-01-01
+348,CUST-0348,Atharv Shah,cust-0348@yahoo.com,7,2025-08-19,New Customers,472,3,426.28,579.74,medium,1,2024-01-01
+349,CUST-0349,Kian Moore,cust-0349@yahoo.com,9,2024-02-25,Loyal Customers,1013,12,2422.22,5910.21,low,1,2024-01-01
+350,CUST-0350,Ivaan Nair,cust-0350@yahoo.com,8,2025-10-23,New Customers,407,1,197.01,220.66,low,1,2024-01-01
+351,CUST-0351,Diya Roy,cust-0351@icloud.com,2,2024-09-30,New Customers,795,4,857.31,1268.81,medium,1,2024-01-01
+352,CUST-0352,Reyanshi Menon,cust-0352@hotmail.com,5,2024-07-30,Potential Loyalists,857,9,1609.19,3347.11,high,1,2024-01-01
+353,CUST-0353,Jhanvi Rao,cust-0353@yahoo.com,9,2024-10-15,Potential Loyalists,780,8,1564.95,3067.3,high,1,2024-01-01
+354,CUST-0354,Prisha Verma,cust-0354@gmail.com,2,2024-03-25,Potential Loyalists,984,7,1692.76,3114.68,medium,1,2024-01-01
+355,CUST-0355,Kabir Rodriguez,cust-0355@icloud.com,2,2023-01-18,At Risk,1416,9,1811.55,3768.01,high,1,2024-01-01
+356,CUST-0356,Ivaan Ramirez,cust-0356@outlook.com,3,2023-03-28,Champions,1347,37,8789.25,47813.52,low,1,2024-01-01
+357,CUST-0357,Kaira Campbell,cust-0357@gmail.com,6,2024-10-27,New Customers,768,4,723.29,1070.46,high,1,2024-01-01
+358,CUST-0358,Diya Ganguly,cust-0358@outlook.com,3,2026-05-13,Potential Loyalists,205,10,2982.3,6561.07,medium,1,2024-01-01
+359,CUST-0359,Atharv Davis,cust-0359@hotmail.com,6,2026-08-10,Potential Loyalists,116,9,2642.0,5495.35,medium,1,2024-01-01
+360,CUST-0360,Anika Robinson,cust-0360@icloud.com,2,2025-08-01,New Customers,490,1,202.51,226.81,medium,1,2024-01-01
+361,CUST-0361,Aarav Reddy,cust-0361@yahoo.com,8,2026-05-06,New Customers,212,2,303.77,376.67,medium,1,2024-01-01
+362,CUST-0362,Lakshmi Pandey,cust-0362@outlook.com,3,2023-03-19,Loyal Customers,1356,14,3016.58,8084.43,medium,1,2024-01-01
+363,CUST-0363,Reyanshi Sanchez,cust-0363@hotmail.com,1,2026-09-08,Potential Loyalists,87,8,1357.04,2659.8,high,1,2024-01-01
+364,CUST-0364,Advik Ganguly,cust-0364@yahoo.com,3,2023-12-22,Champions,1078,40,12141.74,70422.07,low,1,2024-01-01
+365,CUST-0365,Fatima Hill,cust-0365@yahoo.com,2,2026-05-31,New Customers,187,2,320.61,397.56,medium,1,2024-01-01
+366,CUST-0366,Partik Singh,cust-0366@outlook.com,7,2023-07-06,Champions,1247,35,6505.66,33829.43,medium,1,2024-01-01
+367,CUST-0367,Mohammed Pillai,cust-0367@outlook.com,1,2023-10-11,Potential Loyalists,1150,7,1334.26,2455.04,medium,1,2024-01-01
+368,CUST-0368,Sana Mitchell,cust-0368@icloud.com,6,2024-07-27,Potential Loyalists,860,11,2688.93,6238.31,medium,1,2024-01-01
+369,CUST-0369,Aarav Verma,cust-0369@outlook.com,8,2025-12-26,New Customers,343,3,644.3,876.25,low,1,2024-01-01
+370,CUST-0370,Lakshmi Reddy,cust-0370@yahoo.com,4,2026-06-05,New Customers,182,2,486.54,603.31,high,1,2024-01-01
+371,CUST-0371,Reyansh Davis,cust-0371@gmail.com,6,2025-11-18,New Customers,381,4,838.14,1240.45,low,1,2024-01-01
+372,CUST-0372,Ivaan Kurup,cust-0372@gmail.com,6,2026-03-24,Potential Loyalists,255,7,1527.95,2811.44,medium,1,2024-01-01
+373,CUST-0373,Aarush Harris,cust-0373@yahoo.com,4,2024-08-02,Potential Loyalists,854,9,2215.97,4609.21,medium,1,2024-01-01
+374,CUST-0374,Ishaan Green,cust-0374@icloud.com,7,2023-05-05,Champions,1309,33,6203.37,30768.71,low,1,2024-01-01
+375,CUST-0375,Yusuf Young,cust-0375@icloud.com,9,2024-11-07,New Customers,757,2,375.62,465.76,high,1,2024-01-01
+376,CUST-0376,Ananya Mondal,cust-0376@icloud.com,6,2024-09-19,New Customers,806,3,725.23,986.31,high,1,2024-01-01
+377,CUST-0377,Vihaan Pandey,cust-0377@gmail.com,3,2025-08-28,Potential Loyalists,463,5,1313.29,2101.26,low,1,2024-01-01
+378,CUST-0378,Diya Pillai,cust-0378@icloud.com,7,2025-02-17,Potential Loyalists,655,9,1567.49,3260.38,medium,1,2024-01-01
+379,CUST-0379,Sana Pillai,cust-0379@outlook.com,2,2023-08-20,Loyal Customers,1202,22,5453.32,19850.09,medium,1,2024-01-01
+380,CUST-0380,Kabir Roy,cust-0380@yahoo.com,4,2023-10-24,Champions,1137,24,4524.23,17554.01,low,1,2024-01-01
+381,CUST-0381,Sara Verma,cust-0381@hotmail.com,4,2023-07-10,Lost Customers,1243,4,675.3,999.44,high,0,2024-01-01
+382,CUST-0382,Layla Pillai,cust-0382@hotmail.com,7,2025-02-20,New Customers,652,1,187.54,210.05,low,1,2024-01-01
+383,CUST-0383,Aanya Campbell,cust-0383@gmail.com,1,2024-04-05,Potential Loyalists,973,9,1812.14,3769.26,medium,1,2024-01-01
+384,CUST-0384,Praveen Robinson,cust-0384@outlook.com,4,2023-11-26,Loyal Customers,1104,13,2876.93,7364.94,medium,1,2024-01-01
+385,CUST-0385,Yusuf Nair,cust-0385@icloud.com,1,2024-01-25,Loyal Customers,1044,13,2456.57,6288.81,medium,1,2024-01-01
+386,CUST-0386,Srinivas Carter,cust-0386@icloud.com,4,2025-01-21,Potential Loyalists,682,9,2239.92,4659.04,high,1,2024-01-01
+387,CUST-0387,Reyanshi Iyer,cust-0387@yahoo.com,1,2026-05-15,New Customers,203,3,571.86,777.73,high,1,2024-01-01
+388,CUST-0388,Kaira Chatterjee,cust-0388@yahoo.com,3,2025-10-18,New Customers,412,3,643.31,874.9,low,1,2024-01-01
+389,CUST-0389,Hania Nair,cust-0389@gmail.com,7,2024-02-29,Champions,1009,30,4652.28,21400.47,low,1,2024-01-01
+390,CUST-0390,Raghav Lee,cust-0390@gmail.com,2,2025-03-11,New Customers,633,2,450.62,558.77,medium,1,2024-01-01
+391,CUST-0391,Kaira Campbell,cust-0391@outlook.com,6,2023-01-03,Champions,1431,35,8724.14,45365.52,medium,1,2024-01-01
+392,CUST-0392,Aanya Smith,cust-0392@gmail.com,10,2024-03-26,Potential Loyalists,983,11,1336.04,3099.61,high,1,2024-01-01
+393,CUST-0393,Vihaan White,cust-0393@yahoo.com,6,2025-05-22,New Customers,561,3,801.42,1089.93,medium,1,2024-01-01
+394,CUST-0394,Ayla Baker,cust-0394@outlook.com,7,2024-09-30,Potential Loyalists,795,11,1704.33,3954.04,low,1,2024-01-01
+395,CUST-0395,Lakshmi Walker,cust-0395@gmail.com,9,2023-09-08,Loyal Customers,1183,15,2572.08,7201.82,low,1,2024-01-01
+396,CUST-0396,Rohan Patel,cust-0396@gmail.com,8,2025-06-11,New Customers,541,3,503.75,685.1,low,1,2024-01-01
+397,CUST-0397,Vivaan King,cust-0397@outlook.com,7,2025-12-07,Potential Loyalists,362,7,1266.14,2329.71,high,1,2024-01-01
+398,CUST-0398,Ananya Nair,cust-0398@gmail.com,8,2024-03-15,Champions,994,28,5013.55,21859.08,medium,1,2024-01-01
+399,CUST-0399,Zara Martinez,cust-0399@yahoo.com,7,2026-03-10,Potential Loyalists,269,7,1292.4,2378.02,low,1,2024-01-01
+400,CUST-0400,Aanya Hall,cust-0400@icloud.com,10,2026-01-31,New Customers,307,3,389.61,529.86,medium,1,2024-01-01
+401,CUST-0401,Lakshmi Prasad,cust-0401@outlook.com,10,2024-02-27,Champions,1011,37,6222.43,33850.04,medium,1,2024-01-01
+402,CUST-0402,Aarush Brown,cust-0402@icloud.com,6,2026-08-13,Potential Loyalists,113,6,1464.88,2519.6,high,1,2024-01-01
+403,CUST-0403,Kaira Thompson,cust-0403@icloud.com,9,2023-08-03,Champions,1219,39,7668.12,43554.93,low,1,2024-01-01
+404,CUST-0404,Advik Sarkar,cust-0404@outlook.com,9,2024-02-02,Potential Loyalists,1036,5,882.7,1412.33,medium,1,2024-01-01
+405,CUST-0405,Aarush Joshi,cust-0405@gmail.com,10,2025-01-08,Potential Loyalists,695,12,1779.52,4342.04,high,1,2024-01-01
+406,CUST-0406,Sana Banerjee,cust-0406@yahoo.com,1,2025-12-31,Potential Loyalists,338,10,2231.31,4908.87,medium,1,2024-01-01
+407,CUST-0407,Partik Wilson,cust-0407@outlook.com,10,2025-11-14,Potential Loyalists,385,11,2223.77,5159.15,high,1,2024-01-01
+408,CUST-0408,Advik King,cust-0408@hotmail.com,9,2024-04-05,Potential Loyalists,973,5,753.89,1206.22,high,1,2024-01-01
+409,CUST-0409,Myra Nguyen,cust-0409@yahoo.com,10,2026-03-14,Potential Loyalists,265,11,1582.18,3670.65,medium,1,2024-01-01
+410,CUST-0410,Zain Nair,cust-0410@gmail.com,10,2023-09-23,Champions,1168,25,3794.15,15176.61,low,1,2024-01-01
+411,CUST-0411,Mohammed Jain,cust-0411@hotmail.com,9,2026-07-31,New Customers,126,4,834.39,1234.9,high,1,2024-01-01
+412,CUST-0412,Sara Hall,cust-0412@outlook.com,10,2025-12-05,Potential Loyalists,364,9,1337.16,2781.3,high,1,2024-01-01
+413,CUST-0413,Reyansh Kurup,cust-0413@outlook.com,8,2024-06-12,New Customers,905,1,164.02,183.7,low,1,2024-01-01
+414,CUST-0414,Layla White,cust-0414@hotmail.com,6,2024-05-28,New Customers,920,3,620.19,843.46,high,1,2024-01-01
+415,CUST-0415,Praveen Kurup,cust-0415@icloud.com,1,2024-05-17,New Customers,931,2,453.11,561.85,high,1,2024-01-01
+416,CUST-0416,Sara Das,cust-0416@yahoo.com,8,2024-06-30,New Customers,887,4,882.56,1306.19,medium,1,2024-01-01
+417,CUST-0417,Rohan Taylor,cust-0417@outlook.com,4,2026-05-22,Potential Loyalists,196,8,2013.67,3946.78,medium,1,2024-01-01
+418,CUST-0418,Rohan Clark,cust-0418@outlook.com,10,2024-02-21,Potential Loyalists,1017,10,1655.46,3642.01,medium,1,2024-01-01
+419,CUST-0419,Anand Rodriguez,cust-0419@outlook.com,3,2024-01-05,Champions,1064,30,7107.12,32692.73,low,1,2024-01-01
+420,CUST-0420,Raghav Hernandez,cust-0420@icloud.com,6,2024-07-12,Potential Loyalists,875,9,2397.81,4987.45,low,1,2024-01-01
+421,CUST-0421,Zara Hill,cust-0421@hotmail.com,5,2026-10-31,Potential Loyalists,34,10,1896.08,4171.38,low,1,2024-01-01
+422,CUST-0422,Kiara Robinson,cust-0422@hotmail.com,10,2023-04-21,At Risk,1323,14,2534.36,6792.08,high,1,2024-01-01
+423,CUST-0423,Layla Harris,cust-0423@gmail.com,1,2025-06-30,New Customers,522,2,337.79,418.87,low,1,2024-01-01
+424,CUST-0424,Aanya Scott,cust-0424@icloud.com,4,2026-04-16,Potential Loyalists,232,9,1716.57,3570.46,high,1,2024-01-01
+425,CUST-0425,Partik Moore,cust-0425@hotmail.com,1,2026-05-16,Potential Loyalists,202,7,1496.81,2754.13,high,1,2024-01-01
+426,CUST-0426,Lakshmi Green,cust-0426@yahoo.com,2,2024-11-01,Potential Loyalists,763,9,1609.28,3347.31,high,1,2024-01-01
+427,CUST-0427,Kamala Hernandez,cust-0427@yahoo.com,1,2025-10-25,Potential Loyalists,405,10,1503.0,3306.6,high,1,2024-01-01
+428,CUST-0428,Ivaan Verma,cust-0428@gmail.com,2,2023-04-07,Champions,1337,34,7109.77,36117.62,medium,1,2024-01-01
+429,CUST-0429,Sara Carter,cust-0429@hotmail.com,5,2026-04-13,New Customers,235,2,303.47,376.3,low,1,2024-01-01
+430,CUST-0430,Shaurya Nair,cust-0430@icloud.com,10,2026-10-20,New Customers,45,2,381.0,472.44,high,1,2024-01-01
+431,CUST-0431,Atharv Mondal,cust-0431@outlook.com,8,2024-01-19,Potential Loyalists,1050,10,1829.23,4024.31,high,1,2024-01-01
+432,CUST-0432,Kaira Nguyen,cust-0432@gmail.com,6,2023-11-02,Loyal Customers,1128,19,4125.8,13532.61,medium,1,2024-01-01
+433,CUST-0433,Aarush Chatterjee,cust-0433@yahoo.com,5,2024-06-30,New Customers,887,1,184.77,206.94,high,1,2024-01-01
+434,CUST-0434,Sara Yadav,cust-0434@icloud.com,2,2026-07-11,New Customers,146,1,181.66,203.46,medium,1,2024-01-01
+435,CUST-0435,Ahmed Varma,cust-0435@gmail.com,1,2026-02-18,New Customers,289,3,688.49,936.34,low,1,2024-01-01
+436,CUST-0436,Anaya Sinha,cust-0436@icloud.com,7,2024-06-06,Potential Loyalists,911,11,1618.21,3754.25,medium,1,2024-01-01
+437,CUST-0437,Yusuf Sinha,cust-0437@outlook.com,7,2026-04-26,Potential Loyalists,222,8,1540.13,3018.65,medium,1,2024-01-01
+438,CUST-0438,Suresh Smith,cust-0438@icloud.com,3,2025-11-29,New Customers,370,1,206.45,231.23,high,1,2024-01-01
+439,CUST-0439,Myra Garcia,cust-0439@hotmail.com,3,2023-07-29,Lost Customers,1224,2,628.52,779.37,high,0,2024-01-01
+440,CUST-0440,Kiara Mitchell,cust-0440@yahoo.com,1,2024-07-13,New Customers,874,4,898.8,1330.23,low,1,2024-01-01
+441,CUST-0441,Diya Pandey,cust-0441@hotmail.com,3,2023-12-14,Loyal Customers,1086,15,3694.06,10343.38,low,1,2024-01-01
+442,CUST-0442,Kabir Robinson,cust-0442@yahoo.com,4,2025-05-04,Potential Loyalists,579,12,2776.92,6775.69,medium,1,2024-01-01
+443,CUST-0443,Ananya Martin,cust-0443@outlook.com,2,2025-06-23,New Customers,529,4,840.72,1244.26,low,1,2024-01-01
+444,CUST-0444,Ivaan Mitchell,cust-0444@icloud.com,1,2026-01-26,Potential Loyalists,312,6,1151.37,1980.36,medium,1,2024-01-01
+445,CUST-0445,Sara Agarwal,cust-0445@outlook.com,7,2024-03-03,Champions,1006,31,6334.09,29896.9,medium,1,2024-01-01
+446,CUST-0446,Aarav Hall,cust-0446@hotmail.com,5,2023-09-12,Potential Loyalists,1179,8,1535.58,3009.74,low,1,2024-01-01
+447,CUST-0447,Layla Perez,cust-0447@hotmail.com,2,2023-01-03,Champions,1431,37,9360.4,50920.58,medium,1,2024-01-01
+448,CUST-0448,Rohan Baker,cust-0448@hotmail.com,4,2026-05-26,New Customers,192,2,478.26,593.04,low,1,2024-01-01
+449,CUST-0449,Zoya Sharma,cust-0449@hotmail.com,3,2025-08-05,New Customers,486,4,894.37,1323.66,medium,1,2024-01-01
+450,CUST-0450,Srinivas Iyer,cust-0450@hotmail.com,10,2023-01-02,Lost Customers,1432,5,804.28,1286.84,high,0,2024-01-01
+451,CUST-0451,Aanya Taylor,cust-0451@yahoo.com,10,2026-06-20,Potential Loyalists,167,9,1492.78,3104.98,high,1,2024-01-01
+452,CUST-0452,Lakshmi Sharma,cust-0452@gmail.com,2,2024-02-18,Champions,1020,40,7274.53,42192.3,low,1,2024-01-01
+453,CUST-0453,Aarush Carter,cust-0453@hotmail.com,4,2026-07-10,Potential Loyalists,147,9,2422.8,5039.43,low,1,2024-01-01
+454,CUST-0454,Praveen Walker,cust-0454@gmail.com,8,2023-07-25,Lost Customers,1228,2,293.05,363.38,high,0,2024-01-01
+455,CUST-0455,Riya Green,cust-0455@icloud.com,4,2024-10-04,New Customers,791,4,686.47,1015.97,high,1,2024-01-01
+456,CUST-0456,Reyanshi Rodriguez,cust-0456@gmail.com,1,2026-08-05,New Customers,121,2,386.2,478.88,low,1,2024-01-01
+457,CUST-0457,Nitya Garcia,cust-0457@icloud.com,6,2025-02-22,Potential Loyalists,650,5,1220.44,1952.71,low,1,2024-01-01
+458,CUST-0458,Ayan Nair,cust-0458@icloud.com,3,2025-08-18,Potential Loyalists,473,7,1973.53,3631.29,medium,1,2024-01-01
+459,CUST-0459,Varsha Lopez,cust-0459@hotmail.com,7,2024-09-28,Potential Loyalists,797,10,2084.02,4584.85,high,1,2024-01-01
+460,CUST-0460,Myra Young,cust-0460@gmail.com,3,2024-04-22,Potential Loyalists,956,8,1456.41,2854.55,low,1,2024-01-01
+461,CUST-0461,Ananya Thompson,cust-0461@icloud.com,1,2024-11-22,Potential Loyalists,742,11,2044.2,4742.54,low,1,2024-01-01
+462,CUST-0462,Prisha Sharma,cust-0462@hotmail.com,2,2024-07-03,New Customers,884,2,365.13,452.76,medium,1,2024-01-01
+463,CUST-0463,Zain Singh,cust-0463@icloud.com,4,2025-10-12,New Customers,418,2,476.84,591.28,medium,1,2024-01-01
+464,CUST-0464,Saanvi Gonzalez,cust-0464@outlook.com,9,2024-04-07,New Customers,971,1,231.38,259.14,low,1,2024-01-01
+465,CUST-0465,Ivaan Thomas,cust-0465@outlook.com,9,2026-08-12,Potential Loyalists,114,8,1514.21,2967.85,medium,1,2024-01-01
+466,CUST-0466,Ayla White,cust-0466@icloud.com,2,2025-11-25,New Customers,374,2,419.12,519.71,medium,1,2024-01-01
+467,CUST-0467,Layla Kumar,cust-0467@outlook.com,2,2024-11-11,Potential Loyalists,753,7,1540.77,2835.02,high,1,2024-01-01
+468,CUST-0468,Kabir Adams,cust-0468@hotmail.com,4,2023-07-23,Champions,1230,37,9159.93,49830.04,low,1,2024-01-01
+469,CUST-0469,Kamala Reddy,cust-0469@icloud.com,10,2025-06-23,Potential Loyalists,529,6,731.82,1258.73,medium,1,2024-01-01
+470,CUST-0470,Aanya Prasad,cust-0470@outlook.com,10,2026-08-14,Potential Loyalists,112,8,1329.72,2606.26,low,1,2024-01-01
+471,CUST-0471,Arjun Saraf,cust-0471@hotmail.com,7,2023-07-04,Loyal Customers,1249,16,2962.82,8651.44,low,1,2024-01-01
+472,CUST-0472,Prisha Chatterjee,cust-0472@outlook.com,9,2025-10-18,New Customers,412,3,516.52,702.47,high,1,2024-01-01
+473,CUST-0473,Kaira Khatri,cust-0473@gmail.com,9,2023-04-19,Champions,1325,32,4419.17,21388.78,low,1,2024-01-01
+474,CUST-0474,Reyanshi Baker,cust-0474@outlook.com,7,2023-12-11,Loyal Customers,1089,22,3835.32,13960.56,low,1,2024-01-01
+475,CUST-0475,Ishaan Mitchell,cust-0475@icloud.com,4,2024-05-18,Potential Loyalists,930,7,1920.83,3534.33,low,1,2024-01-01
+476,CUST-0476,Fatima Pillai,cust-0476@yahoo.com,4,2025-12-01,Potential Loyalists,368,10,2202.18,4844.79,high,1,2024-01-01
+477,CUST-0477,Ayla Reddy,cust-0477@yahoo.com,7,2026-11-16,Potential Loyalists,18,6,1019.16,1752.96,low,1,2024-01-01
+478,CUST-0478,Praveen Mehta,cust-0478@yahoo.com,2,2024-06-10,Potential Loyalists,907,8,1402.13,2748.18,low,1,2024-01-01
+479,CUST-0479,Vihaan Kurup,cust-0479@icloud.com,3,2026-05-14,Potential Loyalists,204,7,2021.33,3719.25,high,1,2024-01-01
+480,CUST-0480,Aadhya Martin,cust-0480@yahoo.com,4,2026-01-20,New Customers,318,3,748.9,1018.51,high,1,2024-01-01
+481,CUST-0481,Vivaan Gonzalez,cust-0481@outlook.com,5,2025-06-16,New Customers,536,3,494.02,671.86,medium,1,2024-01-01
+482,CUST-0482,Shaurya Khatri,cust-0482@hotmail.com,7,2023-08-19,Loyal Customers,1203,16,2492.2,7277.24,low,1,2024-01-01
+483,CUST-0483,Aarush Hill,cust-0483@outlook.com,6,2026-06-04,New Customers,183,4,759.5,1124.06,medium,1,2024-01-01
+484,CUST-0484,Ishita Nguyen,cust-0484@icloud.com,6,2025-05-22,Potential Loyalists,561,7,1452.24,2672.12,low,1,2024-01-01
+485,CUST-0485,Atharv Malhotra,cust-0485@hotmail.com,9,2023-11-14,Champions,1116,34,6322.67,32119.15,medium,1,2024-01-01
+486,CUST-0486,Shaurya Gonzalez,cust-0486@hotmail.com,2,2024-03-16,Potential Loyalists,993,5,969.18,1550.68,low,1,2024-01-01
+487,CUST-0487,Srinivas White,cust-0487@yahoo.com,1,2024-12-03,New Customers,731,4,931.24,1378.24,high,1,2024-01-01
+488,CUST-0488,Partik Thomas,cust-0488@outlook.com,5,2024-10-17,Potential Loyalists,778,7,1225.36,2254.67,medium,1,2024-01-01
+489,CUST-0489,Kian Nair,cust-0489@outlook.com,1,2025-12-04,Potential Loyalists,365,8,1564.33,3066.08,medium,1,2024-01-01
+490,CUST-0490,Omar Rivera,cust-0490@hotmail.com,10,2026-07-03,Potential Loyalists,154,6,975.34,1677.59,high,1,2024-01-01
+491,CUST-0491,Atharv Davis,cust-0491@yahoo.com,4,2024-04-30,New Customers,948,2,349.22,433.04,low,1,2024-01-01
+492,CUST-0492,Prisha Verma,cust-0492@icloud.com,5,2023-11-01,Loyal Customers,1129,18,3237.02,10228.98,medium,1,2024-01-01
+493,CUST-0493,Sara Nair,cust-0493@hotmail.com,3,2026-06-16,Potential Loyalists,171,6,1853.38,3187.81,high,1,2024-01-01
+494,CUST-0494,Aadhya Brown,cust-0494@icloud.com,9,2023-04-12,Lost Customers,1332,5,1084.87,1735.79,high,0,2024-01-01
+495,CUST-0495,Rohan Clark,cust-0495@icloud.com,8,2026-02-28,Potential Loyalists,279,12,2539.69,6196.85,low,1,2024-01-01
+496,CUST-0496,Layla Verma,cust-0496@gmail.com,3,2025-02-04,Potential Loyalists,668,12,2526.89,6165.61,low,1,2024-01-01
+497,CUST-0497,Sara Nelson,cust-0497@hotmail.com,5,2025-09-28,Potential Loyalists,432,5,1044.69,1671.51,high,1,2024-01-01
+498,CUST-0498,Riya Rodriguez,cust-0498@icloud.com,8,2023-04-04,Lost Customers,1340,5,923.16,1477.06,high,0,2024-01-01
+499,CUST-0499,Kaira Roberts,cust-0499@icloud.com,3,2023-05-01,At Risk,1313,11,2310.34,5360.0,high,1,2024-01-01
+500,CUST-0500,Reyansh Mehta,cust-0500@gmail.com,5,2025-01-02,New Customers,701,3,538.37,732.19,medium,1,2024-01-01

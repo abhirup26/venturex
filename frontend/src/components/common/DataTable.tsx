@@ -1,0 +1,299 @@
+import type { ReactNode } from "react";
+import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+
+import { EmptyPanel, ErrorPanel } from "@/components/common/States";
+import { formatNumber } from "@/utils/format";
+
+export interface Column<T> {
+  key: string;
+  header: ReactNode;
+  align?: "left" | "right";
+  render: (row: T) => ReactNode;
+  cellClassName?: string;
+}
+
+interface DataTableProps<T> {
+  columns: Column<T>[];
+  rows: T[];
+  rowKey: (row: T) => string;
+  minWidth?: number;
+  /** Makes rows clickable and highlights the active one. */
+  activeKey?: string | null;
+  onRowClick?: (row: T) => void;
+}
+
+export function DataTable<T>({
+  columns,
+  rows,
+  rowKey,
+  minWidth = 720,
+  activeKey,
+  onRowClick,
+}: DataTableProps<T>) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse" style={{ minWidth }}>
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th
+                key={column.key}
+                className={[
+                  "table-header px-2",
+                  column.align === "right" ? "text-right" : "text-left",
+                ].join(" ")}
+              >
+                {column.header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => {
+            const key = rowKey(row);
+            const isActive = activeKey === key;
+            const interactive = Boolean(onRowClick);
+            return (
+              <tr
+                key={key}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                onKeyDown={
+                  onRowClick
+                    ? (event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          onRowClick(row);
+                        }
+                      }
+                    : undefined
+                }
+                tabIndex={interactive ? 0 : undefined}
+                className={[
+                  interactive ? "cursor-pointer" : "",
+                  isActive
+                    ? "bg-blue-50/70"
+                    : interactive
+                      ? "hover:bg-slate-50/70"
+                      : "",
+                ].join(" ")}
+              >
+                {columns.map((column) => (
+                  <td
+                    key={column.key}
+                    className={[
+                      "table-cell px-2",
+                      column.align === "right" ? "text-right tabular-nums" : "",
+                      column.cellClassName ?? "",
+                    ].join(" ")}
+                  >
+                    {column.render(row)}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+interface TableCardProps {
+  title: string;
+  subtitle?: string;
+  count?: string;
+  actions?: ReactNode;
+  toolbar?: ReactNode;
+  footnote?: ReactNode;
+  loading?: boolean;
+  error?: string | null;
+  onRetry?: () => void;
+  isEmpty?: boolean;
+  emptyMessage?: string;
+  children: ReactNode;
+}
+
+/** Card shell shared by the Part 7 tables: header, toolbar, states, footnote. */
+export function TableCard({
+  title,
+  subtitle,
+  count,
+  actions,
+  toolbar,
+  footnote,
+  loading,
+  error,
+  onRetry,
+  isEmpty,
+  emptyMessage = "Nothing to show for the selected filters.",
+  children,
+}: TableCardProps) {
+  return (
+    <section className="card min-w-0 p-5">
+      <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h3 className="section-title">{title}</h3>
+          {subtitle && <p className="section-subtitle">{subtitle}</p>}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {count && <span className="chip">{count}</span>}
+          {actions}
+        </div>
+      </header>
+
+      {toolbar && <div className="flex flex-wrap items-center gap-2">{toolbar}</div>}
+
+      {error && isEmpty ? (
+        <div className="mt-4">
+          <ErrorPanel message={error} onRetry={onRetry} compact />
+        </div>
+      ) : isEmpty ? (
+        <EmptyPanel message={emptyMessage} />
+      ) : (
+        <div className="mt-3">{children}</div>
+      )}
+
+      {footnote && (
+        <p className="mt-3 text-2xs leading-relaxed text-slate-400">
+          {loading ? "Refreshing… · " : ""}
+          {footnote}
+        </p>
+      )}
+    </section>
+  );
+}
+
+interface SearchFieldProps {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+}
+
+export function SearchField({ id, label, value, onChange, placeholder }: SearchFieldProps) {
+  return (
+    <div className="relative min-w-[200px] flex-1">
+      <Search
+        size={14}
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+      />
+      <label className="sr-only" htmlFor={id}>
+        {label}
+      </label>
+      <input
+        id={id}
+        type="search"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        className="input-field pl-9 pr-8"
+      />
+      {value && (
+        <button
+          type="button"
+          onClick={() => onChange("")}
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100"
+          aria-label={`Clear ${label.toLowerCase()}`}
+        >
+          <X size={13} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+interface SelectFieldProps {
+  id: string;
+  label: string;
+  value: string | number;
+  onChange: (value: string) => void;
+  options: { value: string | number; label: string }[];
+  width?: string;
+  disabled?: boolean;
+}
+
+export function SelectField({
+  id,
+  label,
+  value,
+  onChange,
+  options,
+  width = "w-[176px]",
+  disabled,
+}: SelectFieldProps) {
+  return (
+    <>
+      <label className="sr-only" htmlFor={id}>
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={`select-field ${width}`}
+        disabled={disabled}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </>
+  );
+}
+
+interface PaginationProps {
+  page: number;
+  pageCount: number;
+  pageSize: number;
+  total: number;
+  onPage: (page: number) => void;
+  loading?: boolean;
+}
+
+export function Pagination({
+  page,
+  pageCount,
+  pageSize,
+  total,
+  onPage,
+  loading,
+}: PaginationProps) {
+  const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const to = Math.min(page * pageSize, total);
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line/70 pt-2.5">
+      <p className="text-2xs text-slate-400">
+        {loading
+          ? "Refreshing…"
+          : `Showing ${formatNumber(from)}–${formatNumber(to)} of ${formatNumber(total)}`}
+      </p>
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => onPage(Math.max(1, page - 1))}
+          disabled={page <= 1}
+          className="btn-ghost h-8 px-2 disabled:cursor-not-allowed disabled:opacity-50"
+          aria-label="Previous page"
+        >
+          <ChevronLeft size={14} />
+        </button>
+        <span className="text-xs tabular-nums text-slate-500">
+          Page {page} of {pageCount}
+        </span>
+        <button
+          type="button"
+          onClick={() => onPage(Math.min(pageCount, page + 1))}
+          disabled={page >= pageCount}
+          className="btn-ghost h-8 px-2 disabled:cursor-not-allowed disabled:opacity-50"
+          aria-label="Next page"
+        >
+          <ChevronRight size={14} />
+        </button>
+      </div>
+    </div>
+  );
+}

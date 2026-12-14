@@ -1,0 +1,63 @@
+0,1,2,3,4,5,6,7,8
+1,PROD-001,Cheese Burger,Burgers,Beef,220.0,95.0,1,2024-01-01
+2,PROD-002,Double Patty Burger,Burgers,Beef,280.0,118.0,1,2024-01-01
+3,PROD-003,Chicken Burger,Burgers,Chicken,195.0,82.0,1,2024-01-01
+4,PROD-004,Veggie Burger,Burgers,Vegetarian,165.0,68.0,1,2024-01-01
+5,PROD-005,Mega Beef Burger,Burgers,Beef,340.0,142.0,1,2024-02-01
+6,PROD-006,Spicy Chicken Burger,Burgers,Chicken,210.0,88.0,1,2024-02-01
+7,PROD-007,Margherita Pizza,Pizzas,Vegetarian,240.0,98.0,1,2024-01-01
+8,PROD-008,Pepperoni Pizza,Pizzas,Non-Veg,340.0,130.0,1,2024-01-01
+9,PROD-009,Paneer Tikka Pizza,Pizzas,Vegetarian,290.0,118.0,1,2024-01-01
+10,PROD-010,Cheese Burst Pizza,Pizzas,Non-Veg,380.0,150.0,1,2024-02-01
+11,PROD-011,Farmhouse Pizza,Pizzas,Vegetarian,320.0,132.0,1,2024-02-01
+12,PROD-012,Chicken Tikka Wrap,Rolls & Wraps,Chicken,160.0,65.0,1,2024-01-01
+13,PROD-013,Paneer Wrap,Rolls & Wraps,Vegetarian,145.0,58.0,1,2024-01-01
+14,PROD-014,Lamb Chops Roll,Rolls & Wraps,Mutton,220.0,102.0,1,2024-02-01
+15,PROD-015,Chicken Biryani,Biryani & Rice,Chicken,260.0,108.0,1,2024-01-01
+16,PROD-016,Paneer Biryani,Biryani & Rice,Vegetarian,235.0,98.0,1,2024-01-01
+17,PROD-017,Mutton Biryani,Biryani & Rice,Mutton,340.0,158.0,1,2024-01-01
+18,PROD-018,Veg Fried Rice,Biryani & Rice,Vegetarian,180.0,72.0,1,2024-02-01
+19,PROD-019,Chicken Fried Rice,Biryani & Rice,Chicken,210.0,88.0,1,2024-02-01
+20,PROD-020,Cheese Pasta,Pasta,Vegetarian,200.0,82.0,1,2024-01-01
+21,PROD-021,Tomato Pasta,Pasta,Vegetarian,180.0,74.0,1,2024-01-01
+22,PROD-022,Creamy Chicken Pasta,Pasta,Chicken,240.0,102.0,1,2024-02-01
+23,PROD-023,Grilled Cheese Sandwich,Sandwiches,Vegetarian,120.0,48.0,1,2024-01-01
+24,PROD-024,Chicken Club Sandwich,Sandwiches,Chicken,155.0,64.0,1,2024-01-01
+25,PROD-025,Veg Sandwich,Sandwiches,Vegetarian,95.0,38.0,1,2024-01-01
+26,PROD-026,Paneer Butter Masala,North Indian,Vegetarian,220.0,92.0,1,2024-01-01
+27,PROD-027,Dal Makhani,North Indian,Vegetarian,180.0,72.0,1,2024-01-01
+28,PROD-028,Butter Chicken,North Indian,Chicken,260.0,112.0,1,2024-01-01
+29,PROD-029,Chicken Tikka Masala,North Indian,Chicken,240.0,104.0,1,2024-02-01
+30,PROD-030,Palak Paneer,North Indian,Vegetarian,200.0,84.0,1,2024-02-01
+31,PROD-031,Masala Dosa,South Indian,Vegetarian,140.0,56.0,1,2024-01-01
+32,PROD-032,Idli Sambar,South Indian,Vegetarian,95.0,38.0,1,2024-01-01
+33,PROD-033,Medu Vada,South Indian,Vegetarian,85.0,34.0,1,2024-01-01
+34,PROD-034,Hyderabadi Chicken Biryani,South Indian,Chicken,220.0,95.0,1,2024-01-01
+35,PROD-035,Chicken Manchurian,Chinese,Chicken,200.0,84.0,1,2024-01-01
+36,PROD-036,Veg Manchurian,Chinese,Vegetarian,160.0,66.0,1,2024-01-01
+37,PROD-037,Gobi Manchurian,Chinese,Vegetarian,155.0,62.0,1,2024-01-01
+38,PROD-038,Noodles,Chinese,Vegetarian,170.0,68.0,1,2024-02-01
+39,PROD-039,Chicken Noodles,Chinese,Chicken,200.0,84.0,1,2024-02-01
+40,PROD-040,Spring Roll,Chinese,Vegetarian,120.0,48.0,1,2024-02-01
+41,PROD-041,Cake Slice,Desserts,Baked,90.0,38.0,1,2024-01-01
+42,PROD-042,Ice Cream Cup,Desserts,Frozen,75.0,30.0,1,2024-01-01
+43,PROD-043,Brownie,Desserts,Baked,100.0,42.0,1,2024-02-01
+44,PROD-044,Fruit Lassi,Desserts,Drinks,85.0,32.0,1,2024-02-01
+45,PROD-045,Mushroom Soup,Desserts,Soup,110.0,45.0,1,2024-02-01
+46,PROD-046,Cola,Beverages,Soft Drink,45.0,18.0,1,2024-01-01
+47,PROD-047,Sprite,Beverages,Soft Drink,45.0,18.0,1,2024-01-01
+48,PROD-048,Fresh Lime Soda,Beverages,Fresh,55.0,22.0,1,2024-02-01
+49,PROD-049,Mango Shake,Beverages,Fresh,95.0,38.0,1,2024-02-01
+50,PROD-050,Badam Milk,Beverages,Fresh,85.0,34.0,1,2024-02-01
+51,PROD-051,Green Tea,Beverages,Tea,60.0,24.0,1,2024-02-01
+52,PROD-052,Lemon Tea,Beverages,Tea,55.0,22.0,1,2024-02-01
+53,PROD-EXTRA-001,Paneer Tikka Roll,Rolls & Wraps,Vegetarian,150.0,62.0,1,2024-02-15
+54,PROD-EXTRA-002,Keema Naan,Biryani & Rice,Mutton,180.0,78.0,1,2024-03-01
+55,PROD-EXTRA-003,Spring Veg Rolls,Rolls & Wraps,Vegetarian,110.0,46.0,1,2024-03-10
+56,PROD-EXTRA-004,Chicken Seekh Kebab,North Indian,Chicken,210.0,95.0,1,2024-03-20
+57,PROD-EXTRA-005,Pav Bhaji,South Indian,Vegetarian,130.0,55.0,1,2024-04-01
+58,PROD-EXTRA-006,Gulab Jamun,Desserts,Baked,70.0,28.0,1,2024-04-10
+59,PROD-EXTRA-007,Chocolate Shake,Beverages,Fresh,80.0,32.0,1,2024-04-20
+60,PROD-EXTRA-008,Aloo Paratha,North Indian,Vegetarian,140.0,58.0,1,2024-05-01
+61,PROD-EXTRA-009,Aloo Tikki,Biryani & Rice,Vegetarian,90.0,38.0,1,2024-05-15
+62,PROD-EXTRA-010,Chana Masala,North Indian,Vegetarian,160.0,68.0,1,2024-05-20

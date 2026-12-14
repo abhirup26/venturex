@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment files (never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Database (regenerate locally with the seed script)
+*.db
+*.db-shm
+*.db-wal
+backend/data/venturex.db
+backend/data/venturex.db-shm
+backend/data/venturex.db-wal
+
+# Generated reports and exports
+backend/reports/*
+!backend/reports/.gitkeep
+test-results/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+dist/
+.vite/
+*.local
+
+# Archives and logs
+*.zip
+*.log
+.coverage
+htmlcov/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

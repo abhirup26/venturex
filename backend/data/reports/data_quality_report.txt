@@ -1,0 +1,129 @@
+VentureX Data Quality Report
+Generated: 2026-12-04T02:34:12.912493
+Status: PASS
+Records checked: 10146
+
+Table row counts:
+  campaign_usage: 106
+  city: 10
+  competitor: 20
+  customer: 500
+  delivery: 1361
+  discount: 8
+  discount_usage: 613
+  expense: 96
+  marketing_campaign: 20
+  order_item: 3989
+  orders: 2000
+  payment: 1361
+  product: 62
+
+Checks:
+  [PASS] schema:existence: Required tables present
+  [PASS] counts:nonempty: Table row counts: campaign_usage=106, city=10, competitor=20, customer=500, delivery=1361, discount=8, discount_usage=613, expense=96, marketing_campaign=20, order_item=3989, orders=2000, payment=1361, product=62
+  [PASS] duplicates:city: city.city_id: 0 duplicate value(s)
+  [PASS] duplicates:customer: customer.customer_id: 0 duplicate value(s)
+  [PASS] duplicates:product: product.product_id: 0 duplicate value(s)
+  [PASS] duplicates:orders: orders.order_id: 0 duplicate value(s)
+  [PASS] duplicates:payment: payment.payment_id: 0 duplicate value(s)
+  [PASS] duplicates:delivery: delivery.delivery_id: 0 duplicate value(s)
+  [PASS] duplicates:discount: discount.discount_id: 0 duplicate value(s)
+  [PASS] duplicates:expense: expense.expense_id: 0 duplicate value(s)
+  [PASS] duplicates:competitor: competitor.competitor_id: 0 duplicate value(s)
+  [PASS] duplicates:marketing_campaign: marketing_campaign.campaign_id: 0 duplicate value(s)
+  [PASS] nulls:city.city_id: city.city_id: 0 null value(s)
+  [PASS] nulls:city.name: city.name: 0 null value(s)
+  [PASS] nulls:city.state: city.state: 0 null value(s)
+  [PASS] nulls:city.created_at: city.created_at: 0 null value(s)
+  [PASS] nulls:customer.customer_id: customer.customer_id: 0 null value(s)
+  [PASS] nulls:customer.name: customer.name: 0 null value(s)
+  [PASS] nulls:customer.email: customer.email: 0 null value(s)
+  [PASS] nulls:customer.city_id: customer.city_id: 0 null value(s)
+  [PASS] nulls:customer.signup_date: customer.signup_date: 0 null value(s)
+  [PASS] nulls:customer.created_at: customer.created_at: 0 null value(s)
+  [PASS] nulls:product.product_id: product.product_id: 0 null value(s)
+  [PASS] nulls:product.name: product.name: 0 null value(s)
+  [PASS] nulls:product.category: product.category: 0 null value(s)
+  [PASS] nulls:product.price: product.price: 0 null value(s)
+  [PASS] nulls:product.cost: product.cost: 0 null value(s)
+  [PASS] nulls:product.created_at: product.created_at: 0 null value(s)
+  [PASS] nulls:orders.order_id: orders.order_id: 0 null value(s)
+  [PASS] nulls:orders.customer_id: orders.customer_id: 0 null value(s)
+  [PASS] nulls:orders.city_id: orders.city_id: 0 null value(s)
+  [PASS] nulls:orders.order_date: orders.order_date: 0 null value(s)
+  [PASS] nulls:orders.order_value: orders.order_value: 0 null value(s)
+  [PASS] nulls:orders.status: orders.status: 0 null value(s)
+  [PASS] nulls:orders.created_at: orders.created_at: 0 null value(s)
+  [PASS] nulls:order_item.order_id: order_item.order_id: 0 null value(s)
+  [PASS] nulls:order_item.product_id: order_item.product_id: 0 null value(s)
+  [PASS] nulls:order_item.quantity: order_item.quantity: 0 null value(s)
+  [PASS] nulls:order_item.unit_price: order_item.unit_price: 0 null value(s)
+  [PASS] nulls:order_item.line_value: order_item.line_value: 0 null value(s)
+  [PASS] nulls:order_item.created_at: order_item.created_at: 0 null value(s)
+  [PASS] nulls:payment.payment_id: payment.payment_id: 0 null value(s)
+  [PASS] nulls:payment.order_id: payment.order_id: 0 null value(s)
+  [PASS] nulls:payment.amount: payment.amount: 0 null value(s)
+  [PASS] nulls:payment.method: payment.method: 0 null value(s)
+  [PASS] nulls:payment.status: payment.status: 0 null value(s)
+  [PASS] nulls:payment.created_at: payment.created_at: 0 null value(s)
+  [PASS] nulls:discount.discount_id: discount.discount_id: 0 null value(s)
+  [PASS] nulls:discount.campaign_name: discount.campaign_name: 0 null value(s)
+  [PASS] nulls:discount.discount_type: discount.discount_type: 0 null value(s)
+  [PASS] nulls:discount.value: discount.value: 0 null value(s)
+  [PASS] nulls:discount.start_date: discount.start_date: 0 null value(s)
+  [PASS] nulls:discount.created_at: discount.created_at: 0 null value(s)
+  [PASS] nulls:delivery.delivery_id: delivery.delivery_id: 0 null value(s)
+  [PASS] nulls:delivery.order_id: delivery.order_id: 0 null value(s)
+  [PASS] nulls:delivery.delivery_fee: delivery.delivery_fee: 0 null value(s)
+  [PASS] nulls:delivery.delivery_cost: delivery.delivery_cost: 0 null value(s)
+  [PASS] nulls:delivery.delivery_time_minutes: delivery.delivery_time_minutes: 0 null value(s)
+  [PASS] nulls:delivery.created_at: delivery.created_at: 0 null value(s)
+  [PASS] nulls:expense.expense_id: expense.expense_id: 0 null value(s)
+  [PASS] nulls:expense.category: expense.category: 0 null value(s)
+  [PASS] nulls:expense.amount: expense.amount: 0 null value(s)
+  [PASS] nulls:expense.expense_date: expense.expense_date: 0 null value(s)
+  [PASS] nulls:expense.created_at: expense.created_at: 0 null value(s)
+  [PASS] nulls:competitor.competitor_id: competitor.competitor_id: 0 null value(s)
+  [PASS] nulls:competitor.city_id: competitor.city_id: 0 null value(s)
+  [PASS] nulls:competitor.name: competitor.name: 0 null value(s)
+  [PASS] nulls:competitor.estimated_market_share: competitor.estimated_market_share: 0 null value(s)
+  [PASS] nulls:competitor.estimated_revenue: competitor.estimated_revenue: 0 null value(s)
+  [PASS] nulls:competitor.created_at: competitor.created_at: 0 null value(s)
+  [PASS] nulls:marketing_campaign.campaign_id: marketing_campaign.campaign_id: 0 null value(s)
+  [PASS] nulls:marketing_campaign.name: marketing_campaign.name: 0 null value(s)
+  [PASS] nulls:marketing_campaign.channel: marketing_campaign.channel: 0 null value(s)
+  [PASS] nulls:marketing_campaign.start_date: marketing_campaign.start_date: 0 null value(s)
+  [PASS] nulls:marketing_campaign.created_at: marketing_campaign.created_at: 0 null value(s)
+  [PASS] negative:product.price: product.price: 0 negative value(s)
+  [PASS] negative:product.cost: product.cost: 0 negative value(s)
+  [PASS] negative:orders.order_value: orders.order_value: 0 negative value(s)
+  [PASS] negative:order_item.quantity: order_item.quantity: 0 negative value(s)
+  [PASS] negative:order_item.unit_price: order_item.unit_price: 0 negative value(s)
+  [PASS] negative:order_item.unit_cost: order_item.unit_cost: 0 negative value(s)
+  [PASS] negative:order_item.line_value: order_item.line_value: 0 negative value(s)
+  [PASS] negative:order_item.line_cost: order_item.line_cost: 0 negative value(s)
+  [PASS] negative:payment.amount: payment.amount: 0 negative value(s)
+  [PASS] negative:delivery.delivery_fee: delivery.delivery_fee: 0 negative value(s)
+  [PASS] negative:delivery.delivery_cost: delivery.delivery_cost: 0 negative value(s)
+  [PASS] negative:expense.amount: expense.amount: 0 negative value(s)
+  [PASS] status:orders.status: ok
+  [PASS] status:payment.status: ok
+  [PASS] status:delivery.delivery_status: ok
+  [PASS] payment:methods: ok
+  [PASS] fk:payment.order_id->orders.order_id: payment.order_id references missing orders.order_id: 0 row(s)
+  [PASS] fk:order_item.product_id->product.product_id: order_item.product_id references missing product.product_id: 0 row(s)
+  [PASS] fk:order_item.order_id->orders.order_id: order_item.order_id references missing orders.order_id: 0 row(s)
+  [PASS] fk:customer.city_id->city.id: customer.city_id references missing city.id: 0 row(s)
+  [PASS] fk:marketing_campaign.city_id->city.id: marketing_campaign.city_id references missing city.id: 0 row(s)
+  [PASS] fk:delivery.order_id->orders.order_id: delivery.order_id references missing orders.order_id: 0 row(s)
+  [PASS] fk:competitor.city_id->city.id: competitor.city_id references missing city.id: 0 row(s)
+  [PASS] fk:campaign_usage.campaign_id->marketing_campaign.campaign_id: campaign_usage.campaign_id references missing marketing_campaign.campaign_id: 0 row(s)
+  [PASS] fk:campaign_usage.order_id->orders.order_id: campaign_usage.order_id references missing orders.order_id: 0 row(s)
+  [PASS] fk:orders.discount_id->discount.discount_id: orders.discount_id references missing discount.discount_id: 0 row(s)
+  [PASS] fk:orders.city_id->city.id: orders.city_id references missing city.id: 0 row(s)
+  [PASS] fk:orders.customer_id->customer.customer_id: orders.customer_id references missing customer.customer_id: 0 row(s)
+  [PASS] fk:discount_usage.discount_id->discount.discount_id: discount_usage.discount_id references missing discount.discount_id: 0 row(s)
+  [PASS] fk:discount_usage.order_id->orders.order_id: discount_usage.order_id references missing orders.order_id: 0 row(s)
+  [PASS] fk:orders.customer_id->customer: Orders referencing missing customers: 0
+  [PASS] fk:orders.city_id->city: Orders referencing missing cities: 0
+  [PASS] fk:discount_usage.discount_id->discount: Discount usages referencing missing discounts: 0

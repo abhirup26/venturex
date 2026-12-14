@@ -1,0 +1,11 @@
+0,1,2,3,4,5,6,7,8,9,10,11,12,13
+1,CITY-001,Hyderabad,Telangana,6900000,145,860,198.0,11.8,48.0,24.1,0,"Good profitability, low delivery cost, strong growth potential.",2024-01-01
+2,CITY-002,Bengaluru,Karnataka,8450000,190,1120,205.0,14.3,52.0,22.6,0,"High growth, good delivery economics, relatively lower competition.",2024-01-01
+3,CITY-003,Mumbai,Maharashtra,12690000,310,1980,248.0,12.1,70.0,15.4,0,"High AOV and growth, but high delivery cost and strong competition.",2024-01-01
+4,CITY-004,Pune,Maharashtra,3120000,420,2840,215.0,8.4,55.0,18.2,1,"Strong existing demand, moderate growth, well-established base.",2024-01-01
+5,CITY-005,Chennai,Tamil Nadu,7100000,110,620,172.0,7.2,44.0,21.6,0,"Stable market, moderate growth, reasonable delivery economics.",2024-01-01
+6,CITY-006,Delhi,Delhi,16800000,280,1740,232.0,10.6,65.0,14.8,0,"Large market, high competition, delivery cost elevated in peak traffic.",2024-01-01
+7,CITY-007,Kolkata,West Bengal,10500000,120,680,168.0,6.4,45.0,20.2,0,"Large market, slower growth, price-sensitive demand.",2024-01-01
+8,CITY-008,Jaipur,Rajasthan,3000000,78,430,175.0,7.8,40.0,28.4,0,"Very high margin, low delivery cost, but modest market size and growth.",2024-01-01
+9,CITY-009,Ahmedabad,Gujarat,5600000,95,540,185.0,9.2,42.0,26.8,0,"Low delivery cost, high margin, but smaller existing demand base.",2024-01-01
+10,CITY-010,Lucknow,Uttar Pradesh,2900000,52,280,158.0,8.9,38.0,25.6,0,"Small but growing market, low delivery cost, high margin opportunity.",2024-01-01

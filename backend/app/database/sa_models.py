@@ -1,0 +1,330 @@
+"""
+SQLAlchemy ORM models for the existing Part 2 SQLite schema.
+
+These classes map the *existing* tables one-to-one; they do not create or
+migrate anything. Column names, types and nullable flags mirror the DDL in
+``app.database`` exactly, so the same ``venturex.db`` file can be used by both
+the sqlite3 seed tooling and this SQLAlchemy API layer.
+
+Dates are stored as ISO-8601 TEXT in the Part 2 schema (``order_date`` even
+includes a time component), so they are mapped as ``String`` and compared with
+SQLite's ``date()`` function.
+"""
+
+from sqlalchemy import Column, Float, Integer, String
+from sqlalchemy.orm import DeclarativeBase
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class City(Base):
+    __tablename__ = "city"
+
+    id = Column(Integer, primary_key=True)
+    city_id = Column(String, unique=True, nullable=False)
+    name = Column(String, nullable=False)
+    state = Column(String, nullable=False)
+    population_estimate = Column(Integer, nullable=False, default=0)
+    existing_quickbite_customers = Column(Integer, nullable=False, default=0)
+    existing_quickbite_orders = Column(Integer, nullable=False, default=0)
+    average_order_value = Column(Float, nullable=True)
+    order_growth_rate = Column(Float, nullable=True)
+    estimated_delivery_cost_per_order = Column(Float, nullable=False, default=0.0)
+    estimated_profitability = Column(Float, nullable=True)
+    has_quickbite_center = Column(Integer, nullable=False, default=0)
+    notes = Column(String, nullable=True)
+    created_at = Column(String, nullable=False)
+
+
+class Customer(Base):
+    __tablename__ = "customer"
+
+    id = Column(Integer, primary_key=True)
+    customer_id = Column(String, unique=True, nullable=False)
+    name = Column(String, nullable=False)
+    email = Column(String, nullable=False)
+    city_id = Column(Integer, nullable=False)
+    signup_date = Column(String, nullable=False)
+    segment = Column(String, nullable=True)
+    rfm_recency = Column(Integer, nullable=True)
+    rfm_frequency = Column(Integer, nullable=True)
+    rfm_monetary = Column(Float, nullable=True)
+    lifetime_value = Column(Float, nullable=True)
+    churn_risk = Column(String, nullable=True)
+    is_active = Column(Integer, nullable=False, default=1)
+    created_at = Column(String, nullable=False)
+
+
+class Product(Base):
+    __tablename__ = "product"
+
+    id = Column(Integer, primary_key=True)
+    product_id = Column(String, unique=True, nullable=False)
+    name = Column(String, nullable=False)
+    category = Column(String, nullable=False)
+    subcategory = Column(String, nullable=True)
+    price = Column(Float, nullable=False)
+    cost = Column(Float, nullable=False)
+    is_active = Column(Integer, nullable=False, default=1)
+    created_at = Column(String, nullable=False)
+
+
+class Discount(Base):
+    __tablename__ = "discount"
+
+    id = Column(Integer, primary_key=True)
+    discount_id = Column(String, unique=True, nullable=False)
+    campaign_name = Column(String, nullable=False)
+    discount_type = Column(String, nullable=False, default="percent")
+    value = Column(Float, nullable=False)
+    start_date = Column(String, nullable=False)
+    end_date = Column(String, nullable=True)
+    usage_limit = Column(Integer, nullable=True)
+    used_count = Column(Integer, nullable=False, default=0)
+    total_discount_given = Column(Float, nullable=False, default=0.0)
+    total_revenue_with_discount = Column(Float, nullable=False, default=0.0)
+    is_active = Column(Integer, nullable=False, default=1)
+    created_at = Column(String, nullable=False)
+
+
+class Order(Base):
+    __tablename__ = "orders"
+
+    id = Column(Integer, primary_key=True)
+    order_id = Column(String, unique=True, nullable=False)
+    customer_id = Column(String, nullable=False)
+    city_id = Column(Integer, nullable=False)
+    discount_id = Column(String, nullable=True)
+    order_date = Column(String, nullable=False)
+    order_value = Column(Float, nullable=False)
+    status = Column(String, nullable=False, default="completed")
+    is_return = Column(Integer, nullable=False, default=0)
+    created_at = Column(String, nullable=False)
+
+
+class OrderItem(Base):
+    __tablename__ = "order_item"
+
+    id = Column(Integer, primary_key=True)
+    order_id = Column(String, nullable=False)
+    product_id = Column(String, nullable=False)
+    quantity = Column(Integer, nullable=False)
+    unit_price = Column(Float, nullable=False)
+    unit_cost = Column(Float, nullable=False)
+    line_value = Column(Float, nullable=False)
+    line_cost = Column(Float, nullable=False)
+    created_at = Column(String, nullable=False)
+
+
+class Payment(Base):
+    __tablename__ = "payment"
+
+    id = Column(Integer, primary_key=True)
+    payment_id = Column(String, unique=True, nullable=False)
+    order_id = Column(String, unique=True, nullable=False)
+    amount = Column(Float, nullable=False)
+    method = Column(String, nullable=False)
+    status = Column(String, nullable=False, default="completed")
+    created_at = Column(String, nullable=False)
+
+
+class DiscountUsage(Base):
+    __tablename__ = "discount_usage"
+
+    id = Column(Integer, primary_key=True)
+    order_id = Column(String, unique=True, nullable=False)
+    discount_id = Column(String, nullable=False)
+    discount_applied = Column(Float, nullable=False)
+    order_value_before = Column(Float, nullable=False)
+    order_value_after = Column(Float, nullable=False)
+    created_at = Column(String, nullable=False)
+
+
+class Delivery(Base):
+    __tablename__ = "delivery"
+
+    id = Column(Integer, primary_key=True)
+    delivery_id = Column(String, unique=True, nullable=False)
+    order_id = Column(String, unique=True, nullable=False)
+    delivery_fee = Column(Float, nullable=False)
+    delivery_cost = Column(Float, nullable=False)
+    delivery_time_minutes = Column(Integer, nullable=False)
+    delivery_status = Column(String, nullable=False, default="delivered")
+    created_at = Column(String, nullable=False)
+
+
+class Expense(Base):
+    __tablename__ = "expense"
+
+    id = Column(Integer, primary_key=True)
+    expense_id = Column(String, unique=True, nullable=False)
+    category = Column(String, nullable=False)
+    amount = Column(Float, nullable=False)
+    expense_date = Column(String, nullable=False)
+    description = Column(String, nullable=True)
+    is_fixed = Column(Integer, nullable=False, default=0)
+    created_at = Column(String, nullable=False)
+
+
+class Competitor(Base):
+    __tablename__ = "competitor"
+
+    id = Column(Integer, primary_key=True)
+    competitor_id = Column(String, unique=True, nullable=False)
+    city_id = Column(Integer, nullable=False)
+    name = Column(String, nullable=False)
+    estimated_market_share = Column(Float, nullable=False)
+    estimated_customers = Column(Integer, nullable=False)
+    estimated_revenue = Column(Float, nullable=False)
+    delivery_fee = Column(Float, nullable=True)
+    estimated_rating = Column(Float, nullable=True)
+    estimated_delivery_time = Column(Integer, nullable=True)
+    source = Column(String, nullable=False, default="DEMO ESTIMATE")
+    created_at = Column(String, nullable=False)
+
+
+class MarketingCampaign(Base):
+    __tablename__ = "marketing_campaign"
+
+    id = Column(Integer, primary_key=True)
+    campaign_id = Column(String, unique=True, nullable=False)
+    name = Column(String, nullable=False)
+    channel = Column(String, nullable=False)
+    city_id = Column(Integer, nullable=True)
+    start_date = Column(String, nullable=False)
+    end_date = Column(String, nullable=True)
+    budget_inr = Column(Float, nullable=False, default=0.0)
+    spend_inr = Column(Float, nullable=False, default=0.0)
+    impressions = Column(Integer, nullable=False, default=0)
+    clicks = Column(Integer, nullable=False, default=0)
+    conversions = Column(Integer, nullable=False, default=0)
+    acquired_customers = Column(Integer, nullable=False, default=0)
+    total_revenue_attributed = Column(Float, nullable=False, default=0.0)
+    total_discount_cost = Column(Float, nullable=False, default=0.0)
+    is_active = Column(Integer, nullable=False, default=1)
+    created_at = Column(String, nullable=False)
+
+
+class CampaignUsage(Base):
+    __tablename__ = "campaign_usage"
+
+    id = Column(Integer, primary_key=True)
+    order_id = Column(String, unique=True, nullable=False)
+    campaign_id = Column(String, nullable=False)
+    conversion_value = Column(Float, nullable=False, default=0.0)
+    created_at = Column(String, nullable=False)
+
+
+class MarketResearch(Base):
+    """Imported external market research for a city.
+
+    One row per city per import. All values are user-supplied; none are
+    generated by VentureX. The source_name, research_date and confidence_level
+    fields make provenance explicit.
+    """
+    __tablename__ = "market_research"
+
+    id = Column(Integer, primary_key=True)
+    city_id = Column(Integer, nullable=False)
+    estimated_market_size = Column(Float, nullable=True)
+    population = Column(Integer, nullable=True)
+    target_customer_segment = Column(String, nullable=True)
+    avg_competitor_pricing = Column(Float, nullable=True)
+    competitor_count = Column(Integer, nullable=True)
+    estimated_demand = Column(Float, nullable=True)
+    source_name = Column(String, nullable=False, default="UNKNOWN")
+    research_date = Column(String, nullable=True)
+    measurement_unit = Column(String, nullable=True)
+    confidence_level = Column(String, nullable=True)
+    created_at = Column(String, nullable=False)
+
+
+class ImportedCompetitor(Base):
+    """Competitor records supplied by the user through CSV/Excel import.
+
+    Distinct from the seeded ``competitor`` table (source="DEMO ESTIMATE").
+    """
+    __tablename__ = "imported_competitor"
+
+    id = Column(Integer, primary_key=True)
+    city_id = Column(Integer, nullable=False)
+    name = Column(String, nullable=False)
+    pricing_position = Column(String, nullable=True)
+    customer_rating = Column(Float, nullable=True)
+    product_range = Column(String, nullable=True)
+    delivery_coverage = Column(String, nullable=True)
+    estimated_market_share = Column(Float, nullable=True)
+    data_source = Column(String, nullable=False, default="USER_PROVIDED")
+    last_updated = Column(String, nullable=True)
+    created_at = Column(String, nullable=False)
+
+
+class Recommendation(Base):
+    """A business recommendation generated by the Part 10 engine.
+
+    Stored persistently so status, owner, notes and target date can be managed
+    by the user. The ``generated_by`` field records the rule rule_name that
+    triggered the recommendation so duplicates can be prevented across
+    regeneration cycles.
+    """
+    __tablename__ = "recommendation"
+
+    id = Column(String, primary_key=True)
+    title = Column(String, nullable=False)
+    category = Column(String, nullable=False)
+    description = Column(String, nullable=False)
+    supporting_observation = Column(String, nullable=True)
+    supporting_metrics = Column(String, nullable=True)
+    business_impact = Column(String, nullable=True)
+    priority = Column(String, nullable=False, default="Medium")
+    confidence = Column(String, nullable=False, default="Medium")
+    suggested_action = Column(String, nullable=False)
+    expected_outcome = Column(String, nullable=True)
+    required_resources = Column(String, nullable=True)
+    city_or_segment = Column(String, nullable=True)
+    status = Column(String, nullable=False, default="Pending")
+    created_at = Column(String, nullable=False)
+    rule_name = Column(String, nullable=False)
+    explanation = Column(String, nullable=True)
+    impact_score = Column(Float, nullable=True)
+    urgency_score = Column(Float, nullable=True)
+    confidence_score = Column(Float, nullable=True)
+    effort_score = Column(Float, nullable=True)
+    overall_score = Column(Float, nullable=True)
+    target_completion_date = Column(String, nullable=True)
+    owner = Column(String, nullable=True)
+    notes = Column(String, nullable=True)
+
+
+class RecommendationNote(Base):
+    """Audit-trail notes attached to a recommendation by management.
+
+    One row per note; the note text and author are stored with a timestamp.
+    """
+    __tablename__ = "recommendation_note"
+
+    id = Column(Integer, primary_key=True)
+    recommendation_id = Column(String, nullable=False)
+    author = Column(String, nullable=False)
+    note = Column(String, nullable=False)
+    created_at = Column(String, nullable=False)
+
+
+# Convenient lookup for schema checks and metadata endpoints.
+MODEL_REGISTRY = {
+    "city": City,
+    "customer": Customer,
+    "product": Product,
+    "orders": Order,
+    "order_item": OrderItem,
+    "payment": Payment,
+    "discount": Discount,
+    "discount_usage": DiscountUsage,
+    "delivery": Delivery,
+    "expense": Expense,
+    "competitor": Competitor,
+    "marketing_campaign": MarketingCampaign,
+    "campaign_usage": CampaignUsage,
+}
