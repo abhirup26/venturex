@@ -59,7 +59,12 @@ export async function generateRecommendations(
   params?: ApiParams,
   signal?: AbortSignal
 ): Promise<RecommendationsData> {
-  return getJson("/recommendations/generate", params, signal);
+  const response = await http.post(
+    "/recommendations/generate",
+    null,
+    { params, signal }
+  );
+  return response.data.data;
 }
 
 export interface StatusUpdateRequest {

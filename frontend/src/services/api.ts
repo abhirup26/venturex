@@ -17,7 +17,38 @@ export const API_BASE_URL = configured
 export const http = axios.create({
   baseURL: API_BASE_URL,
   timeout: 20000,
+  // Send the HttpOnly session cookie with every request.
+  withCredentials: true,
   headers: { Accept: "application/json" },
+});
+
+const CSRF_COOKIE_NAME =
+  (import.meta.env.VITE_CSRF_COOKIE_NAME as string | undefined)?.trim() || "venturex_csrf";
+const SAFE_METHODS = new Set(["get", "head", "options"]);
+
+function readCookie(name: string): string | null {
+  if (typeof document === "undefined") return null;
+  const prefix = `${name}=`;
+  for (const part of document.cookie.split(";")) {
+    const item = part.trim();
+    if (item.startsWith(prefix)) {
+      return decodeURIComponent(item.slice(prefix.length));
+    }
+  }
+  return null;
+}
+
+// Echo the CSRF cookie in a header for every state-changing request. The
+// backend rejects cookie-authenticated writes that do not carry it.
+http.interceptors.request.use((config) => {
+  const method = (config.method ?? "get").toLowerCase();
+  if (!SAFE_METHODS.has(method)) {
+    const csrf = readCookie(CSRF_COOKIE_NAME);
+    if (csrf) {
+      config.headers.set("X-CSRF-Token", csrf);
+    }
+  }
+  return config;
 });
 
 // The dev stack restarts independently (uvicorn drops its socket for a second
@@ -36,7 +67,7 @@ type RetryConfig = InternalAxiosRequestConfig & { __attempt?: number };
 
 /** True when the API returned one of its own JSON error envelopes. */
 function hasApiErrorBody(data: unknown): boolean {
-  return typeof data === "object" && data !== null;
+  return typeof data === "object" && data !== null && "success" in (data as Record<string, unknown>);
 }
 
 /**
@@ -51,8 +82,12 @@ function hasApiErrorBody(data: unknown): boolean {
 function isUnreachable(error: AxiosError): boolean {
   const status = error.response?.status;
   if (status === undefined) return true;
+  // A gateway error that still carries the FastAPI JSON envelope came from the
+  // application itself (for example a database error on 503). Show its
+  // message instead of replacing it with the generic "unreachable" text.
+  if (hasApiErrorBody(error.response?.data)) return false;
   if (GATEWAY_STATUSES.has(status)) return true;
-  if (status === 500) return !hasApiErrorBody(error.response?.data);
+  if (status === 500) return true;
   return false;
 }
 
@@ -95,12 +130,29 @@ http.interceptors.response.use(
         | { error?: { message?: string }; detail?: unknown }
         | undefined;
       const detail = typeof body?.detail === "string" ? body.detail : undefined;
-      const message = body?.error?.message ?? detail ?? error.message;
+      let message = body?.error?.message ?? detail ?? error.message;
+      if (error.response?.status === 429 && error.response.headers?.["retry-after"]) {
+        message = `${message} Wait ${error.response.headers["retry-after"]} seconds.`;
+      }
+      if (error.response?.status === 401 && !String(config?.url ?? "").includes("/auth/login")) {
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("venturex:unauthorized"));
+        }
+      }
       return Promise.reject(new Error(message));
     }
     return Promise.reject(error instanceof Error ? error : new Error(String(error)));
   }
 );
+
+export async function postJson<T>(
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal
+): Promise<T> {
+  const response = await http.post<ApiEnvelope<T>>(path, body, { signal });
+  return response.data.data;
+}
 
 export async function getJson<T>(
   path: string,

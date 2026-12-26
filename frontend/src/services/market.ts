@@ -10,6 +10,7 @@ import type {
   MarketOverviewData,
 } from "@/types/market";
 import type { ApiParams } from "@/types/api";
+import type { ImportResult } from "@/types/market";
 
 export async function getMarketOverview(
   params?: ApiParams,
@@ -75,7 +76,7 @@ export async function importMarketData(
   file: File,
   sourceName: string,
   signal?: AbortSignal
-): Promise<void> {
+): Promise<ImportResult> {
   const form = new FormData();
   form.append("file", file);
   form.append("source_name", sourceName);
@@ -86,4 +87,5 @@ export async function importMarketData(
   if (!response.data.success) {
     throw new Error(response.data.error?.message ?? "Import failed.");
   }
+  return response.data.data as ImportResult;
 }
