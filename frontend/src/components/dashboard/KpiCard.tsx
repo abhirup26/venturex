@@ -19,7 +19,7 @@ interface KpiCardProps {
 function UnitLabel({ format }: { format: string }) {
   const label =
     format === "currency" ? "INR" : format === "percent" ? "Rate" : "Count";
-  return <span className="text-2xs text-slate-400">{label}</span>;
+  return <span className="text-2xs text-slate-400 dark:text-slate-500">{label}</span>;
 }
 
 export function KpiCard({ kpi, icon: Icon, hint, trend }: KpiCardProps) {
@@ -29,16 +29,18 @@ export function KpiCard({ kpi, icon: Icon, hint, trend }: KpiCardProps) {
   const isNegative = delta !== null && delta < 0;
 
   return (
-    <article className="kpi-card hover:border-slate-300">
+    <article className="kpi-card group relative overflow-hidden hover:border-blue-300/60 dark:hover:border-blue-500/40">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-xs font-medium text-slate-500">{kpi.label}</p>
+          <p className="truncate text-xs font-medium text-slate-500 dark:text-slate-400">
+            {kpi.label}
+          </p>
           <p
             className={[
-              "mt-1.5 text-[26px] font-semibold leading-none tracking-tight tabular-nums",
+              "mt-2 text-[26px] font-semibold leading-none tracking-tight tabular-nums",
               kpi.available && kpi.value !== null
-                ? "text-ink-900"
-                : "text-slate-400",
+                ? "text-ink-900 dark:text-ink-50"
+                : "text-slate-400 dark:text-slate-500",
             ].join(" ")}
             title={
               kpi.value !== null && kpi.format === "currency"
@@ -48,25 +50,25 @@ export function KpiCard({ kpi, icon: Icon, hint, trend }: KpiCardProps) {
           >
             {value}
           </p>
-          <p className="mt-2 text-2xs leading-relaxed text-slate-400">
+          <p className="mt-2 text-2xs leading-relaxed text-slate-400 dark:text-slate-500">
             {kpi.note ?? hint}
           </p>
         </div>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
           <Icon size={17} strokeWidth={1.9} />
         </span>
       </div>
 
-      <div className="mt-3 flex min-h-[18px] items-center justify-between border-t border-line/70 pt-2.5">
+      <div className="mt-3 flex min-h-[18px] items-center justify-between border-t border-line/70 pt-2.5 dark:border-white/5">
         {trend?.supported ? (
           <span
             className={[
-              "inline-flex items-center gap-1 text-xs font-medium",
+              "inline-flex items-center gap-1 text-xs font-medium tabular-nums",
               isPositive
-                ? "text-emerald-600"
+                ? "text-emerald-600 dark:text-emerald-400"
                 : isNegative
-                  ? "text-red-600"
-                  : "text-slate-400",
+                  ? "text-red-600 dark:text-red-400"
+                  : "text-slate-400 dark:text-slate-500",
             ].join(" ")}
           >
             {isPositive ? (
@@ -82,7 +84,7 @@ export function KpiCard({ kpi, icon: Icon, hint, trend }: KpiCardProps) {
           <UnitLabel format={kpi.format} />
         )}
         {trend?.supported && delta !== null && (
-          <span className="text-2xs text-slate-400">vs previous period</span>
+          <span className="text-2xs text-slate-400 dark:text-slate-500">vs previous period</span>
         )}
       </div>
     </article>

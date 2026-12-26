@@ -3,6 +3,24 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --vx-canvas: theme("colors.canvas.DEFAULT");
+    --vx-surface: theme("colors.surface.DEFAULT");
+    --vx-elevated: theme("colors.elevated.DEFAULT");
+    --vx-line: theme("colors.line.DEFAULT");
+    --vx-ink: theme("colors.ink.900");
+    --vx-ink-soft: theme("colors.slate.500");
+  }
+
+  .dark {
+    --vx-canvas: theme("colors.canvas.dark");
+    --vx-surface: theme("colors.surface.dark");
+    --vx-elevated: theme("colors.elevated.dark");
+    --vx-line: theme("colors.line.dark");
+    --vx-ink: theme("colors.ink.50.dark");
+    --vx-ink-soft: theme("colors.slate.400");
+  }
+
   *,
   *::before,
   *::after {
@@ -100,15 +118,52 @@
 @layer components {
   /* ---------- surfaces ---------- */
   .card {
-    @apply rounded-xl border border-line bg-surface shadow-card;
+    border-radius: theme("borderRadius.xl");
+    border: 1px solid var(--vx-line);
+    background-color: var(--vx-surface);
+    box-shadow: theme("boxShadow.card");
+  }
+
+  /* Theme-aware surface. Use this instead of bg-surface in components that
+     must follow the active theme. */
+  .surface {
+    background-color: var(--vx-surface);
+  }
+
+  .surface-elevated {
+    background-color: var(--vx-elevated);
   }
 
   .card-flat {
-    @apply rounded-xl border border-line bg-surface;
+    border-radius: theme("borderRadius.xl");
+    border: 1px solid var(--vx-line);
+    background-color: var(--vx-surface);
   }
 
   .kpi-card {
-    @apply card p-5 transition-colors duration-200;
+    @apply card relative overflow-hidden p-5 transition-all duration-200;
+  }
+
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, theme("colors.blue.500"), rgba(37, 99, 235, 0));
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  .kpi-card:hover::before {
+    opacity: 1;
+  }
+
+  .kpi-card:hover {
+    border-color: rgba(37, 99, 235, 0.25);
+  }
+
+  .dark .kpi-card:hover {
+    border-color: rgba(96, 165, 250, 0.35);
   }
 
   /* ---------- typography ---------- */
@@ -130,9 +185,27 @@
 
   /* ---------- forms ---------- */
   .input-field {
-    @apply h-9 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink-900
-      placeholder:text-slate-400 focus:border-blue-500 focus:outline-none
-      focus:ring-2 focus:ring-blue-500/15 dark:text-ink-50 dark:placeholder:text-slate-500;
+    height: theme("height.9");
+    width: 100%;
+    border-radius: theme("borderRadius.lg");
+    border: 1px solid var(--vx-line);
+    background-color: var(--vx-surface);
+    padding-left: theme("padding.3");
+    padding-right: theme("padding.3");
+    font-size: theme("fontSize.sm");
+    line-height: theme("lineHeight.5");
+    color: var(--vx-ink);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .input-field::placeholder {
+    color: theme("colors.slate.400");
+  }
+
+  .input-field:focus {
+    border-color: theme("colors.blue.500");
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
   }
 
   .select-field {

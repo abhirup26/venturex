@@ -11,6 +11,7 @@ interface ChartCardProps {
   error?: string | null;
   loading?: boolean;
   onRetry?: () => void;
+  headerExtra?: ReactNode;
 }
 
 export function ChartCard({
@@ -22,6 +23,7 @@ export function ChartCard({
   error,
   loading,
   onRetry,
+  headerExtra,
 }: ChartCardProps) {
   return (
     <section className={`card flex min-w-0 flex-col p-5 ${className}`}>
@@ -30,12 +32,15 @@ export function ChartCard({
           <h3 className="section-title truncate">{title}</h3>
           {subtitle && <p className="section-subtitle">{subtitle}</p>}
         </div>
-        {loading && (
-          <span className="flex items-center gap-1 text-2xs text-slate-400">
-            <RefreshCw size={12} className="animate-spin" />
-            Loading
-          </span>
-        )}
+        <div className="flex shrink-0 items-center gap-2">
+          {headerExtra}
+          {loading && (
+            <span className="flex items-center gap-1 text-2xs text-slate-400 dark:text-slate-500">
+              <RefreshCw size={12} className="animate-spin" />
+              Loading
+            </span>
+          )}
+        </div>
       </header>
       <div className="min-w-0 flex-1">
         {error && (
@@ -46,7 +51,7 @@ export function ChartCard({
         {children}
       </div>
       {footer && (
-        <p className="mt-3 border-t border-line/70 pt-2.5 text-2xs leading-relaxed text-slate-400">
+        <p className="mt-3 border-t border-line/70 pt-2.5 text-2xs leading-relaxed text-slate-400 dark:border-white/5 dark:text-slate-500">
           {footer}
         </p>
       )}
