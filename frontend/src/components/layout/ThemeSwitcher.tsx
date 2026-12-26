@@ -1,13 +1,19 @@
 import { Moon, Sun } from "lucide-react";
 
-import { useTheme } from "@/context/ThemeContext";
+import { useContext } from "react";
+
+import { ThemeContext } from "@/context/ThemeContext";
 
 /**
  * Two-way light / dark switch. The effective theme follows the operating
  * system until the user picks one, then it stays fixed.
  */
 export function ThemeSwitcher({ className = "" }: { className?: string }) {
-  const { theme, setTheme } = useTheme();
+  // Render nothing when no theme provider is mounted (for example a test that
+  // renders the page directly) instead of throwing.
+  const context = useContext(ThemeContext);
+  if (!context) return null;
+  const { theme, setTheme } = context;
 
   return (
     <div
