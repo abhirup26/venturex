@@ -14,6 +14,7 @@ import { ChartTooltip } from "@/components/charts/ChartTooltip";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { CustomerSummary } from "@/types/api";
 import { formatNumber, formatPercent } from "@/utils/format";
+import { useChartTheme } from "@/components/charts/chartTheme";
 
 interface CustomerMixChartProps {
   customers: CustomerSummary | null;
@@ -28,6 +29,7 @@ export function CustomerMixChart({
   error,
   onRetry,
 }: CustomerMixChartProps) {
+  const chartTheme = useChartTheme();
   const data = customers
     ? [
         { name: "New", customers: customers.new_customers, color: "#93c5fd" },
@@ -67,13 +69,13 @@ export function CustomerMixChart({
               <CartesianGrid
                 strokeDasharray="3 3"
                 horizontal={false}
-                stroke="#eef2f7"
+                stroke={chartTheme.grid}
               />
               <XAxis
                 type="number"
                 tickLine={false}
                 axisLine={false}
-                tick={{ fontSize: 11, fill: "#64748b" }}
+                tick={{ fontSize: 11, fill: chartTheme.axis }}
                 tickFormatter={(value: number) => formatNumber(value)}
               />
               <YAxis

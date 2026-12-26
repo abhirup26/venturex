@@ -14,6 +14,7 @@ import { ChartTooltip } from "@/components/charts/ChartTooltip";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { ProfitabilityMonth } from "@/types/api";
 import { formatINR, formatINRShort, formatMonth } from "@/utils/format";
+import { useChartTheme } from "@/components/charts/chartTheme";
 
 interface RevenueProfitChartProps {
   months: ProfitabilityMonth[];
@@ -30,6 +31,7 @@ export function RevenueProfitChart({
   expenseStatus,
   onRetry,
 }: RevenueProfitChartProps) {
+  const chartTheme = useChartTheme();
   const data = months.map((month) => ({
     month: formatMonth(month.month),
     revenue: month.revenue,
@@ -61,12 +63,12 @@ export function RevenueProfitChart({
               margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
               barGap={2}
             >
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef2f7" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartTheme.grid} />
               <XAxis
                 dataKey="month"
                 tickLine={false}
                 axisLine={false}
-                tick={{ fontSize: 11, fill: "#64748b" }}
+                tick={{ fontSize: 11, fill: chartTheme.axis }}
                 interval="preserveStartEnd"
                 minTickGap={12}
               />
@@ -74,7 +76,7 @@ export function RevenueProfitChart({
                 tickLine={false}
                 axisLine={false}
                 width={58}
-                tick={{ fontSize: 11, fill: "#64748b" }}
+                tick={{ fontSize: 11, fill: chartTheme.axis }}
                 tickFormatter={(value: number) => formatINRShort(value)}
               />
               <Tooltip

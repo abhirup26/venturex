@@ -45,22 +45,23 @@ export function ErrorPanel({
 }) {
   return (
     <div
+      role="alert"
       className={[
-        "flex flex-col items-center justify-center gap-3 rounded-lg border border-red-100 bg-red-50/60 px-4 text-center",
+        "flex flex-col items-center justify-center gap-3 rounded-lg border border-red-200 bg-red-50/70 px-4 text-center dark:border-red-500/20 dark:bg-red-500/10",
         compact ? "py-8" : "py-12",
       ].join(" ")}
     >
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-red-100 text-red-600">
+      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-500/20 dark:text-red-400">
         <AlertTriangle size={17} />
       </span>
       <div>
-        <p className="text-sm font-medium text-ink-900">Could not load this data</p>
-        <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-600">
+        <p className="text-sm font-medium text-ink-900 dark:text-ink-100">Could not load this data</p>
+        <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-600 dark:text-slate-400">
           {message}
         </p>
       </div>
       {onRetry && (
-        <button type="button" onClick={onRetry} className="btn-ghost">
+        <button type="button" onClick={onRetry} className="btn-secondary">
           <RefreshCw size={14} />
           Retry
         </button>
@@ -72,16 +73,19 @@ export function ErrorPanel({
 export function EmptyPanel({
   message,
   icon,
+  action,
 }: {
   message: string;
   icon?: ReactNode;
+  action?: ReactNode;
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-        {icon ?? <Inbox size={17} />}
+      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-white/5 dark:text-slate-500">
+        {icon ?? <Inbox size={18} />}
       </span>
-      <p className="max-w-xs text-xs leading-relaxed text-slate-500">{message}</p>
+      <p className="max-w-xs text-xs leading-relaxed text-slate-500 dark:text-slate-400">{message}</p>
+      {action}
     </div>
   );
 }

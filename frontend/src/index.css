@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -13,6 +11,7 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
 
   body {
@@ -20,10 +19,16 @@
       Roboto, "Helvetica Neue", Arial, sans-serif;
     font-size: 0.9375rem;
     line-height: 1.5;
-    background-color: #f4f6fa;
-    color: #0f172a;
+    background-color: theme("colors.canvas");
+    color: theme("colors.ink.900");
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  .dark body {
+    background-color: theme("colors.canvas.dark");
+    color: theme("colors.ink.50.dark");
   }
 
   img,
@@ -56,14 +61,28 @@
     padding: 0;
   }
 
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
   :focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #2563eb;
+    box-shadow: 0 0 0 2px theme("colors.canvas"), 0 0 0 4px theme("colors.blue.500");
     border-radius: 8px;
   }
 
+  .dark :focus-visible {
+    box-shadow: 0 0 0 2px theme("colors.canvas.dark"), 0 0 0 4px theme("colors.blue.400");
+  }
+
   ::selection {
-    background: rgba(37, 99, 235, 0.15);
+    background: rgba(37, 99, 235, 0.18);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -73,61 +92,92 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
 
 @layer components {
+  /* ---------- surfaces ---------- */
   .card {
-    @apply rounded-xl border border-line bg-white shadow-card;
+    @apply rounded-xl border border-line bg-surface shadow-card;
+  }
+
+  .card-flat {
+    @apply rounded-xl border border-line bg-surface;
   }
 
   .kpi-card {
-    @apply rounded-xl border border-line bg-white p-5 shadow-card transition-colors;
+    @apply card p-5 transition-colors duration-200;
   }
 
+  /* ---------- typography ---------- */
   .section-title {
-    @apply text-[15px] font-semibold tracking-tight text-ink-900;
+    @apply text-[15px] font-semibold tracking-tight text-ink-900 dark:text-ink-50;
   }
 
   .section-subtitle {
-    @apply mt-0.5 text-xs text-slate-500;
+    @apply mt-0.5 text-xs text-slate-500 dark:text-slate-400;
   }
 
+  .page-title {
+    @apply text-xl font-semibold tracking-tight text-ink-900 sm:text-2xl dark:text-ink-50;
+  }
+
+  .page-lede {
+    @apply mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400;
+  }
+
+  /* ---------- forms ---------- */
   .input-field {
-    @apply h-9 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15;
+    @apply h-9 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink-900
+      placeholder:text-slate-400 focus:border-blue-500 focus:outline-none
+      focus:ring-2 focus:ring-blue-500/15 dark:text-ink-50 dark:placeholder:text-slate-500;
   }
 
   .select-field {
-    @apply input-field cursor-pointer appearance-none bg-[url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%2364748b%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.23%207.21a.75.75%200%20011.06.02L10%2011.17l3.71-3.94a.75.75%200%20111.08%201.04l-4.25%204.5a.75.75%200%2001-1.08%200l-4.25-4.5a.75.75%200%2001.02-1.06z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E")] bg-[length:14px] bg-[right_0.6rem_center] bg-no-repeat pr-8;
+    @apply input-field cursor-pointer appearance-none bg-[url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%2364748b%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.23%207.21a.75.75%200%20011.06.02L10%2011.17l3.71-3.94a.75.75%200%20111.08%201.04l-4.25%204.5a.75.75%200%2001-1.08%200l-4.25-4.5a.75.75%200%2001.02-1.06z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E")] bg-[length:14px] bg-[right_0.6rem_center] bg-no-repeat pr-8 dark:bg-none dark:after:content-[''] dark:bg-[url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%2394a3b8%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.23%207.21a.75.75%200%20011.06.02L10%2011.17l3.71-3.94a.75.75%200%20111.08%201.04l-4.25%204.5a.75.75%200%2001-1.08%200l-4.25-4.5a.75.75%200%2001.02-1.06z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E")];
   }
 
+  /* ---------- buttons ---------- */
   .btn {
-    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors;
+    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium
+      transition-colors duration-150 focus-visible:outline-none;
   }
 
   .btn-primary {
-    @apply btn bg-blue-600 text-white hover:bg-blue-700;
+    @apply btn bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800;
+  }
+
+  .btn-secondary {
+    @apply btn border border-line bg-surface text-ink-700 hover:bg-slate-50 dark:text-ink-200 dark:hover:bg-white/5;
   }
 
   .btn-ghost {
-    @apply btn border border-line bg-white text-ink-700 hover:bg-slate-50;
+    @apply btn text-slate-500 hover:bg-slate-100 hover:text-ink-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-100;
   }
 
   .btn-quiet {
-    @apply btn text-slate-500 hover:bg-slate-100 hover:text-ink-900;
+    @apply btn text-slate-500 hover:bg-slate-100 hover:text-ink-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-100;
   }
 
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700 active:bg-red-800;
+  }
+
+  /* ---------- navigation ---------- */
   .sidebar-link {
-    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium text-slate-400 transition-colors hover:bg-white/5 hover:text-white;
+    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium text-slate-400
+      transition-colors duration-150 hover:bg-white/5 hover:text-white;
   }
 
   .sidebar-link-active {
-    @apply bg-blue-600/15 text-white;
+    @apply bg-blue-500/15 text-white;
   }
 
+  /* ---------- data display ---------- */
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-1 text-xs font-medium text-ink-700;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink-700 dark:text-ink-200;
   }
 
   .badge {
@@ -135,18 +185,38 @@
   }
 
   .demo-label {
-    @apply text-2xs font-semibold uppercase tracking-[0.08em] text-amber-400/80;
+    @apply text-2xs font-semibold uppercase tracking-[0.08em] text-amber-500 dark:text-amber-400;
   }
 
   .skeleton {
-    @apply animate-pulse rounded-md bg-slate-100;
+    @apply animate-pulse rounded-md bg-slate-200/70 dark:bg-white/5;
   }
 
   .table-header {
-    @apply border-b border-line pb-2.5 text-left text-2xs font-semibold uppercase tracking-wider text-slate-500;
+    @apply border-b border-line pb-2.5 text-left text-2xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400;
   }
 
   .table-cell {
-    @apply border-b border-line/70 px-2 py-2.5 text-sm text-ink-700;
+    @apply border-b border-line/70 px-2 py-2.5 text-sm text-ink-700 dark:text-ink-300;
   }
+
+  /* ---------- misc ---------- */
+  .divider {
+    @apply divide-y divide-line/70 dark:divide-white/5;
+  }
+}
+
+/* Recharts keeps an inactive tooltip in the DOM with inline visibility:hidden.
+   On narrow screens its measured width can extend past the viewport and create
+   page-level horizontal scroll. Hide inactive tooltips; active ones stay visible. */
+.recharts-tooltip-wrapper[style*="visibility: hidden"] {
+  display: none !important;
+}
+
+/* Charts should follow the active theme for axes, grid lines and labels. */
+.recharts-default-tooltip {
+  border-radius: 8px !important;
+  border: 1px solid theme("colors.line.DEFAULT") !important;
+  box-shadow: theme("boxShadow.pop") !important;
+  font-size: 12px !important;
 }

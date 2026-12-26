@@ -13,6 +13,7 @@ import { ChartTooltip } from "@/components/charts/ChartTooltip";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { CityRow } from "@/types/api";
 import { formatINR, formatINRShort } from "@/utils/format";
+import { useChartTheme } from "@/components/charts/chartTheme";
 
 interface CityRevenueChartProps {
   cities: CityRow[];
@@ -27,6 +28,7 @@ export function CityRevenueChart({
   error,
   onRetry,
 }: CityRevenueChartProps) {
+  const chartTheme = useChartTheme();
   const sorted = [...cities].sort((a, b) => b.revenue - a.revenue);
   const top = sorted.slice(0, 8);
   const rest = sorted.slice(8);
@@ -64,13 +66,13 @@ export function CityRevenueChart({
               <CartesianGrid
                 strokeDasharray="3 3"
                 horizontal={false}
-                stroke="#eef2f7"
+                stroke={chartTheme.grid}
               />
               <XAxis
                 type="number"
                 tickLine={false}
                 axisLine={false}
-                tick={{ fontSize: 11, fill: "#64748b" }}
+                tick={{ fontSize: 11, fill: chartTheme.axis }}
                 tickFormatter={(value: number) => formatINRShort(value)}
               />
               <YAxis

@@ -13,6 +13,7 @@ import { ChartTooltip } from "@/components/charts/ChartTooltip";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { TrendPoint } from "@/types/api";
 import { formatINR, formatINRShort, formatMonth, incompleteMonthNote } from "@/utils/format";
+import { useChartTheme } from "@/components/charts/chartTheme";
 
 interface RevenueTrendChartProps {
   points: TrendPoint[];
@@ -29,6 +30,7 @@ export function RevenueTrendChart({
   periodEnd,
   onRetry,
 }: RevenueTrendChartProps) {
+  const chartTheme = useChartTheme();
   const data = points.map((point) => ({
     month: formatMonth(point.period),
     revenue: point.revenue,
@@ -53,12 +55,12 @@ export function RevenueTrendChart({
         <div className="h-[260px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef2f7" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartTheme.grid} />
               <XAxis
                 dataKey="month"
                 tickLine={false}
                 axisLine={false}
-                tick={{ fontSize: 11, fill: "#64748b" }}
+                tick={{ fontSize: 11, fill: chartTheme.axis }}
                 interval="preserveStartEnd"
                 minTickGap={12}
               />
@@ -66,11 +68,11 @@ export function RevenueTrendChart({
                 tickLine={false}
                 axisLine={false}
                 width={58}
-                tick={{ fontSize: 11, fill: "#64748b" }}
+                tick={{ fontSize: 11, fill: chartTheme.axis }}
                 tickFormatter={(value: number) => formatINRShort(value)}
               />
               <Tooltip
-                cursor={{ stroke: "#cbd5e1", strokeDasharray: "3 3" }}
+                cursor={{ stroke: chartTheme.cursor, strokeDasharray: "3 3" }}
                 content={<ChartTooltip formatter={(value) => formatINR(value)} />}
               />
               <Line

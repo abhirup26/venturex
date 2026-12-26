@@ -1,3 +1,5 @@
+import { useChartTheme } from "@/components/charts/chartTheme";
+
 interface TooltipEntry {
   name?: string;
   value?: number | string;
@@ -18,12 +20,24 @@ export function ChartTooltip({
   label,
   formatter = (value) => String(value),
 }: ChartTooltipProps) {
+  const theme = useChartTheme();
+
   if (!active || !payload || payload.length === 0) return null;
 
   return (
-    <div className="rounded-lg border border-line bg-white px-3 py-2 shadow-pop">
+    <div
+      className="rounded-lg border px-3 py-2"
+      style={{
+        borderColor: theme.tooltipBorder,
+        backgroundColor: theme.tooltipSurface,
+        boxShadow: theme.tooltipShadow,
+      }}
+    >
       {label !== undefined && (
-        <p className="mb-1 text-2xs font-semibold uppercase tracking-wide text-slate-400">
+        <p
+          className="mb-1 text-2xs font-semibold uppercase tracking-wide"
+          style={{ color: theme.tooltipMuted }}
+        >
           {label}
         </p>
       )}
@@ -33,17 +47,18 @@ export function ChartTooltip({
             key={`${entry.dataKey ?? index}`}
             className="flex items-center justify-between gap-4 text-xs"
           >
-            <span className="flex items-center gap-1.5 text-slate-500">
+            <span className="flex items-center gap-1.5" style={{ color: theme.tooltipMuted }}>
               <span
                 className="h-1.5 w-1.5 rounded-full"
                 style={{ backgroundColor: entry.color ?? "#2563eb" }}
               />
               {entry.name}
             </span>
-            <span className="font-semibold tabular-nums text-ink-900">
-              {typeof entry.value === "number"
-                ? formatter(entry.value)
-                : entry.value}
+            <span
+              className="font-semibold tabular-nums"
+              style={{ color: theme.tooltipText }}
+            >
+              {typeof entry.value === "number" ? formatter(entry.value) : entry.value}
             </span>
           </div>
         ))}
