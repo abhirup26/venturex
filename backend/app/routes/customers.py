@@ -8,6 +8,7 @@ figures are additive, so no earlier consumer breaks.
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.api.deps import Pagination, envelope, get_db, get_filters, get_pagination
@@ -16,6 +17,21 @@ from app.services import customer_intel_service, customer_service
 from app.services.filters import Filters
 
 router = APIRouter(prefix="/customers", tags=["customers"])
+
+
+class CustomerProfileUpdate(BaseModel):
+    name: str
+    email: str
+    city_id: int
+
+
+class CustomerNoteCreate(BaseModel):
+    author: Optional[str] = "Analyst"
+    note: str
+
+
+class CustomerTagCreate(BaseModel):
+    tag: str
 
 
 @router.get(
@@ -197,6 +213,90 @@ def get_recommendations(
     db: Session = Depends(get_db), filters: Filters = Depends(get_filters)
 ) -> Dict[str, Any]:
     return envelope(customer_intel_service.recommendations(db, filters), filters)
+
+
+@router.patch(
+    "/{customer_id}",
+    summary="Edit customer profile",
+    description=(
+        "Update editable contact fields (name, email, city). Calculated RFM scores, "
+        "segments and purchase history are preserved."
+    ),
+)
+def update_customer(
+    customer_id: str,
+    request: CustomerProfileUpdate,
+    db: Session = Depends(get_db),
+    filters: Filters = Depends(get_filters),
+) -> Dict[str, Any]:
+    customer_intel_service.update_customer_profile(
+        db,
+        customer_id,
+        name=request.name,
+        email=request.email,
+        city_id=request.city_id,
+    )
+    payload = customer_intel_service.profile(db, customer_id, filters)
+    if not payload:
+        raise NotFoundError(
+            "Unknown customer_id '{}'.".format(customer_id),
+            details={"field": "customer_id"},
+        )
+    return envelope(payload, filters)
+
+
+@router.post(
+    "/{customer_id}/notes",
+    summary="Add customer note",
+)
+def create_customer_note(
+    customer_id: str,
+    request: CustomerNoteCreate,
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    return envelope(
+        customer_intel_service.add_customer_note(
+            db, customer_id, request.author, request.note
+        )
+    )
+
+
+@router.delete(
+    "/{customer_id}/notes/{note_id}",
+    summary="Delete customer note",
+)
+def remove_customer_note(
+    customer_id: str,
+    note_id: int,
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    return envelope(
+        customer_intel_service.delete_customer_note(db, customer_id, note_id)
+    )
+
+
+@router.post(
+    "/{customer_id}/tags",
+    summary="Add customer tag",
+)
+def create_customer_tag(
+    customer_id: str,
+    request: CustomerTagCreate,
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    return envelope(customer_intel_service.add_customer_tag(db, customer_id, request.tag))
+
+
+@router.delete(
+    "/{customer_id}/tags/{tag_id}",
+    summary="Delete customer tag",
+)
+def remove_customer_tag(
+    customer_id: str,
+    tag_id: int,
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    return envelope(customer_intel_service.delete_customer_tag(db, customer_id, tag_id))
 
 
 # Registered last so it cannot shadow the static paths above.

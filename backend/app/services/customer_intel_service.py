@@ -10,7 +10,8 @@ Analytical segmentation (RFM) is descriptive: it ranks the customers that are
 actually in the database. Nothing here is a trained predictive model.
 """
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+import re
 from typing import Dict, List, Optional, Sequence
 
 from sqlalchemy import case, func, select
@@ -29,7 +30,8 @@ from app.analytics.rfm import (
     segment_summary,
 )
 from app.api.deps import Pagination
-from app.database.sa_models import City, Customer, Order
+from app.core.errors import InvalidParameterError, NotFoundError
+from app.database.sa_models import City, Customer, CustomerNote, CustomerTag, Order
 from app.services.filters import Filters
 from app.services.scope import data_range, previous_period_filters, scope_subquery
 from app.utils.dates import iter_months, month_start
@@ -1076,6 +1078,8 @@ def profile(db: Session, customer_id: str, filters: Filters) -> Dict:
     ]
 
     lifetime_revenue = sum(item["order_value"] for item in history)
+    notes = _list_notes(db, customer_id)
+    tags = _list_tags(db, customer_id)
     risk_record = next(
         (
             item
@@ -1122,5 +1126,223 @@ def profile(db: Session, customer_id: str, filters: Filters) -> Dict:
         },
         "purchase_history": history[:50],
         "purchase_history_truncated": len(history) > 50,
+        "notes": notes,
+        "tags": tags,
         "note": "All figures are from the synthetic demo dataset. No real customer data is exposed.",
     }
+
+
+# --------------------------------------------------------------- profile editing
+
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _serialize_note(row: CustomerNote) -> Dict:
+    return {
+        "id": int(row.id),
+        "author": row.author,
+        "note": row.note,
+        "created_at": row.created_at,
+    }
+
+
+def _serialize_tag(row: CustomerTag) -> Dict:
+    return {
+        "id": int(row.id),
+        "tag": row.tag,
+        "created_at": row.created_at,
+    }
+
+
+def _list_notes(db: Session, customer_id: str) -> List[Dict]:
+    rows = db.execute(
+        select(CustomerNote)
+        .where(CustomerNote.customer_id == customer_id)
+        .order_by(CustomerNote.created_at.desc(), CustomerNote.id.desc())
+    ).scalars().all()
+    return [_serialize_note(row) for row in rows]
+
+
+def _list_tags(db: Session, customer_id: str) -> List[Dict]:
+    rows = db.execute(
+        select(CustomerTag)
+        .where(CustomerTag.customer_id == customer_id)
+        .order_by(CustomerTag.tag.asc())
+    ).scalars().all()
+    return [_serialize_tag(row) for row in rows]
+
+
+def _ensure_customer(db: Session, customer_id: str) -> Customer:
+    customer = db.execute(
+        select(Customer).where(Customer.customer_id == customer_id)
+    ).scalars().first()
+    if customer is None:
+        raise NotFoundError(f"Unknown customer_id '{customer_id}'.", details={"field": "customer_id"})
+    return customer
+
+
+def update_customer_profile(
+    db: Session,
+    customer_id: str,
+    *,
+    name: str,
+    email: str,
+    city_id: int,
+) -> Customer:
+    """Update only contact/profile fields; RFM and analytics columns are untouched."""
+    customer = _ensure_customer(db, customer_id)
+
+    clean_name = (name or "").strip()
+    if not clean_name:
+        raise InvalidParameterError(
+            "Customer name is required.", code="invalid_name", status_code=422, details={"field": "name"}
+        )
+    if len(clean_name) > 120:
+        raise InvalidParameterError(
+            "Customer name must be at most 120 characters.",
+            code="invalid_name",
+            status_code=422,
+            details={"field": "name"},
+        )
+
+    clean_email = (email or "").strip()
+    if not clean_email:
+        raise InvalidParameterError(
+            "Email is required.", code="invalid_email", status_code=422, details={"field": "email"}
+        )
+    if len(clean_email) > 200 or not _EMAIL_RE.match(clean_email):
+        raise InvalidParameterError(
+            "Enter a valid email address.", code="invalid_email", status_code=422, details={"field": "email"}
+        )
+    duplicate = db.execute(
+        select(Customer.customer_id).where(
+            func.lower(Customer.email) == clean_email.lower(),
+            Customer.customer_id != customer_id,
+        )
+    ).first()
+    if duplicate is not None:
+        raise InvalidParameterError(
+            "This email is already used by another customer.",
+            code="duplicate_email",
+            status_code=422,
+            details={"field": "email"},
+        )
+
+    city = db.get(City, int(city_id)) if city_id is not None else None
+    if city is None:
+        raise InvalidParameterError(
+            "Select a valid city.", code="invalid_city", status_code=422, details={"field": "city_id"}
+        )
+
+    customer.name = clean_name
+    customer.email = clean_email
+    customer.city_id = int(city.id)
+    db.commit()
+    db.refresh(customer)
+    return customer
+
+
+def add_customer_note(db: Session, customer_id: str, author: Optional[str], note: str) -> Dict:
+    _ensure_customer(db, customer_id)
+    clean_author = (author or "Analyst").strip() or "Analyst"
+    clean_note = (note or "").strip()
+    if not clean_note:
+        raise InvalidParameterError(
+            "Note text is required.", code="invalid_note", status_code=422, details={"field": "note"}
+        )
+    if len(clean_note) > 1000:
+        raise InvalidParameterError(
+            "Note must be at most 1000 characters.",
+            code="invalid_note",
+            status_code=422,
+            details={"field": "note"},
+        )
+    if len(clean_author) > 80:
+        raise InvalidParameterError(
+            "Author must be at most 80 characters.",
+            code="invalid_author",
+            status_code=422,
+            details={"field": "author"},
+        )
+    row = CustomerNote(
+        customer_id=customer_id,
+        author=clean_author,
+        note=clean_note,
+        created_at=datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return {"note": _serialize_note(row), "notes": _list_notes(db, customer_id)}
+
+
+def delete_customer_note(db: Session, customer_id: str, note_id: int) -> Dict:
+    _ensure_customer(db, customer_id)
+    row = db.execute(
+        select(CustomerNote).where(
+            CustomerNote.id == note_id, CustomerNote.customer_id == customer_id
+        )
+    ).scalars().first()
+    if row is None:
+        raise NotFoundError(
+            f"Note {note_id} was not found for customer '{customer_id}'.",
+            details={"field": "note_id"},
+        )
+    db.delete(row)
+    db.commit()
+    return {"deleted_id": note_id, "notes": _list_notes(db, customer_id)}
+
+
+def add_customer_tag(db: Session, customer_id: str, tag: str) -> Dict:
+    _ensure_customer(db, customer_id)
+    clean_tag = (tag or "").strip()
+    if not clean_tag:
+        raise InvalidParameterError(
+            "Tag is required.", code="invalid_tag", status_code=422, details={"field": "tag"}
+        )
+    if len(clean_tag) > 40:
+        raise InvalidParameterError(
+            "Tag must be at most 40 characters.",
+            code="invalid_tag",
+            status_code=422,
+            details={"field": "tag"},
+        )
+    duplicate = db.execute(
+        select(CustomerTag.id).where(
+            CustomerTag.customer_id == customer_id,
+            func.lower(CustomerTag.tag) == clean_tag.lower(),
+        )
+    ).first()
+    if duplicate is not None:
+        raise InvalidParameterError(
+            "This tag is already on the customer.",
+            code="duplicate_tag",
+            status_code=422,
+            details={"field": "tag"},
+        )
+    row = CustomerTag(
+        customer_id=customer_id,
+        tag=clean_tag,
+        created_at=datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return {"tag": _serialize_tag(row), "tags": _list_tags(db, customer_id)}
+
+
+def delete_customer_tag(db: Session, customer_id: str, tag_id: int) -> Dict:
+    _ensure_customer(db, customer_id)
+    row = db.execute(
+        select(CustomerTag).where(
+            CustomerTag.id == tag_id, CustomerTag.customer_id == customer_id
+        )
+    ).scalars().first()
+    if row is None:
+        raise NotFoundError(
+            f"Tag {tag_id} was not found for customer '{customer_id}'.",
+            details={"field": "tag_id"},
+        )
+    db.delete(row)
+    db.commit()
+    return {"deleted_id": tag_id, "tags": _list_tags(db, customer_id)}
