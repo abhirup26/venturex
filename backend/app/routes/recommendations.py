@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import envelope, get_db, get_filters
-from app.database.sa_models import Recommendation
+from app.database.sa_models import Recommendation, RecommendationNote
 from app.schemas.recommendations import (
     ImpactAnalysisRow,
     PaginatedRecommendations,
@@ -28,6 +28,8 @@ from app.schemas.recommendations import (
 )
 from app.services.filters import Filters
 from app.services.recommendation_service import (
+    _estimate_single_cost_impact,
+    _estimate_single_revenue_impact,
     add_note,
     assign_recommendation,
     generate_recommendations,
@@ -50,7 +52,7 @@ def list_recommendations(
     status: Optional[str] = Query(None, description="Filter by status."),
     search: Optional[str] = Query(None, description="Search in title and description."),
     page: int = Query(1, ge=1, description="Page number."),
-    limit: int = Query(20, ge=1, le=100, description="Items per page."),
+    limit: int = Query(20, ge=1, le=500, description="Items per page."),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """List recommendations with optional filters and pagination."""
@@ -80,26 +82,67 @@ def list_recommendations(
     query = query.offset((page - 1) * limit).limit(limit)
 
     recs = db.execute(query).scalars().all()
+    rec_ids = [r.id for r in recs]
+    notes_by_rec: Dict[str, List[RecommendationNoteRow]] = {}
+    if rec_ids:
+        notes = db.execute(
+            select(RecommendationNote)
+            .where(RecommendationNote.recommendation_id.in_(rec_ids))
+            .order_by(RecommendationNote.created_at.asc())
+        ).scalars().all()
+        for n in notes:
+            notes_by_rec.setdefault(n.recommendation_id, []).append(
+                RecommendationNoteRow(
+                    id=n.id, author=n.author, note=n.note, created_at=n.created_at
+                )
+            )
+
+    def _label(score: Optional[float], high: float, medium: float) -> Optional[str]:
+        if score is None:
+            return None
+        if score >= high:
+            return "High"
+        if score >= medium:
+            return "Medium"
+        return "Low"
+
+    rows = []
+    for r in recs:
+        rec_dict = {"rule_name": r.rule_name, "impact_score": r.impact_score}
+        rev_impact = _estimate_single_revenue_impact(rec_dict)
+        cost_impact = _estimate_single_cost_impact(rec_dict)
+        rows.append(
+            RecommendationRow(
+                id=r.id,
+                title=r.title,
+                category=r.category,
+                description=r.description,
+                priority=r.priority,
+                confidence=r.confidence,
+                status=r.status,
+                owner=r.owner,
+                target_completion_date=r.target_completion_date,
+                overall_score=r.overall_score,
+                rule_count=1 if r.rule_name else None,
+                confidence_label=r.confidence,
+                data_completeness_score=(
+                    round(min(100.0, (r.confidence_score or 0.0) * 10), 1)
+                    if r.confidence_score is not None
+                    else None
+                ),
+                impact_label=_label(r.impact_score, 7.0, 4.0),
+                urgency_label=_label(r.urgency_score, 7.0, 4.0),
+                estimated_revenue_improvement=round(rev_impact, 2) if rev_impact is not None else None,
+                estimated_cost_reduction=round(cost_impact, 2) if cost_impact is not None else None,
+                currency_code="INR",
+                notes=notes_by_rec.get(r.id, []),
+                created_at=r.created_at,
+            )
+        )
 
     return envelope(
         PaginatedRecommendations(
-            recommendations=[
-                RecommendationRow(
-                    id=r.id,
-                    title=r.title,
-                    category=r.category,
-                    description=r.description,
-                    priority=r.priority,
-                    confidence=r.confidence,
-                    status=r.status,
-                    owner=r.owner,
-                    target_completion_date=r.target_completion_date,
-                    overall_score=r.overall_score,
-                    data_completeness_score=r.confidence_score,
-                    created_at=r.created_at,
-                )
-                for r in recs
-            ],
+            recommendations=rows,
             pagination={
                 "page": page,
                 "limit": limit,

@@ -17,12 +17,13 @@ savings. Where impact cannot be computed reliably the field is null and the
 explanation panel shows "Not enough data".
 """
 
+import inspect
 import json
 import logging
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.analytics.metrics import percent_change, safe_pct
@@ -69,6 +70,7 @@ from app.services.scope import (
     scope_subquery,
     totals_from_scope,
 )
+from app.utils.sql_compat import sql_date
 
 # ---------------------------------------------------------------------------
 # Constants & helpers
@@ -229,8 +231,8 @@ def _delivery_by_city(db: Session, effective: Filters) -> Dict[int, float]:
     start, end = data_range(db, effective)
     conditions = [
         Order.is_return == 0,
-        func.date(Order.order_date) >= start.isoformat(),
-        func.date(Order.order_date) <= end.isoformat(),
+        sql_date(Order.order_date) >= start.isoformat(),
+        sql_date(Order.order_date) <= end.isoformat(),
     ]
     rows = db.execute(
         select(
@@ -261,13 +263,13 @@ def _customer_recency(db: Session, effective: Filters) -> Dict[str, Any]:
     conditions = [
         Order.is_return == 0,
         Order.status == "completed",
-        func.date(Order.order_date) >= effective.start_date.isoformat(),
-        func.date(Order.order_date) <= effective.end_date.isoformat(),
+        sql_date(Order.order_date) >= effective.start_date.isoformat(),
+        sql_date(Order.order_date) <= effective.end_date.isoformat(),
     ]
     rows = db.execute(
         select(
             Order.customer_id,
-            func.max(func.date(Order.order_date)).label("last_order"),
+            func.max(sql_date(Order.order_date)).label("last_order"),
             func.count(Order.id).label("orders"),
         )
         .where(*conditions)
@@ -288,17 +290,20 @@ def _segment_repeat_rate(db: Session, effective: Filters) -> Dict[str, Dict]:
         select(
             Customer.segment,
             func.count(Customer.id).label("customers"),
-            func.coalesce(func.sum(pc.c.orders >= 2), 0).label("repeaters"),
+            func.coalesce(func.sum(case((pc.c.orders >= 1, 1), else_=0)), 0).label("active_customers"),
+            func.coalesce(func.sum(case((pc.c.orders >= 2, 1), else_=0)), 0).label("repeaters"),
         )
         .join(pc, pc.c.customer_id == Customer.customer_id, isouter=True)
         .group_by(Customer.segment)
     ).all()
     out = {}
-    for segment, customers, repeaters in rows:
+    for segment, customers, active, repeaters in rows:
         n = int(customers or 0)
+        a = int(active or 0)
         r = int(repeaters or 0)
         out[segment or "Unsegmented"] = {
             "customers": n,
+            "active_customers": a,
             "repeaters": r,
             "repeat_rate_pct": round(safe_pct(r, n), 2) if n else None,
         }
@@ -591,8 +596,8 @@ def _rule_poor_repeat_city(
         .where(*[
             Order.is_return == 0,
             Order.status == "completed",
-            func.date(Order.order_date) >= start.isoformat(),
-            func.date(Order.order_date) <= end.isoformat(),
+            sql_date(Order.order_date) >= start.isoformat(),
+            sql_date(Order.order_date) <= end.isoformat(),
         ])
         .group_by(Order.city_id)
     ).all()
@@ -606,8 +611,8 @@ def _rule_poor_repeat_city(
         .where(*[
             Order.is_return == 0,
             Order.status == "completed",
-            func.date(Order.order_date) >= start.isoformat(),
-            func.date(Order.order_date) <= end.isoformat(),
+            sql_date(Order.order_date) >= start.isoformat(),
+            sql_date(Order.order_date) <= end.isoformat(),
         ])
         .group_by(Order.city_id)
     ).all()
@@ -616,8 +621,8 @@ def _rule_poor_repeat_city(
         .where(*[
             Order.is_return == 0,
             Order.status == "completed",
-            func.date(Order.order_date) >= start.isoformat(),
-            func.date(Order.order_date) <= end.isoformat(),
+            sql_date(Order.order_date) >= start.isoformat(),
+            sql_date(Order.order_date) <= end.isoformat(),
         ])
         .group_by(Order.customer_id, Order.city_id)
         .having(func.count(Order.id) >= 2)
@@ -657,7 +662,7 @@ def _rule_declining_segment(
     results = []
     for segment, data in seg_data.items():
         rate = data["repeat_rate_pct"]
-        if rate is None or (company_rate is not None and rate >= company_rate):
+        if rate is None or company_rate is None or rate >= company_rate:
             continue
         results.append(
             {
@@ -844,11 +849,11 @@ def _rule_campaign_positive_roi(
     db: Session, effective: Filters
 ) -> List[Dict]:
     """Campaigns with positive ROI based on attributed revenue vs spend."""
-    from app.services.marketing_service import campaign_roi
+    from app.services.marketing_service import roi as campaign_roi
 
     roi_data = campaign_roi(db, effective)
     results = []
-    for campaign in roi_data.get("campaigns", []):
+    for campaign in roi_data.get("per_campaign", []):
         roi = campaign.get("roi_pct")
         if roi is None or roi <= 0:
             continue
@@ -871,11 +876,11 @@ def _rule_campaign_poor_performance(
     db: Session, effective: Filters
 ) -> List[Dict]:
     """Campaigns with negative or very low ROI."""
-    from app.services.marketing_service import campaign_roi
+    from app.services.marketing_service import roi as campaign_roi
 
     roi_data = campaign_roi(db, effective)
     results = []
-    for campaign in roi_data.get("campaigns", []):
+    for campaign in roi_data.get("per_campaign", []):
         roi = campaign.get("roi_pct")
         spend = campaign.get("spend", 0)
         if roi is not None and roi < 0 and spend and spend > 0:
@@ -1109,8 +1114,8 @@ def _avg_delivery_cost(db: Session, effective: Filters) -> Optional[float]:
     start, end = data_range(db, effective)
     conditions = [
         Order.is_return == 0,
-        func.date(Order.order_date) >= start.isoformat(),
-        func.date(Order.order_date) <= end.isoformat(),
+        sql_date(Order.order_date) >= start.isoformat(),
+        sql_date(Order.order_date) <= end.isoformat(),
     ]
     row = db.execute(
         select(
@@ -1196,6 +1201,8 @@ def _rule_strong_opportunity_city(
                 "population_estimate": r.population_estimate,
                 "existing_customers": r.existing_customers,
                 "gross_margin_pct": r.gross_margin_pct,
+                "delivery_cost": r.delivery_cost,
+                "has_quickbite_center": r.has_quickbite_center,
                 "data_confidence": r.data_confidence,
             }
         )
@@ -1279,6 +1286,10 @@ def _rule_expansion_validation_needed(
                 "rank": r.rank,
                 "data_confidence": r.data_confidence,
                 "gross_margin_pct": r.gross_margin_pct,
+                "delivery_cost": r.delivery_cost,
+                "population_estimate": r.population_estimate,
+                "existing_customers": r.existing_customers,
+                "has_quickbite_center": r.has_quickbite_center,
             }
         )
     return results
@@ -1405,7 +1416,13 @@ def generate_recommendations(db: Session, filters: Filters) -> RecommendationsDa
     raw_matches: List[Dict] = []
     for rule_name, rule_fn, category in RULES:
         try:
-            matches = rule_fn(db, effective, city_perf)
+            # Rules take (db, effective) or (db, effective, city_perf).
+            takes_city_perf = len(inspect.signature(rule_fn).parameters) >= 3
+            matches = (
+                rule_fn(db, effective, city_perf)
+                if takes_city_perf
+                else rule_fn(db, effective)
+            )
         except Exception:
             logger.exception("Recommendation rule %r failed; it returned no matches", rule_name)
             matches = []
@@ -1450,6 +1467,17 @@ def generate_recommendations(db: Session, filters: Filters) -> RecommendationsDa
             average_data_completeness=avg_completeness,
         ),
     )
+
+
+def get_recommendations(db: Session, filters: Filters) -> List[Dict[str, Any]]:
+    """Return the full recommendation list as plain dicts (used by reports)."""
+    data = generate_recommendations(db, filters)
+    return [rec.model_dump() for rec in data.recommendations]
+
+
+def get_recommendations_summary(db: Session, filters: Filters) -> RecommendationsSummary:
+    """Alias kept for existing callers; returns the recommendation summary."""
+    return get_summary(db, filters)
 
 
 def _dedup_key(raw: Dict) -> Tuple[str, ...]:
@@ -1609,11 +1637,13 @@ def _rule_content(
             city,
         )
     elif rule_name == "at_risk_customers":
+        repeat_pct = raw.get("repeat_rate_pct")
+        repeat_text = f"{repeat_pct:.1f}%" if repeat_pct is not None else "unavailable"
         return (
             "At Risk customers need attention",
-            f"At Risk segment has {raw['customers']} customers with {raw['repeat_rate_pct']:.1f}% repeat rate.",
+            f"At Risk segment has {raw['customers']} customers with {repeat_text} repeat rate.",
             f"At Risk segment: {raw['customers']} customers, {raw['active_customers']} active.",
-            f"Segment: At Risk, Customers: {raw['customers']}, Active: {raw['active_customers']}, Revenue: ₹{raw['total_at_risk_revenue']:,.0f}, Repeat rate: {raw['repeat_rate_pct']:.1f}%, High-value at risk: {raw['high_value_at_risk']}.",
+            f"Segment: At Risk, Customers: {raw['customers']}, Active: {raw['active_customers']}, Revenue: ₹{raw['total_at_risk_revenue']:,.0f}, Repeat rate: {repeat_text}, High-value at risk: {raw['high_value_at_risk']}.",
             f"At Risk customers represent ₹{raw['total_at_risk_revenue']:,.0f} in revenue.",
             f"Launch targeted reactivation campaign for At Risk customers.",
             f"Reactivate At Risk customers and improve retention.",
@@ -1830,7 +1860,7 @@ def _rule_content(
             f"{city} expansion opportunity",
             f"{city} has opportunity score {raw['opportunity_score']:.1f}/100 (rank #{raw['rank']}).",
             f"City opportunity score: {raw['opportunity_score']:.1f}/100.",
-            f"City: {city}, Score: {raw['opportunity_score']:.1f}, Rank: {raw['rank']}, Population: {raw['population_estimate']:,}, Existing customers: {raw['existing_customers']}, Margin: {raw['gross_margin_pct']:.1f}%, Confidence: {raw['data_confidence']}.",
+            f"City: {city}, Score: {raw['opportunity_score']:.1f}, Rank: {raw['rank']}, Population: {raw['population_estimate']:,}, Existing customers: {raw['existing_customers']}, Margin: {(raw.get('gross_margin_pct') or 0):.1f}%, Confidence: {raw['data_confidence']}.",
             f"{city} shows strong expansion potential.",
             f"Evaluate {city} for expansion with proper due diligence.",
             f"Expand into {city}.",
@@ -1866,7 +1896,7 @@ def _rule_content(
             f"{city} expansion needs validation",
             f"{city} has score {raw['opportunity_score']:.1f}/100 but {raw['data_confidence']}.",
             f"Data confidence: {raw['data_confidence']}.",
-            f"City: {city}, Score: {raw['opportunity_score']:.1f}, Rank: {raw['rank']}, Confidence: {raw['data_confidence']}, Margin: {raw['gross_margin_pct']:.1f}%, Delivery: ₹{raw['delivery_cost']:,.0f}.",
+            f"City: {city}, Score: {raw['opportunity_score']:.1f}, Rank: {raw['rank']}, Confidence: {raw['data_confidence']}, Margin: {(raw.get('gross_margin_pct') or 0):.1f}%, Delivery: ₹{(raw.get('delivery_cost') or 0):,.0f}.",
             f"{city} expansion decision needs more data.",
             f"Validate {city} opportunity with additional research.",
             f"Validate {city} before expansion.",
@@ -1876,9 +1906,9 @@ def _rule_content(
     elif rule_name == "expansion_operational_risk":
         return (
             f"{city} operational risk",
-            f"{city} lacks QuickBite center with {raw['gross_margin_pct']:.1f}% margin.",
+            f"{city} lacks QuickBite center with {(raw.get('gross_margin_pct') or 0):.1f}% margin.",
             f"City has no QuickBite center.",
-            f"City: {city}, Score: {raw['opportunity_score']:.1f}, Rank: {raw['rank']}, Center: {raw['has_quickbite_center']}, Margin: {raw['gross_margin_pct']:.1f}%, Delivery: ₹{raw['delivery_cost']:,.0f}.",
+            f"City: {city}, Score: {raw['opportunity_score']:.1f}, Rank: {raw['rank']}, Center: {raw['has_quickbite_center']}, Margin: {(raw.get('gross_margin_pct') or 0):.1f}%, Delivery: ₹{(raw.get('delivery_cost') or 0):,.0f}.",
             f"{city} expansion requires hub investment.",
             f"Plan {city} hub setup and validate economics.",
             f"Address {city} operational requirements.",
@@ -2184,7 +2214,9 @@ def _explanation_current_value(rule_name: str, raw: Dict) -> Any:
     elif rule_name == "revenue_concentration":
         return f"{raw['share_of_revenue_pct']:.1f}%"
     elif rule_name == "at_risk_customers":
-        return f"{raw['customers']} customers, {raw['repeat_rate_pct']:.1f}% repeat rate"
+        repeat_pct = raw.get("repeat_rate_pct")
+        repeat_text = f"{repeat_pct:.1f}%" if repeat_pct is not None else "N/A"
+        return f"{raw['customers']} customers, {repeat_text} repeat rate"
     elif rule_name == "poor_repeat_city":
         return f"{raw['repeat_rate_pct']:.1f}%"
     elif rule_name == "declining_segment":
@@ -2228,7 +2260,7 @@ def _explanation_current_value(rule_name: str, raw: Dict) -> Any:
     elif rule_name == "expansion_validation_needed":
         return f"{raw['data_confidence']}"
     elif rule_name == "expansion_operational_risk":
-        return f"No QuickBite center, {raw['gross_margin_pct']:.1f}% margin"
+        return f"No QuickBite center, {(raw.get('gross_margin_pct') or 0):.1f}% margin"
     return "See details"
 
 
@@ -2694,12 +2726,14 @@ def update_recommendation_status(
     if not rec:
         raise NotFoundError(f"Recommendation {recommendation_id} not found.")
 
-    valid_statuses = ["Pending", "Accepted", "Rejected", "In Progress", "Completed"]
+    valid_statuses = ["Not Started", "Pending", "Accepted", "Rejected", "In Progress", "Completed"]
+    status = (status or "").strip()
     if status not in valid_statuses:
         from app.core.errors import InvalidParameterError
         raise InvalidParameterError(
             f"Invalid status '{status}'. Valid: {valid_statuses}",
             code="invalid_parameter",
+            details={"field": "status", "allowed": valid_statuses},
         )
 
     rec.status = status
@@ -2728,9 +2762,27 @@ def assign_recommendation(
     if not rec:
         raise NotFoundError(f"Recommendation {recommendation_id} not found.")
 
-    rec.owner = owner
-    if target_date:
-        rec.target_completion_date = target_date
+    from app.core.errors import InvalidParameterError
+
+    clean_owner = (owner or "").strip()
+    clean_date = (target_date or "").strip() or None
+    if not clean_owner and not clean_date:
+        raise InvalidParameterError(
+            "Provide an owner or a target date.",
+            code="invalid_parameter",
+        )
+    if clean_date:
+        try:
+            from datetime import date as _date
+            _date.fromisoformat(clean_date)
+        except ValueError:
+            raise InvalidParameterError(
+                f"Invalid target_date '{clean_date}'. Expected YYYY-MM-DD.",
+                code="invalid_parameter",
+            )
+    rec.owner = clean_owner or None
+    if clean_date is not None:
+        rec.target_completion_date = clean_date
     db.commit()
 
     return {
@@ -2748,11 +2800,20 @@ def assign_recommendation(
 
 def add_note(db: Session, recommendation_id: str, author: str, note: str) -> RecommendationNoteRow:
     """Add a note to a recommendation."""
+    from app.core.errors import InvalidParameterError
+
     rec = db.execute(
         select(Recommendation).where(Recommendation.id == recommendation_id)
     ).scalars().first()
     if not rec:
         raise NotFoundError(f"Recommendation {recommendation_id} not found.")
+
+    clean_author = (author or "").strip()
+    clean_note = (note or "").strip()
+    if not clean_note:
+        raise InvalidParameterError("Note text is required.", code="invalid_parameter")
+    author = clean_author or "Analyst"
+    note = clean_note
 
     note_row = RecommendationNote(
         recommendation_id=recommendation_id,
