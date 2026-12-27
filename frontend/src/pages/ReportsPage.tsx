@@ -77,6 +77,7 @@ export function ReportsPage() {
   const [cityFilter, setCityFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [segmentFilter, setSegmentFilter] = useState('');
+  const [historySearch, setHistorySearch] = useState('');
 
   const handlePreview = () => {
     fetchPreview(selectedType, selectedFormat, {
@@ -108,6 +109,15 @@ export function ReportsPage() {
   );
 
   const totalReports = history.length;
+  const filteredHistory = useMemo(() => {
+    const query = historySearch.trim().toLowerCase();
+    if (!query) return history;
+    return history.filter((report) =>
+      [report.report_name, report.report_type, report.export_format, report.report_id]
+        .filter((value): value is string => typeof value === 'string')
+        .some((value) => value.toLowerCase().includes(query))
+    );
+  }, [history, historySearch]);
   const thisMonthReports = history.filter((r) => {
     const d = new Date(r.generated_at);
     const now = new Date();
@@ -389,8 +399,22 @@ export function ReportsPage() {
           emptyMessage="No reports generated yet."
         >
           {history.length > 0 && (
-            <div className="space-y-2">
-              {history.map((report) => (
+            <div className="space-y-3">
+              <input
+                type="search"
+                value={historySearch}
+                onChange={(event) => setHistorySearch(event.target.value)}
+                placeholder="Report name, type or ID"
+                aria-label="Search report history"
+                className="input-field max-w-sm"
+              />
+              {filteredHistory.length === 0 ? (
+                <p className="rounded-lg border border-dashed border-line bg-canvas/60 p-4 text-sm text-slate-500">
+                  No reports match this search.
+                </p>
+              ) : (
+              <div className="space-y-2">
+              {filteredHistory.map((report) => (
                 <div
                   key={report.report_id}
                   className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3"
@@ -440,6 +464,8 @@ export function ReportsPage() {
                   </div>
                 </div>
               ))}
+              </div>
+              )}
             </div>
           )}
         </TableCard>

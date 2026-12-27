@@ -16,14 +16,18 @@ function RecommendationCard({
   rec,
   onStatusChange,
   onAssign,
+  onAddNote,
 }: {
   rec: RecommendationRow;
   onStatusChange: (id: string, status: Status) => void;
   onAssign: (id: string, owner: string, targetDate?: string) => void;
+  onAddNote: (id: string, author: string, note: string) => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [owner, setOwner] = useState("");
   const [targetDate, setTargetDate] = useState("");
+  const [noteAuthor, setNoteAuthor] = useState("Analyst");
+  const [noteText, setNoteText] = useState("");
 
   useEffect(() => {
     setOwner(rec.owner ?? "");
@@ -47,7 +51,7 @@ function RecommendationCard({
         : "text-slate-500 font-semibold";
 
   return (
-    <div className="card p-4 shadow-sm border-line">
+    <div className="card p-4 shadow-sm border-line" data-recommendation-id={rec.id}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -97,6 +101,9 @@ function RecommendationCard({
             <button
               type="button"
               className="btn-ghost w-full"
+              aria-label={`Status for ${rec.id}`}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
               onClick={() => setMenuOpen((v) => !v)}
             >
               {rec.status}
@@ -126,6 +133,7 @@ function RecommendationCard({
               <input
                 type="text"
                 placeholder="Owner"
+                aria-label={`Owner for ${rec.id}`}
                 value={owner}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setOwner(e.target.value)}
                 className="input-field min-w-0 flex-1 text-xs"
@@ -140,6 +148,7 @@ function RecommendationCard({
             <button
               type="button"
               className="btn-ghost w-full"
+              aria-label={`Assign ${rec.id}`}
               disabled={!owner && !targetDate}
               onClick={() => onAssign(rec.id, owner, targetDate || undefined)}
             >
@@ -161,6 +170,39 @@ function RecommendationCard({
           ))}
         </div>
       )}
+
+      <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            aria-label={`Note author for ${rec.id}`}
+            placeholder="Author"
+            value={noteAuthor}
+            onChange={(event) => setNoteAuthor(event.target.value)}
+            className="input-field h-8 w-32 text-xs"
+          />
+          <input
+            type="text"
+            aria-label={`Note for ${rec.id}`}
+            placeholder="Add a note"
+            value={noteText}
+            onChange={(event) => setNoteText(event.target.value)}
+            className="input-field h-8 min-w-0 flex-1 text-xs"
+          />
+          <button
+            type="button"
+            aria-label={`Add note for ${rec.id}`}
+            disabled={!noteText.trim()}
+            onClick={() => {
+              onAddNote(rec.id, noteAuthor.trim() || "Analyst", noteText.trim());
+              setNoteText("");
+            }}
+            className="btn-secondary h-8"
+          >
+            Add note
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -178,6 +220,7 @@ function RecommendationsPage() {
     generate,
     updateStatus,
     assign,
+    addNote,
   } = useRecommendations();
 
   const [search, setSearch] = useState("");
@@ -185,6 +228,7 @@ function RecommendationsPage() {
   const [priority, setPriority] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [showFilters, setShowFilters] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
 
   const rows = useMemo(() => {
     const items = data?.recommendations ?? [];
@@ -308,7 +352,7 @@ function RecommendationsPage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+      <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
         {error && (
           <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             {error}
@@ -426,12 +470,33 @@ function RecommendationsPage() {
               <RecommendationCard
                 key={rec.id}
                 rec={rec}
-                onStatusChange={(id, status) => updateStatus(id, status)}
-                onAssign={(id, owner, targetDate) => assign(id, owner, targetDate)}
+                onStatusChange={(id, status) => {
+                  void updateStatus(id, status).then((ok) =>
+                    setAnnouncement(
+                      ok ? `Status updated for ${id}.` : `Could not update status for ${id}.`
+                    )
+                  );
+                }}
+                onAssign={(id, owner, targetDate) => {
+                  void assign(id, owner, targetDate).then((ok) =>
+                    setAnnouncement(
+                      ok ? `Assignment saved for ${id}.` : `Could not save assignment for ${id}.`
+                    )
+                  );
+                }}
+                onAddNote={(id, author, note) => {
+                  void addNote(id, author, note).then((ok) =>
+                    setAnnouncement(ok ? `Note added for ${id}.` : `Could not add note for ${id}.`)
+                  );
+                }}
               />
             ))}
           </div>
         </section>
+
+        <div role="status" aria-live="polite" className="sr-only">
+          {announcement}
+        </div>
 
         {impactAnalysis && impactAnalysis.length > 0 && (
           <section className="space-y-3">
@@ -453,7 +518,7 @@ function RecommendationsPage() {
             <div className="space-y-2">{insights.map(renderInsightCard)}</div>
           </section>
         )}
-      </main>
+      </div>
     </div>
   );
 }

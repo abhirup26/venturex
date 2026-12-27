@@ -36,7 +36,7 @@ export function CustomersPage() {
   const [activeProfileId, setActiveProfile] = useState<string | null>(null);
   const profileId = activeProfileId;
 
-  const { profile, profileLoading, profileError } = useCustomerProfile(profileId, filters);
+  const { profile, profileLoading, profileError, refreshProfile } = useCustomerProfile(profileId, filters);
 
   const errorCount = Object.values(errors).filter(Boolean).length;
 
@@ -198,6 +198,7 @@ export function CustomersPage() {
         loading={profileLoading}
         error={profileError}
         onClose={() => setActiveProfile(null)}
+        onProfileUpdated={refreshProfile}
       />
     </div>
   );

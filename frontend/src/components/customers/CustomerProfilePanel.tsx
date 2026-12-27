@@ -1,7 +1,15 @@
-import { useEffect } from "react";
-import { Loader2, ShieldAlert, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Loader2, Pencil, ShieldAlert, Trash2, X } from "lucide-react";
 
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { ErrorPanel, InsightSkeleton } from "@/components/common/States";
+import {
+  addCustomerNote,
+  addCustomerTag,
+  deleteCustomerNote,
+  deleteCustomerTag,
+  updateCustomerProfile,
+} from "@/services/customers";
 import { riskStyle, segmentColor } from "@/components/customers/customerUi";
 import type { CustomerProfile } from "@/types/customers";
 import { formatDate, formatINR, formatNumber } from "@/utils/format";
@@ -12,6 +20,7 @@ interface CustomerProfilePanelProps {
   loading: boolean;
   error: string | null;
   onClose: () => void;
+  onProfileUpdated: () => void;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -31,7 +40,20 @@ export function CustomerProfilePanel({
   loading,
   error,
   onClose,
+  onProfileUpdated,
 }: CustomerProfilePanelProps) {
+  const [editing, setEditing] = useState(false);
+  const [draftName, setDraftName] = useState("");
+  const [draftEmail, setDraftEmail] = useState("");
+  const [draftCityId, setDraftCityId] = useState<number>(0);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [newTagName, setNewTagName] = useState("");
+  const [newNoteAuthor, setNewNoteAuthor] = useState("Analyst");
+  const [newNote, setNewNote] = useState("");
+  const [pendingTag, setPendingTag] = useState<{ id: number; tag: string } | null>(null);
+  const [pendingNote, setPendingNote] = useState<{ id: number; author: string; note: string } | null>(null);
+
   useEffect(() => {
     if (!customerId) return;
     const handler = (event: KeyboardEvent) => {
@@ -41,26 +63,111 @@ export function CustomerProfilePanel({
     return () => window.removeEventListener("keydown", handler);
   }, [customerId, onClose]);
 
+  useEffect(() => {
+    if (profile) {
+      setDraftName(profile.name);
+      setDraftEmail(profile.email);
+      setDraftCityId(profile.city_id);
+    }
+  }, [profile?.customer_id, profile?.name, profile?.email, profile?.city_id]);
+
   if (!customerId) return null;
+  const id = customerId;
+
+  async function handleSaveProfile() {
+    if (!profile) return;
+    setSavingProfile(true);
+    setActionError(null);
+    try {
+      const updated = await updateCustomerProfile(
+        id,
+        { name: draftName, email: draftEmail, city_id: draftCityId }
+      );
+      onProfileUpdated();
+      setEditing(false);
+      void updated;
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not save the profile.");
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
+  async function handleAddTag() {
+    const tag = newTagName.trim();
+    if (!profile || !tag) return;
+    setActionError(null);
+    try {
+      await addCustomerTag(id, tag);
+      setNewTagName("");
+      onProfileUpdated();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not add the tag.");
+    }
+  }
+
+  async function handleAddNote() {
+    const text = newNote.trim();
+    if (!profile || !text) return;
+    setActionError(null);
+    try {
+      await addCustomerNote(id, newNoteAuthor.trim() || "Analyst", text);
+      setNewNote("");
+      onProfileUpdated();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not add the note.");
+    }
+  }
+
+  async function confirmDeleteTag() {
+    if (!pendingTag) return;
+    setActionError(null);
+    try {
+      await deleteCustomerTag(id, pendingTag.id);
+      setPendingTag(null);
+      onProfileUpdated();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not remove the tag.");
+      setPendingTag(null);
+    }
+  }
+
+  async function confirmDeleteNote() {
+    if (!pendingNote) return;
+    setActionError(null);
+    try {
+      await deleteCustomerNote(id, pendingNote.id);
+      setPendingNote(null);
+      onProfileUpdated();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not remove the note.");
+      setPendingNote(null);
+    }
+  }
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Customer profile">
+    <div
+      className="fixed inset-0 z-50 flex justify-end"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Customer profile"
+    >
       <button
         type="button"
         className="absolute inset-0 bg-slate-900/40"
         onClick={onClose}
         aria-label="Close profile"
       />
-      <aside className="relative h-full w-full max-w-[560px] overflow-y-auto bg-white shadow-xl">
-        <header className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-line bg-white px-5 py-4">
+      <aside className="relative h-full w-full max-w-[560px] overflow-y-auto bg-white shadow-xl dark:border-x dark:border-white/10 dark:bg-[#111a2b]">
+        <header className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-line bg-white px-5 py-4 dark:border-white/10 dark:bg-[#111a2b]">
           <div className="min-w-0">
             <p className="text-2xs font-medium uppercase tracking-[0.1em] text-slate-400">
               Customer profile
             </p>
-            <h2 className="truncate text-[17px] font-semibold tracking-tight text-ink-900">
+            <h2 className="truncate text-[17px] font-semibold tracking-tight text-ink-900 dark:text-ink-100">
               {profile?.name ?? customerId}
             </h2>
-            <p className="mt-0.5 text-2xs text-slate-500">
+            <p className="mt-0.5 text-2xs text-slate-500 dark:text-slate-400">
               {profile ? `${profile.customer_id} · ${profile.city}` : customerId}
             </p>
           </div>
@@ -82,6 +189,14 @@ export function CustomerProfilePanel({
           )}
           {loading && !profile && <InsightSkeleton />}
           {error && !profile && <ErrorPanel message={error} compact />}
+          {actionError && (
+            <div
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300"
+            >
+              {actionError}
+            </div>
+          )}
 
           {profile && (
             <>
@@ -103,10 +218,75 @@ export function CustomerProfilePanel({
                     {profile.risk.level} inactivity risk
                   </span>
                 )}
-                {profile.window.rfm_code && (
-                  <span className="chip">RFM {profile.window.rfm_code}</span>
-                )}
+                {profile.window.rfm_code && <span className="chip">RFM {profile.window.rfm_code}</span>}
               </section>
+
+              {editing ? (
+                <section className="space-y-3 rounded-lg border border-line bg-canvas/60 p-3 dark:border-white/10 dark:bg-white/[0.03]">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Edit profile
+                  </h3>
+                  <label className="block">
+                    <span className="mb-1 block text-2xs font-medium text-slate-500">Name</span>
+                    <input
+                      id="profile-name"
+                      value={draftName}
+                      onChange={(event) => setDraftName(event.target.value)}
+                      className="input-field w-full"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-2xs font-medium text-slate-500">Email</span>
+                    <input
+                      id="profile-email"
+                      type="email"
+                      value={draftEmail}
+                      onChange={(event) => setDraftEmail(event.target.value)}
+                      className="input-field w-full"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-2xs font-medium text-slate-500">City ID</span>
+                    <input
+                      id="profile-city"
+                      type="number"
+                      value={Number.isFinite(draftCityId) ? draftCityId : 0}
+                      onChange={(event) => setDraftCityId(Number(event.target.value))}
+                      className="input-field w-full"
+                    />
+                  </label>
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => setEditing(false)}
+                      disabled={savingProfile}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={handleSaveProfile}
+                      disabled={savingProfile}
+                    >
+                      {savingProfile && <Loader2 size={14} className="animate-spin" />}
+                      Save changes
+                    </button>
+                  </div>
+                </section>
+              ) : (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => setEditing(true)}
+                  >
+                    <Pencil size={14} />
+                    Edit profile
+                  </button>
+                </div>
+              )}
 
               <section>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -189,42 +369,114 @@ export function CustomerProfilePanel({
 
               <section>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Purchase history
+                  Tags
                 </h3>
-                <div className="mt-2 overflow-x-auto">
-                  <table className="w-full min-w-[300px] border-collapse">
-                    <thead>
-                      <tr>
-                        <th className="table-header pr-2">Order</th>
-                        <th className="table-header px-2">Date</th>
-                        <th className="table-header px-2 text-right">Value</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {profile.purchase_history.length === 0 && (
-                        <tr>
-                          <td colSpan={3} className="table-cell px-2 text-2xs text-slate-500">
-                            No completed orders on record for this customer.
-                          </td>
-                        </tr>
-                      )}
-                      {profile.purchase_history.map((order) => (
-                        <tr key={order.order_id} className="hover:bg-slate-50/70">
-                          <td className="table-cell px-2 text-xs">{order.order_id}</td>
-                          <td className="table-cell px-2 text-xs">{formatDate(order.order_date)}</td>
-                          <td className="table-cell px-2 text-right text-xs tabular-nums">
-                            {formatINR(order.order_value)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  {profile.tags.length === 0 && (
+                    <span className="text-2xs text-slate-400">No tags yet.</span>
+                  )}
+                  {profile.tags.map((entry) => (
+                    <span
+                      key={entry.id}
+                      className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2 py-0.5 text-2xs text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300"
+                    >
+                      {entry.tag}
+                      <button
+                        type="button"
+                        aria-label={`Remove tag ${entry.tag}`}
+                        className="text-slate-400 hover:text-red-600"
+                        onClick={() => setPendingTag({ id: entry.id, tag: entry.tag })}
+                      >
+                        <X size={11} />
+                      </button>
+                    </span>
+                  ))}
                 </div>
-                {profile.purchase_history_truncated && (
-                  <p className="mt-1 text-2xs text-slate-400">
-                    Showing the 50 most recent completed orders.
-                  </p>
-                )}
+                <div className="mt-2 flex gap-1.5">
+                  <input
+                    aria-label="New customer tag"
+                    value={newTagName}
+                    onChange={(event) => setNewTagName(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") void handleAddTag();
+                    }}
+                    placeholder="New customer tag"
+                    className="input-field h-8 flex-1 text-xs"
+                  />
+                  <button
+                    type="button"
+                    className="btn-secondary h-8"
+                    onClick={handleAddTag}
+                    disabled={!newTagName.trim()}
+                  >
+                    Add tag
+                  </button>
+                </div>
+              </section>
+
+              <section>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Notes
+                </h3>
+                <ul className="mt-2 space-y-1.5">
+                  {profile.notes.length === 0 && (
+                    <li className="text-2xs text-slate-400">No notes yet.</li>
+                  )}
+                  {profile.notes.map((entry) => (
+                    <li
+                      key={entry.id}
+                      className="flex items-start justify-between gap-2 rounded-md border border-line/70 px-2 py-1.5"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-2xs text-slate-500">
+                          {entry.author} · {formatDate(entry.created_at)}
+                        </p>
+                        <p className="text-2xs leading-relaxed text-slate-600 dark:text-slate-300">
+                          {entry.note}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label="Delete note"
+                        className="shrink-0 text-slate-400 hover:text-red-600"
+                        onClick={() =>
+                          setPendingNote({ id: entry.id, author: entry.author, note: entry.note })
+                        }
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-2 space-y-1.5">
+                  <div className="flex gap-1.5">
+                    <input
+                      aria-label="Note author"
+                      value={newNoteAuthor}
+                      onChange={(event) => setNewNoteAuthor(event.target.value)}
+                      placeholder="Note author"
+                      className="input-field h-8 w-32 text-xs"
+                    />
+                    <input
+                      aria-label="New customer note"
+                      value={newNote}
+                      onChange={(event) => setNewNote(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") void handleAddNote();
+                      }}
+                      placeholder="New customer note"
+                      className="input-field h-8 flex-1 text-xs"
+                    />
+                    <button
+                      type="button"
+                      className="btn-secondary h-8"
+                      onClick={handleAddNote}
+                      disabled={!newNote.trim()}
+                    >
+                      Add note
+                    </button>
+                  </div>
+                </div>
               </section>
 
               <p className="border-t border-line/70 pt-2.5 text-2xs leading-relaxed text-slate-400">
@@ -234,6 +486,27 @@ export function CustomerProfilePanel({
           )}
         </div>
       </aside>
+
+      <ConfirmDialog
+        open={pendingTag !== null}
+        title="Delete this tag?"
+        message={pendingTag ? `Remove the tag "${pendingTag.tag}" from this customer?` : ""}
+        confirmLabel="Delete tag"
+        onConfirm={confirmDeleteTag}
+        onCancel={() => setPendingTag(null)}
+      />
+      <ConfirmDialog
+        open={pendingNote !== null}
+        title="Delete this note?"
+        message={
+          pendingNote
+            ? `Remove the note from ${pendingNote.author}? This cannot be undone.`
+            : ""
+        }
+        confirmLabel="Delete note"
+        onConfirm={confirmDeleteNote}
+        onCancel={() => setPendingNote(null)}
+      />
     </div>
   );
 }

@@ -8,13 +8,11 @@ import { ProductTrendsChart } from "@/components/products/ProductTrendsChart";
 import { ProfitabilitySection } from "@/components/products/ProfitabilitySection";
 import { TopProductsChart } from "@/components/products/TopProductsChart";
 import { useFilters } from "@/context/FilterContext";
-import { useCategories } from "@/hooks/useCategories";
 import { useProductIntel } from "@/hooks/useProductIntel";
 import { downloadCsv } from "@/utils/csv";
 
 export function ProductsPage() {
-  const { filters, setFilter } = useFilters();
-  const { categories, loading: categoriesLoading } = useCategories();
+  const { filters } = useFilters();
   const { loading, errors, summary, top, profitability, classification, trends, refresh } =
     useProductIntel(filters);
 
@@ -67,38 +65,6 @@ export function ProductsPage() {
           </button>
         }
       />
-
-      <div className="card flex flex-col gap-3 p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <label
-            className="text-2xs font-medium uppercase tracking-wide text-slate-400"
-            htmlFor="product-category-filter"
-          >
-            Category
-          </label>
-          <select
-            id="product-category-filter"
-            value={filters.category}
-            onChange={(event) => setFilter("category", event.target.value)}
-            className="select-field w-[200px]"
-            disabled={categoriesLoading && categories.length === 0}
-          >
-            <option value="">
-              {categoriesLoading && categories.length === 0
-                ? "Loading categories…"
-                : "All categories"}
-            </option>
-            {categories.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </select>
-          <span className="text-2xs text-slate-400">
-            Applies to every card, chart and table on this page.
-          </span>
-        </div>
-      </div>
 
       <section aria-label="Product key performance indicators">
         <ProductKpis
