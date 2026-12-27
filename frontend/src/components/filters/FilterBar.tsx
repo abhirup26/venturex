@@ -2,10 +2,12 @@ import { CalendarRange, Loader2, RotateCcw } from "lucide-react";
 
 import { useFilters } from "@/context/FilterContext";
 import { useCities } from "@/hooks/useCities";
+import { useCategories } from "@/hooks/useCategories";
 
 export function FilterBar() {
   const { filters, setFilter, clearFilters, hasActiveFilters } = useFilters();
   const { cities, loading, error } = useCities();
+  const { categories } = useCategories();
 
   const handleStart = (value: string) => {
     setFilter("startDate", value);
@@ -74,6 +76,38 @@ export function FilterBar() {
           ))}
         </select>
 
+        <label className="sr-only" htmlFor="category-filter">
+          Category
+        </label>
+        <select
+          id="category-filter"
+          value={filters.category}
+          onChange={(event) => setFilter("category", event.target.value)}
+          className="select-field h-9 max-w-[220px] text-xs"
+        >
+          <option value="">All categories</option>
+          {categories.map((category) => (
+            <option key={category} value={category}>
+              {category}
+            </option>
+          ))}
+        </select>
+
+        <label className="sr-only" htmlFor="order-status-filter">
+          Order status
+        </label>
+        <select
+          id="order-status-filter"
+          value={filters.orderStatus}
+          onChange={(event) => setFilter("orderStatus", event.target.value)}
+          className="select-field h-9 max-w-[220px] text-xs"
+        >
+          <option value="completed">Completed</option>
+          <option value="pending">Pending</option>
+          <option value="cancelled">Cancelled</option>
+          <option value="all">All statuses</option>
+        </select>
+
         <button
           type="button"
           onClick={clearFilters}
@@ -81,7 +115,7 @@ export function FilterBar() {
           className="btn-ghost disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RotateCcw size={14} />
-          Clear filters
+          Reset filters
         </button>
       </div>
 
