@@ -557,8 +557,8 @@ def _forecast_monthly_series(series: pd.Series, periods: int) -> Dict[str, Any]:
         return {"status": "not_ready", "reason": "At least 3 monthly points are required."}
     name = best_model(series)
     metrics = evaluate_models(series)
-    prediction, bounds = forecast(series, periods, name)
-    lower, upper = bounds if isinstance(bounds, tuple) else (bounds, bounds)
+    prediction, bounds, interval_info = forecast(series, periods, name)
+    lower, upper = bounds
     return {
         "status": "ready",
         "model": name,

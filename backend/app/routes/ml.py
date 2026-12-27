@@ -113,6 +113,44 @@ def read_explanations(
         _handle_prediction_error("Model explanations", exc)
 
 
+@router.get("/forecast-interval", summary="Forecast with a labeled prediction interval")
+def read_forecast_interval(
+    db: Session = Depends(get_db),
+    horizon: int = Query(14, ge=1, le=90),
+) -> Dict[str, Any]:
+    """Return a sales forecast with its prediction interval and method.
+
+    The interval is labelled as a prediction interval (not a confidence
+    interval) and states its assumptions. Coverage is not claimed; it is
+    measured separately by the evaluation harness.
+    """
+    try:
+        ml_service.ensure_models(db)
+        from app.ml.sales_forecast import predict_sales
+
+        data = predict_sales(db, horizon=horizon)
+        if data.get("status") != "ready":
+            return envelope({"status": data.get("status", "not_ready"), "forecasts": []})
+        interval = data.get("prediction_interval") or {}
+        return envelope(
+            {
+                "status": "ready",
+                "model": data.get("model"),
+                "horizon_days": horizon,
+                "prediction_interval": interval,
+                "forecasts": data.get("forecasts", []),
+                "note": (
+                    "The bounds are a prediction interval for a single future day. "
+                    "They are not a confidence interval for an average and are not a guarantee."
+                ),
+            }
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        _handle_prediction_error("Forecast interval", exc)
+
+
 @router.get("/models", summary="Model performance and status")
 def read_models(db: Session = Depends(get_db)) -> Dict[str, Any]:
     try:

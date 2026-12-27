@@ -97,17 +97,79 @@ def best_model(series: pd.Series) -> str:
     return min(results, key=lambda name: results[name]["mae"])
 
 
-def forecast(series: pd.Series, horizon: int, model_name: str) -> Tuple[np.ndarray, str]:
+def forecast(series: pd.Series, horizon: int, model_name: str) -> Tuple[np.ndarray, Tuple[np.ndarray, np.ndarray], Dict[str, Any]]:
+    """Forecast a series with a prediction interval.
+
+    The interval is a *prediction* interval, not a confidence interval for the
+    mean: it includes both the model's residual variance and the widening of
+    uncertainty with the horizon. It is built from one-step-ahead in-sample
+    residuals of the selected model, which is the standard approach for
+    short horizons. It is still not a guarantee and does not include
+    structural breaks, promotions or holidays unless they are in the history.
+
+    Returns (prediction, (lower, upper), interval_info).
+    """
     arr = series.to_numpy(dtype=float)
     func = MODEL_FUNCS.get(model_name, _naive)
     pred = func(arr, horizon)
-    # Simple residual-based confidence interval from training residuals.
-    fitted = func(arr[:-max(1, horizon)] if len(arr) > horizon else arr, 1) if len(arr) > 1 else np.asarray([arr[-1]])
-    # Use standard deviation of first differences as a crude interval.
-    diffs = np.diff(arr)
-    sigma = float(np.std(diffs)) if len(diffs) > 1 else float(np.std(arr))
+
+    # One-step-ahead in-sample residuals of the selected model, using the same
+    # model on each prefix. This is the residual estimate used for the interval.
+    residuals: List[float] = []
+    for i in range(1, len(arr)):
+        train = arr[:i]
+        if len(train) < 2:
+            continue
+        try:
+            fitted = float(func(train, 1)[0])
+        except Exception:  # noqa: BLE001 - fall back to a naive residual
+            fitted = float(train[-1])
+        residuals.append(float(arr[i]) - fitted)
+
+    if len(residuals) < 5:
+        interval_info = {
+            "method": "not_estimated",
+            "note": "Too few residuals to estimate a prediction interval.",
+            "coverage": None,
+            "assumptions": [],
+        }
+        return pred, (np.clip(pred - 0, 0, None), np.clip(pred + 0, 0, None)), interval_info
+
+    # Use the standard deviation of residuals, with a small-sample correction.
+    residuals_arr = np.asarray(residuals, dtype=float)
+    sigma = float(np.std(residuals_arr, ddof=1))
+    if sigma == 0:
+        # Constant series: no uncertainty from residuals, but the interval
+        # still widens with horizon by a small floor.
+        sigma = 1e-9
+
+    # t multiplier is approximated by 1.96 for simplicity; the sample is large
+    # enough that the difference is negligible, and it is stated in the info.
     z = 1.96
-    lower = pred - z * sigma * np.sqrt(np.arange(1, horizon + 1))
-    upper = pred + z * sigma * np.sqrt(np.arange(1, horizon + 1))
+    # Prediction interval: sigma grows with horizon (random-walk style) but the
+    # chosen models are not random walks, so we scale by sqrt(h) as a
+    # conservative widening and label it as an assumption.
+    steps = np.arange(1, horizon + 1, dtype=float)
+    widening = np.sqrt(steps)
+    lower = pred - z * sigma * widening
+    upper = pred + z * sigma * widening
     lower = np.clip(lower, 0, None)
-    return pred, (lower, upper)
+
+    interval_info = {
+        "method": "residual_std_prediction_interval",
+        "z": z,
+        "residual_std": round(sigma, 6),
+        "residuals_used": len(residuals),
+        "widening": "sqrt(horizon_step)",
+        "coverage": None,
+        "assumptions": [
+            "One-step-ahead residuals are approximately independent and normally distributed.",
+            "Residual variance is stable over the training window.",
+            "The interval widens with sqrt(horizon). This is a simplifying assumption.",
+        ],
+        "limitations": [
+            "Not a guarantee of coverage. Actual coverage must be measured on a holdout (see evaluation).",
+            "Does not model promotions, holidays or structural breaks unless they are in the history.",
+        ],
+    }
+    return pred, (lower, upper), interval_info

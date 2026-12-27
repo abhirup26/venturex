@@ -66,7 +66,7 @@ def predict_sales(db, horizon: int = 7, city_id: Optional[int] = None, category:
         return {"status": "not_ready", "forecasts": []}
     series = daily["revenue"]
     model_name = meta.get("model_name", "naive")
-    pred, (lower, upper) = forecast(series, horizon, model_name)
+    pred, (lower, upper), interval_info = forecast(series, horizon, model_name)
     future_dates = pd.date_range(daily["day"].max() + pd.Timedelta(days=1), periods=horizon, freq="D")
     forecasts = []
     for i, d in enumerate(future_dates):
@@ -82,7 +82,7 @@ def predict_sales(db, horizon: int = 7, city_id: Optional[int] = None, category:
         holdout = series.iloc[-horizon:]
         holdout_dates = daily["day"].iloc[-horizon:]
         prior = series.iloc[:-horizon]
-        p2, _ = forecast(prior, horizon, model_name)
+        p2, _, _ = forecast(prior, horizon, model_name)
         for i in range(horizon):
             actual_vs_predicted.append({
                 "date": str(holdout_dates.iloc[i].date()),
@@ -100,6 +100,7 @@ def predict_sales(db, horizon: int = 7, city_id: Optional[int] = None, category:
         "evaluation": meta.get("best_metrics"),
         "data_limitations": meta.get("data_limitations", []),
         "output_type": "trained_model",
+        "prediction_interval": interval_info,
         "forecasts": forecasts,
         "actual_vs_predicted": actual_vs_predicted,
         "historical": [{"date": str(r["day"].date()), "revenue": round(float(r["revenue"]), 2)} for r in daily.tail(30).to_dict("records")],
