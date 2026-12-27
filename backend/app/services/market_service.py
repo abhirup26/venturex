@@ -9,7 +9,7 @@ it; otherwise it is marked unavailable and the score is labelled as an
 internal-performance-based provisional score, not a verified market-size estimate.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Dict, List, Optional
 
 from fastapi import HTTPException, UploadFile
@@ -65,6 +65,11 @@ FACTOR_SOURCE = {
 def _city_performance_metrics(db: Session, filters: Filters) -> Dict[int, Dict]:
     """Return per-city revenue, orders, AOV, cogs, gross profit, margin, delivery, active customers, repeat rate."""
     start, end = data_range(db, filters)
+    # Route query strings can reach here as text; normalise before formatting.
+    if isinstance(start, str):
+        start = date.fromisoformat(start[:10])
+    if isinstance(end, str):
+        end = date.fromisoformat(end[:10])
     effective = filters.with_dates(start, end)
     rows = city_totals(db, effective)
     cogs_map = cogs_by_city(db, effective)
@@ -89,22 +94,16 @@ def _city_performance_metrics(db: Session, filters: Filters) -> Dict[int, Dict]:
 
 
 def _delivery_by_city(db: Session, filters: Filters, start, end) -> Dict[int, Dict]:
-    conditions = [
-        Order.is_return == 0,
-        func.date(Order.order_date) >= start.isoformat(),
-        func.date(Order.order_date) <= end.isoformat(),
-    ]
-    if filters.city_id is not None:
-        conditions.append(Order.city_id == filters.city_id)
+    scope = scope_subquery(filters.with_dates(start, end))
     rows = db.execute(
         select(
-            Order.city_id,
+            scope.c.city_id,
             func.coalesce(func.sum(Delivery.delivery_cost), 0.0),
             func.count(Delivery.order_id),
         )
-        .join(Delivery, Delivery.order_id == Order.order_id)
-        .where(*conditions)
-        .group_by(Order.city_id)
+        .select_from(scope)
+        .join(Delivery, Delivery.order_id == scope.c.order_id)
+        .group_by(scope.c.city_id)
     ).all()
     return {
         int(city_id): {"delivery_cost": float(cost or 0.0), "deliveries": int(d or 0)}
@@ -113,45 +112,35 @@ def _delivery_by_city(db: Session, filters: Filters, start, end) -> Dict[int, Di
 
 
 def _active_customers_by_city(db: Session, filters: Filters, start, end) -> Dict[int, int]:
-    conditions = [
-        Customer.is_active == 1,
-        func.date(Customer.signup_date) <= end.isoformat(),
-    ]
+    scope = scope_subquery(filters.with_dates(start, end))
     rows = db.execute(
-        select(Customer.city_id, func.count(Customer.id))
-        .where(*conditions)
-        .group_by(Customer.city_id)
+        select(
+            scope.c.city_id,
+            func.count(func.distinct(scope.c.customer_id)),
+        )
+        .select_from(scope)
+        .group_by(scope.c.city_id)
     ).all()
     return {int(city_id): int(c or 0) for city_id, c in rows}
 
 
 def _repeat_purchase_rate_by_city(db: Session, filters: Filters, start, end) -> Dict[int, Optional[float]]:
-    """Repeat purchase rate = customers with >1 completed order / active customers."""
-    conditions = [
-        Order.is_return == 0,
-        Order.status == "completed",
-        func.date(Order.order_date) >= start.isoformat(),
-        func.date(Order.order_date) <= end.isoformat(),
-    ]
-    multi = db.execute(
-        select(Order.customer_id, func.count(Order.id).label("n"))
-        .where(*conditions)
-        .group_by(Order.customer_id)
-        .having(func.count(Order.id) > 1)
+    """Customers with 2+ scoped orders / active customers, per city."""
+    scope = scope_subquery(filters.with_dates(start, end))
+    active = _active_customers_by_city(db, filters, start, end)
+    multi_rows = db.execute(
+        select(scope.c.city_id, scope.c.customer_id, func.count(scope.c.order_id).label("n"))
+        .select_from(scope)
+        .group_by(scope.c.city_id, scope.c.customer_id)
+        .having(func.count(scope.c.order_id) > 1)
     ).all()
     multi_city: Dict[int, int] = {}
-    for cust_id, n in multi:
-        cust = db.execute(select(Customer.city_id).where(Customer.customer_id == cust_id)).first()
-        if cust:
-            city_id = int(cust.city_id)
-            multi_city[city_id] = multi_city.get(city_id, 0) + 1
-    active = _active_customers_by_city(db, filters, start, end)
+    for city_id, _customer_id, _n in multi_rows:
+        cid = int(city_id)
+        multi_city[cid] = multi_city.get(cid, 0) + 1
     result: Dict[int, Optional[float]] = {}
     for city_id, ac in active.items():
-        if ac and city_id in multi_city:
-            result[city_id] = round(multi_city[city_id] / ac * 100, 2)
-        else:
-            result[city_id] = None
+        result[city_id] = round(multi_city.get(city_id, 0) / ac * 100, 2) if ac else None
     return result
 
 
@@ -191,7 +180,10 @@ def _city_records(db: Session, filters: Filters) -> List[Dict]:
     """Join city table with real performance, competitor count, imported research."""
     start, end = data_range(db, filters)
     effective = filters.with_dates(start, end)
-    city_rows = db.execute(select(City).order_by(City.name)).all()
+    city_query = select(City).order_by(City.name)
+    if filters.city_id is not None:
+        city_query = city_query.where(City.id == filters.city_id)
+    city_rows = db.execute(city_query).all()
     perf = _city_performance_metrics(db, filters)
     comp_counts = _competitor_count_by_city(db)
     imp_comp_counts = _imported_competitor_count_by_city(db)
@@ -394,7 +386,7 @@ def _parse_date(v: Any) -> Optional[str]:
             c = "20" + c
         # try DD/MM/YYYY
         try:
-            from datetime import datetime as dt
+            from datetime import date, datetime as dt
             return dt(int(c), int(b), int(a)).isoformat()
         except ValueError:
             pass
@@ -428,25 +420,31 @@ def validate_import_file(file: UploadFile) -> Dict[str, Any]:
     Raises HTTPException(422) on unreadable or empty files.
     """
     name = (file.filename or "").lower()
+    if not (name.endswith(".csv") or name.endswith(".xlsx")):
+        raise InvalidParameterError(
+            "Unsupported file type. Upload a .csv or .xlsx file.",
+            code="unsupported_file_type",
+            status_code=422,
+        )
     content = file.file.read()
     file.file.seek(0)
     if not content.strip():
         raise InvalidParameterError("Uploaded file is empty.", code="empty_file", status_code=422)
 
-    if name.endswith(".xlsx") or name.endswith(".xls"):
+    if name.endswith(".xlsx"):
         try:
             wb = load_workbook(filename=None, read_only=True, data_only=True, file_like=content)
         except Exception as e:
-            raise HTTPException(422, detail={"code": "invalid_excel", "message": f"Could not read Excel file: {e}"})
+            raise InvalidParameterError(f"Could not read Excel file: {e}", code="invalid_excel", status_code=422)
         sheets = wb.sheetnames
         if not sheets:
-            raise HTTPException(422, detail={"code": "no_sheet", "message": "Excel file has no sheets."})
+            raise InvalidParameterError("Excel file has no sheets.", code="no_sheet", status_code=422)
         sheet = sheets[0]
         ws = wb[sheet]
         rows = list(ws.iter_rows(values_only=True))
         wb.close()
         if not rows:
-            raise HTTPException(422, detail={"code": "empty_sheet", "message": f"Sheet '{sheet}' is empty."})
+            raise InvalidParameterError(f"Sheet '{sheet}' is empty.", code="empty_sheet", status_code=422)
         headers = [str(c).strip() if c is not None else "" for c in rows[0]]
         data_rows = [r for r in rows[1:] if any(c is not None and str(c).strip() for c in r)]
         preview_raw = [dict(zip(headers, r)) for r in data_rows[:10]]
@@ -468,11 +466,11 @@ def validate_import_file(file: UploadFile) -> Dict[str, Any]:
             try:
                 text = content.decode("latin-1")
             except Exception as e:
-                raise HTTPException(422, detail={"code": "invalid_csv", "message": f"Could not decode file: {e}"})
+                raise InvalidParameterError(f"Could not decode file: {e}", code="invalid_csv", status_code=422)
         reader = csv.reader(io.StringIO(text))
         rows = list(reader)
         if not rows:
-            raise HTTPException(422, detail={"code": "empty_csv", "message": "CSV file is empty."})
+            raise InvalidParameterError("CSV file is empty.", code="empty_csv", status_code=422)
         headers = [str(c).strip() for c in rows[0]]
         data_rows = [r for r in rows[1:] if any(c.strip() for c in r)]
         preview_raw = [dict(zip(headers, r)) for r in data_rows[:10]]
@@ -486,6 +484,200 @@ def validate_import_file(file: UploadFile) -> Dict[str, Any]:
         }
 
 
+def _read_upload_rows(file: UploadFile, validation: Dict[str, Any]) -> List[Dict[str, Any]]:
+    file.file.seek(0)
+    content = file.file.read()
+    name = (file.filename or "").lower()
+    rows: List[List[Any]] = []
+    if name.endswith(".xlsx") or name.endswith(".xls"):
+        wb = load_workbook(filename=None, read_only=True, data_only=True, file_like=content)
+        ws = wb[validation["sheet"]]
+        rows = list(ws.iter_rows(values_only=True))
+        wb.close()
+    else:
+        import csv
+        import io
+        try:
+            text = content.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            text = content.decode("latin-1")
+        rows = list(csv.reader(io.StringIO(text)))
+    headers = validation["headers"]
+    data_rows = [r for r in rows[1:] if any(str(c).strip() for c in r)]
+    return [dict(zip(headers, r)) for r in data_rows]
+
+
+def _bad_number(value: Any, integer: bool = False) -> bool:
+    if value is None or str(value).strip() == "":
+        return False
+    try:
+        number = float(str(value).strip())
+        if integer and number != int(number):
+            return True
+        return False
+    except (TypeError, ValueError):
+        return True
+
+
+def preview_market_import(
+    db: Session, file: UploadFile, source_name: str = "USER_UPLOAD"
+) -> Dict[str, Any]:
+    """Validate a market-research/competitor file without saving any rows."""
+    validation = validate_import_file(file)
+    dtype = validation["detected_type"]
+    headers = validation["headers"]
+    raw_rows = _read_upload_rows(file, validation)
+    row_count = len(raw_rows)
+
+    base = {
+        "file_type": validation["file_type"],
+        "sheet": validation.get("sheet"),
+        "detected_type": dtype,
+        "headers": headers,
+        "row_count": row_count,
+        "source_name": source_name,
+    }
+    if dtype is None:
+        error = (
+            "Could not detect market research or competitor columns. Expected columns such as "
+            "city plus estimated_market_size/population/competitor_count, or city plus "
+            "competitor/name and pricing/rating columns."
+        )
+        return {
+            **base,
+            "can_import": False,
+            "importable_rows": 0,
+            "valid_rows": 0,
+            "duplicate_rows": 0,
+            "rejected_rows": row_count,
+            "errors": [error],
+            "preview_rows": [
+                {
+                    "row_number": index,
+                    "status": "rejected",
+                    "errors": ["Unrecognized file columns."],
+                    "raw": raw,
+                }
+                for index, raw in enumerate(raw_rows[:20], start=2)
+            ],
+        }
+
+    numeric_fields = (
+        [
+            ("estimated_market_size", "estimated_market_size", False),
+            ("market_size", "estimated_market_size", False),
+            ("population", "population", True),
+            ("competitor_count", "competitor_count", True),
+            ("avg_competitor_pricing", "avg_competitor_pricing", False),
+            ("competitor_pricing", "avg_competitor_pricing", False),
+            ("estimated_demand", "estimated_demand", False),
+            ("demand", "estimated_demand", False),
+        ]
+        if dtype == "market"
+        else [
+            ("customer_rating", "customer_rating", False),
+            ("rating", "customer_rating", False),
+            ("estimated_market_share", "estimated_market_share", False),
+            ("market_share", "estimated_market_share", False),
+        ]
+    )
+    metric_keys = (
+        [
+            "estimated_market_size", "market_size", "population", "competitor_count",
+            "avg_competitor_pricing", "competitor_pricing", "estimated_demand", "demand",
+        ]
+        if dtype == "market"
+        else ["competitor", "competitor_name", "name"]
+    )
+
+    seen_in_file = set()
+    valid_rows = duplicate_rows = rejected_rows = 0
+    errors: List[str] = []
+    preview_rows: List[Dict[str, Any]] = []
+
+    for index, raw in enumerate(raw_rows, start=2):
+        row_errors: List[str] = []
+        city_name = str(raw.get("city") or raw.get("city_name") or "").strip()
+        city = None
+        if not city_name:
+            row_errors.append("city is required.")
+        else:
+            city = db.execute(select(City).where(City.name == city_name)).first()
+            if city is None:
+                row_errors.append(f"city '{city_name}' not found in database.")
+
+        if dtype == "competitor":
+            comp_name = str(raw.get("competitor") or raw.get("competitor_name") or raw.get("name") or "").strip()
+            if not comp_name:
+                row_errors.append("competitor/name is required.")
+
+        if not any(str(raw.get(key) or "").strip() for key in metric_keys):
+            if dtype == "market":
+                row_errors.append("provide at least one market metric or competitor_count.")
+
+        for raw_key, label, is_integer in numeric_fields:
+            if _bad_number(raw.get(raw_key), integer=is_integer):
+                row_errors.append(f"{label} must be a valid {'whole number' if is_integer else 'number'}.")
+
+        status = "rejected"
+        if not row_errors and city is not None:
+            city_db_id = int(city[0].id)
+            if dtype == "market":
+                research_date = _parse_date(raw.get("research_date") or raw.get("research date"))
+                key = (city_db_id, source_name, research_date)
+                existing = db.execute(
+                    select(MarketResearch.id).where(
+                        MarketResearch.city_id == city_db_id,
+                        MarketResearch.source_name == source_name,
+                        MarketResearch.research_date == research_date,
+                    )
+                ).first()
+            else:
+                comp_name = str(raw.get("competitor") or raw.get("competitor_name") or raw.get("name") or "").strip()
+                key = (city_db_id, comp_name, source_name)
+                existing = db.execute(
+                    select(ImportedCompetitor.id).where(
+                        ImportedCompetitor.city_id == city_db_id,
+                        ImportedCompetitor.name == comp_name,
+                        ImportedCompetitor.data_source == source_name,
+                    )
+                ).first()
+            if existing is not None or key in seen_in_file:
+                status = "duplicate"
+            else:
+                status = "valid"
+                seen_in_file.add(key)
+
+        if status == "valid":
+            valid_rows += 1
+        elif status == "duplicate":
+            duplicate_rows += 1
+        else:
+            rejected_rows += 1
+            errors.extend(f"Row {index}: {message}" for message in row_errors)
+
+        if len(preview_rows) < 20:
+            preview_rows.append(
+                {
+                    "row_number": index,
+                    "status": status,
+                    "errors": row_errors,
+                    "raw": raw,
+                }
+            )
+
+    return {
+        **base,
+        "can_import": valid_rows > 0,
+        "importable_rows": valid_rows,
+        "valid_rows": valid_rows,
+        "duplicate_rows": duplicate_rows,
+        "rejected_rows": rejected_rows,
+        "errors": errors[:50],
+        "preview_rows": preview_rows,
+    }
+
+
 def import_market_data(db: Session, file: UploadFile, source_name: str = "USER_UPLOAD") -> Dict[str, Any]:
     """Import validated market research or competitor data from CSV/Excel.
 
@@ -495,11 +687,12 @@ def import_market_data(db: Session, file: UploadFile, source_name: str = "USER_U
     validation = validate_import_file(file)
     dtype = validation["detected_type"]
     if dtype is None:
-        raise HTTPException(422, detail={
-            "code": "unrecognized_format",
-            "message": "Could not detect market research or competitor columns. Expected columns like city, estimated_market_size, population, competitor, name, etc.",
-            "details": {"headers": validation["headers"]},
-        })
+        raise InvalidParameterError(
+            "Could not detect market research or competitor columns. Expected columns like city, estimated_market_size, population, competitor, name, etc.",
+            code="unrecognized_format",
+            status_code=422,
+            details={"headers": validation["headers"]},
+        )
 
     file.file.seek(0)
     content = file.file.read()
@@ -522,6 +715,7 @@ def import_market_data(db: Session, file: UploadFile, source_name: str = "USER_U
 
     imported = 0
     skipped = 0
+    rejected = 0
     duplicates = 0
     errors: List[str] = []
 
@@ -535,6 +729,7 @@ def import_market_data(db: Session, file: UploadFile, source_name: str = "USER_U
             city_row = db.execute(select(City).where(City.name == city_name)).first()
             if city_row is None:
                 skipped += 1
+                rejected += 1
                 errors.append(f"Row {i}: city '{city_name}' not found in database.")
                 continue
             city = city_row[0]
@@ -594,6 +789,7 @@ def import_market_data(db: Session, file: UploadFile, source_name: str = "USER_U
                 imported += 1
         except Exception as e:
             skipped += 1
+            rejected += 1
             errors.append(f"Row {i}: {e}")
 
     db.commit()
@@ -603,6 +799,7 @@ def import_market_data(db: Session, file: UploadFile, source_name: str = "USER_U
         "source_name": source_name,
         "imported": imported,
         "skipped": skipped,
+        "rejected": rejected,
         "duplicates": duplicates,
         "errors": errors[:50],
         "headers": validation["headers"],
