@@ -147,7 +147,7 @@ export function MarketOverviewKpis({ kpis, loading, error, onRetry }: MarketOver
       )}
 
       {kpis.imported_market_research_records > 0 && (
-        <p className="mt-3 text-2xs leading-relaxed text-slate-400">
+        <p data-visual-mask="import-summary" className="mt-3 text-2xs leading-relaxed text-slate-400">
           {kpis.imported_market_research_records} imported market-research record
           {kpis.imported_market_research_records === 1 ? "" : "s"} ·{" "}
           {kpis.imported_competitor_records} imported competitor record

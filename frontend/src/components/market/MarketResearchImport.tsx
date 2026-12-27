@@ -234,7 +234,7 @@ export function MarketResearchImport({
           </p>
         </div>
         {importedData && (
-          <span className="chip">
+          <span className="chip" data-visual-mask="import-count">
             <FileSpreadsheet size={12} className="text-slate-400" />
             {marketRows.length} market · {compRows.length} competitor records
           </span>
@@ -373,7 +373,7 @@ export function MarketResearchImport({
           </div>
         </ChartCard>
 
-        <div className="space-y-4">
+        <div className="space-y-4" data-visual-mask="imported-data">
           <TableCard
             title="Imported market research"
             subtitle="User-imported market data. Labelled by source name."

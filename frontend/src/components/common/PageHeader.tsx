@@ -49,7 +49,7 @@ export function PageHeader({
           <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-500 dark:text-slate-400">
             {description}
           </p>
-          <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+          <p data-visual-mask="period" className="mt-1 text-xs text-slate-400 dark:text-slate-500">
             {period
               ? `Reporting period: ${formatDateRange(period.start, period.end)} · `
               : loading

@@ -203,7 +203,7 @@ export function ReportsPage() {
       />
 
       {/* Stats */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div data-visual-mask="reports-kpis" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard kpi={makeKpi('total_reports', 'Total Reports Generated', totalReports, 'All time')} icon={FileSpreadsheet} hint="All time" />
         <KpiCard kpi={makeKpi('monthly_reports', 'Reports This Month', thisMonthReports, 'Current month')} icon={Clock} hint="Current month" />
         <KpiCard kpi={makeKpi('templates', 'Available Templates', availableTemplates, 'Report types')} icon={FileText} hint="Report types" />
