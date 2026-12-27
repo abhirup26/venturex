@@ -109,7 +109,11 @@ def test_generated_report_is_listed_and_can_be_deleted(client):
     assert history.status_code == 200
     assert report_id in {entry["report_id"] for entry in history.json()["data"]["reports"]}
 
-    deleted = client.delete(f"/api/reports/{report_id}")
+    from tests.conftest import TEST_ADMIN_PASSWORD, login_session
+
+    headers = login_session(client, "admin", TEST_ADMIN_PASSWORD)
+
+    deleted = client.delete(f"/api/reports/{report_id}", headers=headers)
     assert deleted.status_code == 200
 
     assert client.get(f"/api/reports/download/{report_id}").status_code == 404

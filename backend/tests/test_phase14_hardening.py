@@ -812,12 +812,12 @@ def test_dead_failed_login_counter_is_gone(client: TestClient, _ensure_test_admi
     import sys
     from pathlib import Path
 
-    root = Path(__file__).resolve().parents[2]
+    backend_root = Path(__file__).resolve().parents[1]
     result = subprocess.run(
         [sys.executable, "-c",
          "import app.routes.auth as m;"
          "print([n for n in dir(m) if 'failed_login' in n.lower()])"],
-        cwd=str(root / "backend"),
+        cwd=str(backend_root),
         capture_output=True,
         text=True,
     )
