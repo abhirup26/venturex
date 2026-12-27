@@ -50,6 +50,7 @@ from app.routes import (
     cities,
     decision_intelligence,
     enterprise,
+    feedback,
     customers,
     data,
     expansion,
@@ -609,6 +610,7 @@ app.include_router(product_costs.router, prefix="/api")
 app.include_router(business_intelligence.router, prefix="/api")
 app.include_router(decision_intelligence.router, prefix="/api")
 app.include_router(enterprise.router, prefix="/api")
+app.include_router(feedback.router, prefix="/api")
 app.include_router(ml.router, prefix="/api")
 
 

@@ -312,6 +312,61 @@ class RecommendationNote(Base):
     created_at = Column(String, nullable=False)
 
 
+class RecommendationFeedback(Base):
+    """User feedback and outcome tracking for a recommendation.
+
+    Feedback records what the user thought (useful / irrelevant) and whether
+    the recommendation was implemented. Outcome records store a measured result
+    once it is available. Neither field trains or modifies any model: feedback
+    may be used to rank recommendations in future versions, but this build
+    never updates a model from it.
+    """
+    __tablename__ = "recommendation_feedback"
+    __table_args__ = (
+        Index("ix_recommendation_feedback_recommendation", "recommendation_id"),
+        Index("ix_recommendation_feedback_created", "created_at"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    recommendation_id = Column(String, nullable=False)
+    user_id = Column(Integer, nullable=True)
+    rating = Column(Integer, nullable=True)  # 1..5 or null
+    useful = Column(Integer, nullable=False, default=0)  # 1/0 flag
+    irrelevant = Column(Integer, nullable=False, default=0)  # 1/0 flag
+    comment = Column(String, nullable=True)
+    implemented = Column(Integer, nullable=False, default=0)  # 1/0 flag
+    actual_outcome = Column(String, nullable=True)
+    outcome_value = Column(Float, nullable=True)
+    outcome_currency = Column(String, nullable=True)
+    outcome_recorded_at = Column(String, nullable=True)
+    created_at = Column(String, nullable=False)
+    updated_at = Column(String, nullable=False)
+
+
+class RecommendationOutcome(Base):
+    """A measured outcome for a recommendation, recorded separately from feedback.
+
+    One row per measurement. Keeping outcomes separate from feedback means a
+    user's opinion and the business result are never conflated.
+    """
+    __tablename__ = "recommendation_outcome"
+    __table_args__ = (
+        Index("ix_recommendation_outcome_recommendation", "recommendation_id"),
+        Index("ix_recommendation_outcome_recorded", "measured_at"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    recommendation_id = Column(String, nullable=False)
+    metric_name = Column(String, nullable=False)
+    baseline_value = Column(Float, nullable=True)
+    actual_value = Column(Float, nullable=True)
+    unit = Column(String, nullable=True)
+    measured_at = Column(String, nullable=False)
+    note = Column(String, nullable=True)
+    recorded_by = Column(String, nullable=True)
+    created_at = Column(String, nullable=False)
+
+
 class CustomerNote(Base):
     """A note added by a user to a customer profile."""
     __tablename__ = "customer_note"
