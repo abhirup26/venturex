@@ -3,7 +3,8 @@ import { Loader2 } from "lucide-react";
 import { createBrowserRouter, Navigate, RouterProvider, useLocation } from "react-router-dom";
 
 import { CustomerDirFiltersProvider } from "@/context/CustomerDirFilters";
-import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { AuthProvider } from "@/context/AuthContext";
+import { useAuth } from "@/context/auth-context";
 import { Layout } from "@/layouts/Layout";
 import { canAccessPage } from "@/lib/permissions";
 
@@ -115,7 +116,7 @@ function RequirePageAccess({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-export const router = createBrowserRouter([
+const router = createBrowserRouter([
   { path: "/login", element: page(<LoginPage />) },
   {
     path: "/access-denied",

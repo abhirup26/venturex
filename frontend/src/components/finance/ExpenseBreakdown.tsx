@@ -12,6 +12,7 @@ import {
 
 import { ChartCard } from "@/components/charts/ChartCard";
 import { ChartTooltip } from "@/components/charts/ChartTooltip";
+import { useChartTheme } from "@/components/charts/chartTheme";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { ExpensesByCategoryData } from "@/types/finance";
 import { formatINR, formatINRShort, formatPercent } from "@/utils/format";
@@ -38,6 +39,7 @@ interface ExpenseBreakdownProps {
 }
 
 export function ExpenseBreakdown({ data, loading, error, onRetry }: ExpenseBreakdownProps) {
+  const chart = useChartTheme();
   const [view, setView] = useState<"donut" | "bar">("donut");
   const categories = data?.categories ?? [];
   const total = data?.total_expenses ?? null;
@@ -76,7 +78,7 @@ export function ExpenseBreakdown({ data, loading, error, onRetry }: ExpenseBreak
               type="button"
               onClick={() => setView("donut")}
               className={`text-xs font-medium rounded-md px-2.5 py-1 transition ${
-                view === "donut" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                view === "donut" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/[0.07] dark:text-slate-300 dark:hover:bg-white/10"
               }`}
             >
               Donut
@@ -85,7 +87,7 @@ export function ExpenseBreakdown({ data, loading, error, onRetry }: ExpenseBreak
               type="button"
               onClick={() => setView("bar")}
               className={`text-xs font-medium rounded-md px-2.5 py-1 transition ${
-                view === "bar" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                view === "bar" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/[0.07] dark:text-slate-300 dark:hover:bg-white/10"
               }`}
             >
               Bar
@@ -103,15 +105,15 @@ export function ExpenseBreakdown({ data, loading, error, onRetry }: ExpenseBreak
                   margin={{ top: 4, right: 4, left: 4, bottom: 4 }}
                   layout="vertical"
                 >
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#eef2f7" />
-                  <XAxis type="number" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#64748b" }} tickFormatter={(v) => formatINRShort(v)} />
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={chart.grid} />
+                  <XAxis type="number" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: chart.axis }} tickFormatter={(v) => formatINRShort(v)} />
                   <YAxis
                     type="category"
                     dataKey="category"
                     tickLine={false}
                     axisLine={false}
                     width={86}
-                    tick={{ fontSize: 11, fill: "#64748b" }}
+                    tick={{ fontSize: 11, fill: chart.axis }}
                   />
                   <Tooltip content={<ChartTooltip formatter={(value) => formatINR(value)} />} />
                   <Bar dataKey="amount" radius={[0, 4, 4, 0]} barSize={14}>
@@ -123,12 +125,12 @@ export function ExpenseBreakdown({ data, loading, error, onRetry }: ExpenseBreak
                 </BarChart>
               ) : (
                 <BarChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef2f7" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chart.grid} />
                   <XAxis
                     dataKey="category"
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fontSize: 11, fill: "#64748b" }}
+                    tick={{ fontSize: 11, fill: chart.axis }}
                     interval="preserveStartEnd"
                     minTickGap={10}
                   />
@@ -136,7 +138,7 @@ export function ExpenseBreakdown({ data, loading, error, onRetry }: ExpenseBreak
                     tickLine={false}
                     axisLine={false}
                     width={58}
-                    tick={{ fontSize: 11, fill: "#64748b" }}
+                    tick={{ fontSize: 11, fill: chart.axis }}
                     tickFormatter={(value: number) => formatINRShort(value)}
                   />
                   <Tooltip content={<ChartTooltip formatter={(value) => formatINR(value)} />} />
@@ -163,7 +165,7 @@ export function ExpenseBreakdown({ data, loading, error, onRetry }: ExpenseBreak
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.category} className="hover:bg-slate-50/70">
+                  <tr key={row.category} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.04]">
                     <td className="table-cell px-2">
                       <span className="inline-block h-2.5 w-2.5 rounded-full mr-2" style={{ backgroundColor: row.fill }} />
                       {row.category}

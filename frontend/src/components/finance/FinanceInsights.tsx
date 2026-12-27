@@ -17,22 +17,26 @@ const TONE_ICON: Record<string, LucideIcon> = {
 };
 
 const TONE_COLOR: Record<string, string> = {
-  positive: "text-emerald-600 bg-emerald-50",
-  negative: "text-red-600 bg-red-50",
-  warning: "text-amber-600 bg-amber-50",
-  neutral: "text-slate-600 bg-slate-100",
+  positive: "text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 dark:text-emerald-400",
+  negative: "text-red-600 bg-red-50 dark:bg-red-500/10 dark:text-red-400",
+  warning: "text-amber-600 bg-amber-50 dark:bg-amber-500/10 dark:text-amber-400",
+  neutral: "text-slate-600 bg-slate-100 dark:bg-white/[0.07] dark:text-slate-300",
 };
 
 function priorityClass(priority: string): string {
-  return priority === "high" ? "text-red-600 bg-red-50" : priority === "medium" ? "text-amber-600 bg-amber-50" : "text-slate-500 bg-slate-100";
+  return priority === "high"
+    ? "text-red-600 bg-red-50 dark:bg-red-500/10 dark:text-red-400"
+    : priority === "medium"
+      ? "text-amber-600 bg-amber-50 dark:bg-amber-500/10 dark:text-amber-400"
+      : "text-slate-500 bg-slate-100 dark:bg-white/[0.07] dark:text-slate-300";
 }
 
 export function FinanceInsights({ data, error, onRetry }: FinanceInsightsProps) {
   if (error && !data) {
     return (
-      <div className="rounded-lg border border-red-100 bg-red-50/60 p-6 text-center">
-        <p className="text-sm font-medium text-ink-900">Could not load financial insights</p>
-        <p className="mt-1 text-xs leading-relaxed text-slate-600">{error}</p>
+      <div className="rounded-lg border border-red-100 bg-red-50/60 p-6 text-center dark:border-red-500/20 dark:bg-red-500/10">
+        <p className="text-sm font-medium text-ink-900 dark:text-ink-50">Could not load financial insights</p>
+        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{error}</p>
         <button type="button" onClick={onRetry} className="mt-3 btn-ghost">Retry</button>
       </div>
     );
@@ -48,7 +52,7 @@ export function FinanceInsights({ data, error, onRetry }: FinanceInsightsProps) 
         Financial health insights
       </p>
       {data.insights.length === 0 ? (
-        <div className="card p-5 text-xs text-slate-500">
+        <div className="card p-5 text-xs text-slate-500 dark:text-slate-400">
           No financial insights could be generated for the selected filters. Insights are generated from actual
           calculations; rules that cannot be evaluated (for example, no prior period to compare) are skipped.
         </div>
@@ -63,19 +67,19 @@ export function FinanceInsights({ data, error, onRetry }: FinanceInsightsProps) 
                     <span className={`inline-flex items-center justify-center rounded-full ${TONE_COLOR[insight.tone] ?? TONE_COLOR.neutral} h-7 w-7 text-xs`}>
                       <ToneIcon size={13} />
                     </span>
-                    <h3 className="text-sm font-semibold tracking-tight text-ink-900">{insight.title}</h3>
+                    <h3 className="text-sm font-semibold tracking-tight text-ink-900 dark:text-ink-50">{insight.title}</h3>
                     <span className={`inline-flex items-center h-5 px-1.5 rounded text-[10px] font-medium uppercase tracking-wide ${priorityClass(insight.priority)}`}>
                       {insight.priority}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{insight.observation}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{insight.observation}</p>
                 </div>
               </div>
 
-              <div className="mt-3 grid grid-cols-1 gap-1.5 rounded-lg bg-slate-50/60 p-3 text-xs">
+              <div className="mt-3 grid grid-cols-1 gap-1.5 rounded-lg bg-slate-50/60 p-3 text-xs dark:bg-white/[0.04]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-500">{insight.metric.label}</span>
-                  <span className="font-semibold tabular-nums text-ink-900">
+                  <span className="text-slate-500 dark:text-slate-400">{insight.metric.label}</span>
+                  <span className="font-semibold tabular-nums text-ink-900 dark:text-ink-50">
                     {insight.metric.unit === "percent"
                       ? formatPercent(insight.metric.value)
                       : insight.metric.unit === "currency"
@@ -98,11 +102,11 @@ export function FinanceInsights({ data, error, onRetry }: FinanceInsightsProps) 
               <div className="mt-2 grid grid-cols-1 gap-2 text-xs">
                 <div className="flex gap-2">
                   <span className="shrink-0 text-slate-400">Implication:</span>
-                  <span className="text-slate-600">{insight.implication}</span>
+                  <span className="text-slate-600 dark:text-slate-300">{insight.implication}</span>
                 </div>
                 <div className="flex gap-2">
                   <span className="shrink-0 text-slate-400">Action:</span>
-                  <span className="text-ink-900 font-medium">{insight.action}</span>
+                  <span className="text-ink-900 font-medium dark:text-ink-50">{insight.action}</span>
                 </div>
               </div>
             </article>

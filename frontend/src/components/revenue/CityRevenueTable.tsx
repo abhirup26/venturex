@@ -58,7 +58,7 @@ export function CityRevenueTable({
         </div>
         <div className="flex flex-wrap gap-1.5">
           {highlights.highest_revenue_city && (
-            <span className="chip border-emerald-100 bg-emerald-50 text-emerald-700">
+            <span className="chip border-emerald-100 bg-emerald-50 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
               <Crown size={12} />
               Highest: {highlights.highest_revenue_city.city}
             </span>
@@ -67,13 +67,13 @@ export function CityRevenueTable({
             <span className="chip">Lowest: {highlights.lowest_revenue_city.city}</span>
           )}
           {highlights.fastest_growing_city ? (
-            <span className="chip border-blue-100 bg-blue-50 text-blue-700">
+            <span className="chip border-blue-100 bg-blue-50 text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/15 dark:text-blue-300">
               <TrendingUp size={12} />
               Fastest: {highlights.fastest_growing_city.city} ·{" "}
               {formatDelta(highlights.fastest_growing_city.revenue_growth_pct ?? null)}
             </span>
           ) : (
-            <span className="chip text-slate-500">
+            <span className="chip text-slate-500 dark:text-slate-400">
               Fastest-growing needs an earlier window than this dataset has
             </span>
           )}
@@ -97,10 +97,10 @@ export function CityRevenueTable({
             {data.cities.map((city) => {
               const growth = city.revenue_growth_pct;
               return (
-                <tr key={city.city_id} className="hover:bg-slate-50/70">
+                <tr key={city.city_id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.04]">
                   <td className="table-cell pr-2 text-xs text-slate-400">{city.rank}</td>
                   <td className="table-cell px-2">
-                    <p className="font-medium text-ink-900">{city.city}</p>
+                    <p className="font-medium text-ink-900 dark:text-ink-50">{city.city}</p>
                     <p className="text-2xs text-slate-400">{city.state}</p>
                   </td>
                   <td
@@ -124,7 +124,7 @@ export function CityRevenueTable({
                       <span
                         className={[
                           "inline-flex items-center gap-0.5 text-xs font-medium tabular-nums",
-                          growth >= 0 ? "text-emerald-600" : "text-red-600",
+                          growth >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400",
                         ].join(" ")}
                       >
                         {growth >= 0 ? (
@@ -138,7 +138,7 @@ export function CityRevenueTable({
                   </td>
                   <td className="table-cell px-2">
                     <div className="flex items-center justify-end gap-2">
-                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.07]">
                         <div
                           className="h-full rounded-full bg-blue-600"
                           style={{
@@ -149,7 +149,7 @@ export function CityRevenueTable({
                           }}
                         />
                       </div>
-                      <span className="w-10 text-right text-xs tabular-nums text-slate-500">
+                      <span className="w-10 text-right text-xs tabular-nums text-slate-500 dark:text-slate-400">
                         {formatPercent(city.share_of_revenue_pct, 1)}
                       </span>
                     </div>

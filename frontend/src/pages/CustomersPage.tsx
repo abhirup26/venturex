@@ -11,8 +11,8 @@ import { RecommendationCards } from "@/components/customers/RecommendationCards"
 import { RfmScoreMatrix, RfmScoreDistribution, SegmentDonut, SegmentRevenueBars } from "@/components/customers/SegmentAnalytics";
 import { ChurnRiskSection } from "@/components/customers/ChurnRiskSection";
 import { SegmentTable } from "@/components/customers/SegmentTable";
-import { useCustomerDirFilters } from "@/context/CustomerDirFilters";
-import { useFilters } from "@/context/FilterContext";
+import { useCustomerDirFilters } from "@/context/customer-dir-context";
+import { useFilters } from "@/context/filter-context";
 import { useCustomerIntel, useCustomerDirectory, useCustomerProfile } from "@/hooks/useCustomerIntel";
 import { formatDateRange } from "@/utils/format";
 import type { CustomerProfile } from "@/types/customers";

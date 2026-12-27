@@ -21,7 +21,7 @@ vi.mock("@/hooks/useCategories", () => {
   const value = { categories: [], loading: false, error: null };
   return { useCategories: () => value };
 });
-vi.mock("@/context/FilterContext", () => {
+vi.mock("@/context/filter-context", () => {
   const filters = {
     startDate: "",
     endDate: "",

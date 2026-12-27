@@ -296,120 +296,132 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Dark-mode compatibility for components that predate the theme tokens.
-   These rules sit after the Tailwind utilities, so in dark mode they keep
-   hard-coded light-theme utilities readable on the dark surfaces.
+   Dark-mode compatibility fallback for older panels that still use light-only
+   utility classes (Reports, Customers, System Status, Scheduler, Settings,
+   Enterprise Intelligence, etc.). Market Research, Finance and Detailed
+   Revenue no longer depend on this block: they use explicit `dark:` classes
+   and `useChartTheme()` chart colours.
+
+   `:where(.dark)` keeps selector specificity at (0,1,0), so an explicit
+   `dark:` utility (compiled as `.dark .dark\:...`, specificity 0,2,0) always
+   wins. These rules only fill in where a component has no dark variant yet.
+   Remove a rule once no component uses the light-only class any more.
    --------------------------------------------------------------------------- */
-.dark .bg-white {
+:where(.dark) .bg-white {
   background-color: var(--vx-surface);
 }
 
-.dark .bg-white\/70,
-.dark .bg-white\/60 {
+:where(.dark) .bg-white\/70 {
   background-color: rgba(255, 255, 255, 0.05);
 }
 
-.dark .bg-slate-50 {
+:where(.dark) .bg-slate-50 {
   background-color: theme("colors.canvas.dark");
 }
 
-.dark .bg-slate-50\/60,
-.dark .bg-slate-50\/70,
-.dark .bg-slate-50\/80 {
+:where(.dark) .bg-slate-50\/60,
+:where(.dark) .bg-slate-50\/70 {
   background-color: rgba(255, 255, 255, 0.04);
 }
 
-.dark .bg-slate-100 {
+:where(.dark) .bg-slate-100 {
   background-color: rgba(255, 255, 255, 0.07);
 }
 
-.dark .hover\:bg-slate-50:hover,
-.dark .hover\:bg-slate-50\/70:hover {
-  background-color: rgba(255, 255, 255, 0.04);
+:where(.dark) .hover\:bg-slate-50:hover,
+:where(.dark) .hover\:bg-slate-50\/70:hover,
+:where(.dark) .hover\:bg-slate-100:hover {
+  background-color: rgba(255, 255, 255, 0.05);
 }
 
-.dark .hover\:bg-slate-100:hover {
-  background-color: rgba(255, 255, 255, 0.07);
-}
-
-.dark .hover\:bg-slate-200:hover {
+:where(.dark) .hover\:bg-slate-200:hover {
   background-color: rgba(255, 255, 255, 0.1);
 }
 
-.dark .border-slate-100,
-.dark .border-slate-200 {
+:where(.dark) .border-slate-100,
+:where(.dark) .border-slate-200 {
   border-color: rgba(148, 163, 184, 0.16);
 }
 
-.dark .text-slate-900,
-.dark .text-slate-800,
-.dark .text-ink-900,
-.dark .text-ink-800 {
+:where(.dark) .border-slate-300 {
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+:where(.dark) .text-slate-900,
+:where(.dark) .text-slate-800,
+:where(.dark) .text-ink-900,
+:where(.dark) .text-ink-800 {
   color: theme("colors.slate.100");
 }
 
-.dark .text-slate-700,
-.dark .text-ink-700 {
+:where(.dark) .text-slate-700,
+:where(.dark) .text-ink-700 {
   color: theme("colors.slate.300");
 }
 
-.dark .text-slate-600,
-.dark .text-slate-500,
-.dark .text-ink-600,
-.dark .text-ink-500 {
+:where(.dark) .text-slate-600,
+:where(.dark) .text-slate-500 {
   color: theme("colors.slate.400");
 }
 
 /* Status tones on legacy components: keep pastel backgrounds subtle on dark. */
-.dark .bg-emerald-50 {
+:where(.dark) .bg-emerald-50,
+:where(.dark) .bg-emerald-50\/40,
+:where(.dark) .bg-emerald-50\/60 {
   background-color: rgba(16, 185, 129, 0.12);
 }
 
-.dark .bg-red-50 {
+:where(.dark) .bg-red-50,
+:where(.dark) .bg-red-50\/40,
+:where(.dark) .bg-red-50\/60 {
   background-color: rgba(239, 68, 68, 0.12);
 }
 
-.dark .bg-amber-50 {
+:where(.dark) .bg-amber-50,
+:where(.dark) .bg-amber-50\/40,
+:where(.dark) .bg-amber-50\/60 {
   background-color: rgba(245, 158, 11, 0.12);
 }
 
-.dark .bg-blue-50 {
+:where(.dark) .bg-blue-50,
+:where(.dark) .bg-blue-50\/40,
+:where(.dark) .bg-blue-50\/60 {
   background-color: rgba(59, 130, 246, 0.14);
 }
 
-.dark .text-emerald-700,
-.dark .text-emerald-800 {
+:where(.dark) .text-emerald-700,
+:where(.dark) .text-emerald-800 {
   color: theme("colors.emerald.400");
 }
 
-.dark .text-red-700,
-.dark .text-red-800 {
+:where(.dark) .text-red-700,
+:where(.dark) .text-red-800 {
   color: theme("colors.red.400");
 }
 
-.dark .text-amber-700,
-.dark .text-amber-800 {
+:where(.dark) .text-amber-700,
+:where(.dark) .text-amber-800 {
   color: theme("colors.amber.400");
 }
 
-.dark .text-blue-700 {
+:where(.dark) .text-blue-700 {
   color: theme("colors.blue.400");
 }
 
-.dark .border-emerald-100,
-.dark .border-emerald-200 {
+:where(.dark) .border-emerald-100,
+:where(.dark) .border-emerald-200 {
   border-color: rgba(16, 185, 129, 0.28);
 }
 
-.dark .border-amber-200 {
+:where(.dark) .border-amber-200 {
   border-color: rgba(245, 158, 11, 0.28);
 }
 
-.dark .border-red-200 {
+:where(.dark) .border-red-200 {
   border-color: rgba(239, 68, 68, 0.28);
 }
 
-.dark .border-blue-100,
-.dark .border-blue-200 {
+:where(.dark) .border-blue-100,
+:where(.dark) .border-blue-200 {
   border-color: rgba(59, 130, 246, 0.28);
 }

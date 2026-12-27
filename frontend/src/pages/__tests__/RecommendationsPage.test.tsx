@@ -8,7 +8,7 @@ vi.mock("@/hooks/useRecommendations");
 vi.mock("react-router-dom", () => ({
   useSearchParams: () => [new URLSearchParams(window.location.search), () => {}],
 }));
-vi.mock("@/context/FilterContext", () => {
+vi.mock("@/context/filter-context", () => {
   const filters = {
     startDate: "",
     endDate: "",
@@ -28,7 +28,7 @@ vi.mock("@/context/FilterContext", () => {
   };
 });
 const auth = { canWrite: true };
-vi.mock("@/context/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("@/context/auth-context", () => ({ useAuth: () => auth }));
 
 const recommendation = {
   id: "rec-1",

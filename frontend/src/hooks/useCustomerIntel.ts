@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { errorMessage } from "@/services/api";
 import { useErrorRecovery } from "@/hooks/useErrorRecovery";
@@ -131,6 +131,16 @@ export function useCustomerDirectory(filters: FilterState, query: DirectoryQuery
   const [debouncedSearch, setDebouncedSearch] = useState(query.search);
   const [recoveryTick, setRecoveryTick] = useState(0);
   const requestId = useRef(0);
+  const directoryQuery = useMemo<DirectoryQuery>(
+    () => ({
+      page: query.page,
+      limit: query.limit,
+      search: debouncedSearch,
+      segment: query.segment,
+      sort: query.sort,
+    }),
+    [query.page, query.limit, query.segment, query.sort, debouncedSearch]
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(query.search), 300);
@@ -146,7 +156,7 @@ export function useCustomerDirectory(filters: FilterState, query: DirectoryQuery
 
     fetchCustomerDirectory(
       toFilterParams(filters),
-      { ...query, search: debouncedSearch },
+      directoryQuery,
       controller.signal
     )
       .then((result) => {
@@ -163,15 +173,7 @@ export function useCustomerDirectory(filters: FilterState, query: DirectoryQuery
       });
 
     return () => controller.abort();
-  }, [
-    filters,
-    query.page,
-    query.limit,
-    query.segment,
-    query.sort,
-    debouncedSearch,
-    recoveryTick,
-  ]);
+  }, [filters, directoryQuery, recoveryTick]);
 
   const recoverDirectory = useCallback(() => setRecoveryTick((tick) => tick + 1), []);
   useErrorRecovery(error !== null, recoverDirectory);

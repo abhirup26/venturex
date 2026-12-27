@@ -33,7 +33,7 @@ import type {
   FinanceInsightsData,
 } from "@/types/finance";
 import { errorMessage } from "@/services/api";
-import { useFilters } from "@/context/FilterContext";
+import { useFilters } from "@/context/filter-context";
 
 export function FinancialPage() {
   const { filters } = useFilters();
@@ -167,7 +167,7 @@ export function FinancialPage() {
       />
 
       {exportError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
           Export failed: {exportError}
         </div>
       )}

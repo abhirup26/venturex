@@ -53,11 +53,11 @@ function RevenueKpiCard({
     <article className="kpi-card">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-xs font-medium text-slate-500">{label}</p>
+          <p className="truncate text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
           <p
             className={[
               "mt-1.5 truncate text-[24px] font-semibold leading-none tracking-tight tabular-nums",
-              tone === "warning" ? "text-amber-600" : "text-ink-900",
+              tone === "warning" ? "text-amber-600 dark:text-amber-400" : "text-ink-900 dark:text-ink-50",
             ].join(" ")}
             title={value}
           >
@@ -78,9 +78,9 @@ function RevenueKpiCard({
             className={[
               "inline-flex items-center gap-1 text-xs font-medium",
               up
-                ? "text-emerald-600"
+                ? "text-emerald-600 dark:text-emerald-400"
                 : down
-                  ? "text-red-600"
+                  ? "text-red-600 dark:text-red-400"
                   : "text-slate-400",
             ].join(" ")}
           >
@@ -226,7 +226,7 @@ export function RevenueKpis({
   return (
     <>
       {error && (
-        <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
           Some revenue data could not be refreshed: {error}
         </div>
       )}

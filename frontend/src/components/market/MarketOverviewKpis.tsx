@@ -17,11 +17,11 @@ function KpiCard({ icon: Icon, label, value, note, available }: KpiCardProps) {
     <div className="kpi-card">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="truncate text-xs font-medium text-slate-500">{label}</p>
+          <p className="truncate text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
           <p
             className={[
               "mt-1.5 text-[26px] font-semibold leading-none tracking-tight tabular-nums",
-              available ? "text-ink-900" : "text-slate-400",
+              available ? "text-ink-900 dark:text-ink-50" : "text-slate-400",
             ].join(" ")}
           >
             {value}
@@ -109,7 +109,7 @@ export function MarketOverviewKpis({ kpis, loading, error, onRetry }: MarketOver
 
       {error && (
         <div className="mb-4">
-          <p className="text-xs text-red-700">{error}</p>
+          <p className="text-xs text-red-700 dark:text-red-300">{error}</p>
           <button type="button" onClick={onRetry} className="btn-ghost">
             Retry
           </button>

@@ -20,6 +20,8 @@ interface DataTableProps<T> {
   /** Makes rows clickable and highlights the active one. */
   activeKey?: string | null;
   onRowClick?: (row: T) => void;
+  /** Hide only the body rows in visual tests when they depend on live user imports. */
+  maskRows?: boolean;
 }
 
 export function DataTable<T>({
@@ -29,6 +31,7 @@ export function DataTable<T>({
   minWidth = 720,
   activeKey,
   onRowClick,
+  maskRows = false,
 }: DataTableProps<T>) {
   return (
     <div className="overflow-x-auto">
@@ -48,7 +51,7 @@ export function DataTable<T>({
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody data-visual-mask={maskRows ? "table-rows" : undefined}>
           {rows.map((row) => {
             const key = rowKey(row);
             const isActive = activeKey === key;
@@ -102,6 +105,8 @@ interface TableCardProps {
   title: string;
   subtitle?: string;
   count?: string;
+  /** Hide only the count chip in visual tests when it changes with live data. */
+  countMask?: boolean;
   actions?: ReactNode;
   toolbar?: ReactNode;
   footnote?: ReactNode;
@@ -118,6 +123,7 @@ export function TableCard({
   title,
   subtitle,
   count,
+  countMask = false,
   actions,
   toolbar,
   footnote,
@@ -136,7 +142,11 @@ export function TableCard({
           {subtitle && <p className="section-subtitle">{subtitle}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {count && <span className="chip">{count}</span>}
+          {count && (
+            <span className="chip" data-visual-mask={countMask ? "table-count" : undefined}>
+              {count}
+            </span>
+          )}
           {actions}
         </div>
       </header>

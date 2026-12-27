@@ -1,6 +1,6 @@
 import { useContext } from "react";
 
-import { ThemeContext } from "@/context/ThemeContext";
+import { ThemeContext } from "@/context/theme-context";
 
 /** Colours every chart should use, resolved for the active theme. */
 export interface ChartTheme {

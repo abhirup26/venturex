@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { LayoutDashboard, LogOut, Settings } from "lucide-react";
 
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/auth-context";
 
 export function ProfilePopover({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();

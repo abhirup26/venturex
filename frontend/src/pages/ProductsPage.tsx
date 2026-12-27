@@ -7,7 +7,7 @@ import { ProductRankingTable } from "@/components/products/ProductRankingTable";
 import { ProductTrendsChart } from "@/components/products/ProductTrendsChart";
 import { ProfitabilitySection } from "@/components/products/ProfitabilitySection";
 import { TopProductsChart } from "@/components/products/TopProductsChart";
-import { useFilters } from "@/context/FilterContext";
+import { useFilters } from "@/context/filter-context";
 import { useProductIntel } from "@/hooks/useProductIntel";
 import { downloadCsv } from "@/utils/csv";
 

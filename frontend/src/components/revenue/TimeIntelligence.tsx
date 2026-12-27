@@ -11,6 +11,7 @@ import {
 
 import { ChartCard } from "@/components/charts/ChartCard";
 import { ChartTooltip } from "@/components/charts/ChartTooltip";
+import { useChartTheme } from "@/components/charts/chartTheme";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { HourData, WeekdayData } from "@/types/revenue";
 import { formatINR, formatINRShort, formatPercent } from "@/utils/format";
@@ -28,6 +29,7 @@ export function WeekdayRevenueChart({
   error,
   onRetry,
 }: WeekdayProps) {
+  const chart = useChartTheme();
   const weekdays = data?.weekdays ?? [];
   const chartData = weekdays.map((row) => ({
     day: row.weekday.slice(0, 3),
@@ -54,7 +56,7 @@ export function WeekdayRevenueChart({
         <>
           <div className="mb-3 flex flex-wrap gap-1.5">
             {data.best_weekday && (
-              <span className="chip border-emerald-100 bg-emerald-50 text-emerald-700">
+              <span className="chip border-emerald-100 bg-emerald-50 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
                 Best day: {data.best_weekday.weekday} ·{" "}
                 {formatINRShort(data.best_weekday.revenue)}
               </span>
@@ -67,8 +69,8 @@ export function WeekdayRevenueChart({
                 className={[
                   "chip",
                   difference >= 0
-                    ? "border-emerald-100 bg-emerald-50 text-emerald-700"
-                    : "border-amber-100 bg-amber-50 text-amber-700",
+                    ? "border-emerald-100 bg-emerald-50 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300"
+                    : "border-amber-100 bg-amber-50 text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300",
                 ].join(" ")}
               >
                 Weekend per day {difference >= 0 ? "+" : ""}
@@ -79,22 +81,22 @@ export function WeekdayRevenueChart({
           <div className="h-[200px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef2f7" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chart.grid} />
                 <XAxis
                   dataKey="day"
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fontSize: 10, fill: "#64748b" }}
+                  tick={{ fontSize: 10, fill: chart.axis }}
                 />
                 <YAxis
                   tickLine={false}
                   axisLine={false}
                   width={54}
-                  tick={{ fontSize: 10, fill: "#64748b" }}
+                  tick={{ fontSize: 10, fill: chart.axis }}
                   tickFormatter={(value: number) => formatINRShort(value)}
                 />
                 <Tooltip
-                  cursor={{ fill: "#f1f5f9" }}
+                  cursor={{ fill: chart.cursor }}
                   content={<ChartTooltip formatter={(value) => formatINR(value)} />}
                 />
                 <Bar dataKey="revenue" name="Revenue" radius={[3, 3, 0, 0]} maxBarSize={38}>
@@ -106,13 +108,13 @@ export function WeekdayRevenueChart({
             </ResponsiveContainer>
           </div>
           {comparison && (
-            <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-2xs leading-relaxed text-slate-600">
+            <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-2xs leading-relaxed text-slate-600 dark:bg-white/[0.04] dark:text-slate-300">
               Weekend days average{" "}
-              <strong className="text-ink-900">
+              <strong className="text-ink-900 dark:text-ink-50">
                 {formatINR(comparison.weekend.avg_revenue_per_day)}
               </strong>{" "}
               per day versus{" "}
-              <strong className="text-ink-900">
+              <strong className="text-ink-900 dark:text-ink-50">
                 {formatINR(comparison.weekday.avg_revenue_per_day)}
               </strong>{" "}
               on weekdays.{" "}
@@ -137,6 +139,7 @@ interface HourProps {
 }
 
 export function HourlyRevenueChart({ data, loading, error, onRetry }: HourProps) {
+  const chart = useChartTheme();
   const hours = data?.hours ?? [];
   const chartData = hours.map((row) => ({
     hour: row.label,
@@ -161,7 +164,7 @@ export function HourlyRevenueChart({ data, loading, error, onRetry }: HourProps)
         <>
           <div className="mb-3 flex flex-wrap gap-1.5">
             {data.peak_hour && (
-              <span className="chip border-amber-100 bg-amber-50 text-amber-700">
+              <span className="chip border-amber-100 bg-amber-50 text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
                 Peak {data.peak_hour.label} · {formatINRShort(data.peak_hour.revenue)} ·{" "}
                 {formatPercent(data.peak_hour.share_of_revenue_pct, 1)} of revenue
               </span>
@@ -171,23 +174,23 @@ export function HourlyRevenueChart({ data, loading, error, onRetry }: HourProps)
           <div className="h-[200px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef2f7" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chart.grid} />
                 <XAxis
                   dataKey="hour"
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fontSize: 9, fill: "#64748b" }}
+                  tick={{ fontSize: 9, fill: chart.axis }}
                   interval={2}
                 />
                 <YAxis
                   tickLine={false}
                   axisLine={false}
                   width={54}
-                  tick={{ fontSize: 10, fill: "#64748b" }}
+                  tick={{ fontSize: 10, fill: chart.axis }}
                   tickFormatter={(value: number) => formatINRShort(value)}
                 />
                 <Tooltip
-                  cursor={{ fill: "#f1f5f9" }}
+                  cursor={{ fill: chart.cursor }}
                   content={<ChartTooltip formatter={(value) => formatINR(value)} />}
                 />
                 <Bar dataKey="revenue" name="Revenue" radius={[2, 2, 0, 0]} maxBarSize={18}>
@@ -205,7 +208,7 @@ export function HourlyRevenueChart({ data, loading, error, onRetry }: HourProps)
               </span>
             ))}
           </div>
-          <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-2xs leading-relaxed text-slate-600">
+          <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-2xs leading-relaxed text-slate-600 dark:bg-white/[0.04] dark:text-slate-300">
             Orders cluster around the peak hour, with the evening band carrying the largest
             share of revenue. Hours with no recorded orders stay in the chart as zero so the
             daily pattern is not overstated.

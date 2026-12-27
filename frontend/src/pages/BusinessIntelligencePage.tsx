@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { PageHeader } from "@/components/common/PageHeader";
 import { errorMessage } from "@/services/api";
-import { useFilters } from "@/context/FilterContext";
+import { useFilters } from "@/context/filter-context";
 import { toFilterParams } from "@/services/filters";
 import {
   fetchInsights,

@@ -5,7 +5,7 @@ import { CampaignTable } from "@/components/marketing/CampaignTable";
 import { MarketingKpis } from "@/components/marketing/MarketingKpis";
 import { RoiSection } from "@/components/marketing/RoiSection";
 import { SegmentSection } from "@/components/marketing/SegmentSection";
-import { useFilters } from "@/context/FilterContext";
+import { useFilters } from "@/context/filter-context";
 import { useMarketingIntel } from "@/hooks/useMarketingIntel";
 import { formatINR, formatPercent } from "@/utils/format";
 

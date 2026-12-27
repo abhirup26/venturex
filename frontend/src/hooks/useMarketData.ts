@@ -167,7 +167,7 @@ export function useMarketData(filters: FilterState = EMPTY_FILTERS): UseMarketDa
           setData((d) => ({ ...d, error: errorMessage(error) }));
         });
     },
-    [params],
+    [],
   );
 
   const recalc = useCallback(async () => {

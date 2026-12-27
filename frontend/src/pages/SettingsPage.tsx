@@ -5,8 +5,8 @@ import { getSettings, saveSettings } from "@/services/settings";
 import type { SettingsData } from "@/types/settings";
 import { PageHeader } from "@/components/common/PageHeader";
 import { ErrorPanel } from "@/components/common/States";
-import { useToast } from "@/context/ToastContext";
-import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/toast-context";
+import { useAuth } from "@/context/auth-context";
 import { canManageSettings } from "@/lib/permissions";
 
 function field(

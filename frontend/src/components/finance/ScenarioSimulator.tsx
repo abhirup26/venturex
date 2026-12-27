@@ -104,7 +104,7 @@ export function ScenarioSimulator() {
                     ? "bg-emerald-600 text-white hover:bg-emerald-700"
                     : p.tone === "warning"
                       ? "bg-red-600 text-white hover:bg-red-700"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/[0.07] dark:text-slate-200 dark:hover:bg-white/10"
                 }`}
               >
                 {p.label}
@@ -118,7 +118,7 @@ export function ScenarioSimulator() {
             >
               {calcLoading ? (
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-3 w-3 rounded-full bg-white/70 animate-pulse" />
+                  <span className="h-3 w-3 rounded-full bg-white/80 animate-pulse" />
                   Computing…
                 </span>
               ) : (
@@ -143,7 +143,7 @@ export function ScenarioSimulator() {
                   <span className="text-2xs font-medium uppercase tracking-wide text-slate-400">
                     {f.label}
                   </span>
-                  <span className="text-xs font-semibold tabular-nums text-ink-900">
+                  <span className="text-xs font-semibold tabular-nums text-ink-900 dark:text-ink-50">
                     {formatPercent(values[f.key as keyof ScenarioBody] * 100, 0)}
                   </span>
                 </div>
@@ -156,7 +156,7 @@ export function ScenarioSimulator() {
                   onChange={(e) =>
                     setValues((prev) => ({ ...prev, [f.key as keyof ScenarioBody]: parseFloat(e.target.value) }))
                   }
-                  className="mt-1 w-full h-1.5 appearance-none rounded-full bg-slate-200 accent-blue-600 cursor-pointer"
+                  className="mt-1 w-full h-1.5 appearance-none rounded-full bg-slate-200 accent-blue-600 cursor-pointer dark:bg-white/10"
                   disabled={calcLoading}
                   aria-label={f.label}
                 />
@@ -215,7 +215,7 @@ export function ScenarioSimulator() {
                       {m.label}
                     </p>
                     <div className="mt-0.5 flex items-baseline gap-2">
-                      <p className="text-lg font-semibold tabular-nums text-ink-900">
+                      <p className="text-lg font-semibold tabular-nums text-ink-900 dark:text-ink-50">
                         {m.fmt(m.value)}
                       </p>
                       <span className="text-2xs text-slate-400">
@@ -237,7 +237,7 @@ export function ScenarioSimulator() {
                     <p className="text-2xs font-medium uppercase tracking-wide text-slate-400">
                       Break-even orders / month
                     </p>
-                    <p className="mt-1 text-lg font-semibold tabular-nums text-ink-900">
+                    <p className="mt-1 text-lg font-semibold tabular-nums text-ink-900 dark:text-ink-50">
                       {formatNumber(result.scenario.break_even_orders)}
                     </p>
                     <p className="mt-1 text-2xs text-slate-400">scenario estimate</p>
@@ -245,7 +245,7 @@ export function ScenarioSimulator() {
                 )}
 
                 {result.scenario.operating_expenses === null && (
-                  <div className="card col-span-1 p-4 text-xs text-slate-500">
+                  <div className="card col-span-1 p-4 text-xs text-slate-500 dark:text-slate-400">
                     Operating expenses are unavailable for this window (no expense records overlap it), so they
                     are not shown and break-even cannot be estimated from fixed costs.
                   </div>
@@ -257,10 +257,10 @@ export function ScenarioSimulator() {
                   <summary className="cursor-pointer text-xs font-medium uppercase tracking-wide text-slate-400 list-none">
                     Formulas used
                   </summary>
-                  <div className="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2 text-xs text-slate-500">
+                  <div className="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2 text-xs text-slate-500 dark:text-slate-400">
                     {Object.entries(result.formulas).map(([k, v]: [string, string]) => (
                       <div key={k} className="break-words">
-                        <span className="font-medium text-slate-600">{k}:</span> {v}
+                        <span className="font-medium text-slate-600 dark:text-slate-300">{k}:</span> {v}
                       </div>
                     ))}
                   </div>

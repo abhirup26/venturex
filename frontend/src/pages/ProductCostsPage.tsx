@@ -3,7 +3,7 @@ import { Loader2, Plus, RefreshCw, Trash2 } from "lucide-react";
 
 import { EmptyPanel, ErrorPanel } from "@/components/common/States";
 import { errorMessage, getJson, http, postJson } from "@/services/api";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/auth-context";
 import { roleLabel } from "@/lib/permissions";
 
 interface CostItem {

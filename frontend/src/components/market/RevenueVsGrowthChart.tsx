@@ -3,6 +3,7 @@ import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, Responsive
 
 import type { CityOpportunityRow } from "@/types/market";
 import { ChartCard } from "@/components/charts/ChartCard";
+import { useChartTheme } from "@/components/charts/chartTheme";
 
 
 interface RevenueVsGrowthChartProps {
@@ -16,23 +17,23 @@ function TooltipContent({ active, payload }: { active?: boolean; payload?: Array
   if (!active || !payload || !payload.length) return null;
   const row = payload[0].payload;
   return (
-    <div className="rounded-lg border border-line/80 bg-[var(--vx-surface)] p-3 text-xs shadow-pop">
-      <p className="font-medium text-ink-900">{row.city}</p>
-      <p className="mt-1 text-slate-600">
+    <div className="rounded-lg border border-line/80 bg-[var(--vx-surface)] p-3 text-xs shadow-pop dark:border-white/10">
+      <p className="font-medium text-ink-900 dark:text-ink-50">{row.city}</p>
+      <p className="mt-1 text-slate-600 dark:text-slate-300">
         Revenue:{" "}
-        <strong className="text-ink-900">
+        <strong className="text-ink-900 dark:text-ink-50">
           {row.revenue !== null ? `₹${row.revenue.toLocaleString("en-IN")}` : "—"}
         </strong>
       </p>
-      <p className="mt-0.5 text-slate-600">
+      <p className="mt-0.5 text-slate-600 dark:text-slate-300">
         Growth:{" "}
-        <strong className="text-ink-900">
+        <strong className="text-ink-900 dark:text-ink-50">
           {row.order_growth_rate !== null ? `${row.order_growth_rate.toFixed(1)}%` : "—"}
         </strong>
       </p>
-      <p className="mt-0.5 text-slate-600">
+      <p className="mt-0.5 text-slate-600 dark:text-slate-300">
         AOV:{" "}
-        <strong className="text-ink-900">
+        <strong className="text-ink-900 dark:text-ink-50">
           {row.average_order_value !== null
             ? `₹${row.average_order_value.toLocaleString("en-IN")}`
             : "—"}
@@ -48,6 +49,7 @@ export function RevenueVsGrowthChart({
   error,
   onRetry,
 }: RevenueVsGrowthChartProps) {
+  const chart = useChartTheme();
   const data = useMemo(() => {
     return rows
       .filter((r) => r.revenue !== null && r.order_growth_rate !== null)
@@ -73,19 +75,19 @@ export function RevenueVsGrowthChart({
       ) : (
         <ResponsiveContainer width="100%" height={280}>
           <ScatterChart margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
             <XAxis
               type="number"
               dataKey="order_growth_rate"
               name="Growth %"
               domain={["auto", "auto"]}
-              tick={{ fontSize: 11, fill: "#64748b" }}
+              tick={{ fontSize: 11, fill: chart.axis }}
               label={{
                 value: "Order growth rate (%)",
                 angle: -90,
                 position: "insideLeft",
                 fontSize: 11,
-                fill: "#94a3b8",
+                fill: chart.axis,
               }}
             />
             <YAxis
@@ -93,14 +95,14 @@ export function RevenueVsGrowthChart({
               dataKey="revenue"
               name="Revenue"
               domain={[0, "auto"]}
-              tick={{ fontSize: 11, fill: "#64748b" }}
+              tick={{ fontSize: 11, fill: chart.axis }}
               tickFormatter={(v) => `₹${(v / 1000).toFixed(0)}K`}
               label={{
                 value: "Net revenue (INR)",
                 angle: -90,
                 position: "insideLeft",
                 fontSize: 11,
-                fill: "#94a3b8",
+                fill: chart.axis,
               }}
             />
             <Tooltip content={<TooltipContent />} cursor={{ stroke: "#94a3b8", strokeWidth: 1 }} />

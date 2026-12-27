@@ -2,7 +2,7 @@ import { Moon, Sun } from "lucide-react";
 
 import { useContext } from "react";
 
-import { ThemeContext } from "@/context/ThemeContext";
+import { ThemeContext } from "@/context/theme-context";
 
 /**
  * Two-way light / dark switch. The effective theme follows the operating

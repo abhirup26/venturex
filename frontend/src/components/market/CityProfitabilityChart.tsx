@@ -12,6 +12,7 @@ import {
 
 import type { CityOpportunityRow } from "@/types/market";
 import { ChartCard } from "@/components/charts/ChartCard";
+import { useChartTheme } from "@/components/charts/chartTheme";
 
 interface CityProfitabilityChartProps {
   rows: CityOpportunityRow[];
@@ -24,24 +25,24 @@ function TooltipContent({ active, payload }: { active?: boolean; payload?: Array
   if (!active || !payload || !payload.length) return null;
   const row = payload[0].payload;
   return (
-    <div className="rounded-lg border border-line/80 bg-[var(--vx-surface)] p-3 text-xs shadow-pop">
-      <p className="font-medium text-ink-900">{row.city}</p>
-      <p className="mt-1 text-slate-600">
+    <div className="rounded-lg border border-line/80 bg-[var(--vx-surface)] p-3 text-xs shadow-pop dark:border-white/10">
+      <p className="font-medium text-ink-900 dark:text-ink-50">{row.city}</p>
+      <p className="mt-1 text-slate-600 dark:text-slate-300">
         Gross margin:{" "}
-        <strong className="text-ink-900">
+        <strong className="text-ink-900 dark:text-ink-50">
           {row.gross_margin_pct !== null ? `${row.gross_margin_pct.toFixed(1)}%` : "—"}
         </strong>
       </p>
-      <p className="mt-0.5 text-slate-600">
+      <p className="mt-0.5 text-slate-600 dark:text-slate-300">
         Delivery cost:{" "}
-        <strong className="text-ink-900">
+        <strong className="text-ink-900 dark:text-ink-50">
           {row.delivery_cost !== null ? `₹${row.delivery_cost.toFixed(0)}` : "—"}
         </strong>
         / order
       </p>
-      <p className="mt-0.5 text-slate-600">
+      <p className="mt-0.5 text-slate-600 dark:text-slate-300">
         Contribution:{" "}
-        <strong className="text-ink-900">
+        <strong className="text-ink-900 dark:text-ink-50">
           {row.gross_profit !== null ? `₹${row.gross_profit.toLocaleString("en-IN")}` : "—"}
         </strong>
       </p>
@@ -68,6 +69,7 @@ export function CityProfitabilityChart({
   error,
   onRetry,
 }: CityProfitabilityChartProps) {
+  const chart = useChartTheme();
   const data = useMemo(() => {
     return rows
       .filter((r) => r.gross_margin_pct !== null)
@@ -96,24 +98,24 @@ export function CityProfitabilityChart({
           <div className="flex-1">
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={data} margin={{ top: 8, right: 12, bottom: 8, left: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
                 <XAxis
                   dataKey="city"
-                  tick={{ fontSize: 11, fill: "#64748b" }}
+                  tick={{ fontSize: 11, fill: chart.axis }}
                   angle={-35}
                   textAnchor="end"
                   height={52}
                 />
                 <YAxis
                   domain={[0, 100]}
-                  tick={{ fontSize: 11, fill: "#64748b" }}
+                  tick={{ fontSize: 11, fill: chart.axis }}
                   tickFormatter={(v) => `${v}%`}
                   label={{
                     value: "Gross margin %",
                     angle: -90,
                     position: "insideLeft",
                     fontSize: 11,
-                    fill: "#94a3b8",
+                    fill: chart.axis,
                   }}
                 />
                 <Tooltip content={<TooltipContent />} cursor={{ fill: "rgba(16,185,129,0.08)" }} />

@@ -205,7 +205,7 @@ export function ExpansionPage() {
 
       {section === "report" && cities.length > 0 && (
         <div className="card px-5 py-3">
-          <h4 className="text-sm font-semibold text-ink-900 mb-2">Select a city for report</h4>
+          <h4 className="mb-2 text-sm font-semibold text-ink-900 dark:text-ink-50">Select a city for report</h4>
           <div className="flex flex-wrap gap-2">
             {cities
               .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))

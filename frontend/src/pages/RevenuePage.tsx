@@ -13,7 +13,7 @@ import { RevenueOrdersChart } from "@/components/revenue/RevenueOrdersChart";
 import { HourlyRevenueChart, WeekdayRevenueChart } from "@/components/revenue/TimeIntelligence";
 import { WeeklyRevenueChart } from "@/components/revenue/WeeklyRevenueChart";
 import { PageHeader } from "@/components/common/PageHeader";
-import { useFilters } from "@/context/FilterContext";
+import { useFilters } from "@/context/filter-context";
 import { useRevenueData } from "@/hooks/useRevenueData";
 import { errorMessage } from "@/services/api";
 import { downloadRevenueCsv } from "@/services/revenue";
@@ -77,7 +77,7 @@ export function RevenuePage() {
       <RevenueFilterBar exporting={exporting} onExport={handleExport} />
 
       {exportError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
           Export failed: {exportError}
         </div>
       )}
@@ -92,36 +92,36 @@ export function RevenuePage() {
 
       {basis && (
         <section className="card flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 text-xs">
-          <span className="font-medium text-ink-900">Revenue basis</span>
-          <span className="text-slate-500">
+          <span className="font-medium text-ink-900 dark:text-ink-50">Revenue basis</span>
+          <span className="text-slate-500 dark:text-slate-400">
             Gross sales{" "}
-            <strong className="tabular-nums text-ink-900">
+            <strong className="tabular-nums text-ink-900 dark:text-ink-50">
               {formatINR(basis.gross_sales)}
             </strong>
           </span>
-          <span className="text-slate-500">
+          <span className="text-slate-500 dark:text-slate-400">
             Discounts{" "}
-            <strong className="tabular-nums text-red-600">
+            <strong className="tabular-nums text-red-600 dark:text-red-400">
               −{formatINR(basis.discounts)}
             </strong>
           </span>
-          <span className="text-slate-500">
+          <span className="text-slate-500 dark:text-slate-400">
             Net revenue{" "}
-            <strong className="tabular-nums text-ink-900">
+            <strong className="tabular-nums text-ink-900 dark:text-ink-50">
               {formatINR(basis.net_revenue)}
             </strong>
           </span>
-          <span className="text-slate-500">
+          <span className="text-slate-500 dark:text-slate-400">
             Returned orders excluded{" "}
-            <strong className="tabular-nums text-ink-900">
+            <strong className="tabular-nums text-ink-900 dark:text-ink-50">
               {formatNumber(basis.excluded_returns.orders)}
             </strong>{" "}
             ({formatINR(basis.excluded_returns.order_value)})
           </span>
           {summary && (
-            <span className="text-slate-500">
+            <span className="text-slate-500 dark:text-slate-400">
               Discounted orders{" "}
-              <strong className="tabular-nums text-ink-900">
+              <strong className="tabular-nums text-ink-900 dark:text-ink-50">
                 {formatNumber(summary.discounted_orders)}
               </strong>{" "}
               ({formatPercent(summary.discounted_order_share_pct, 1)})

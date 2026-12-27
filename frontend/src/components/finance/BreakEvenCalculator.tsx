@@ -147,7 +147,7 @@ export function BreakEvenCalculator({ loading: _loading, error: _error, onRetry:
             >
               {calcLoading ? (
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-3 w-3 rounded-full bg-white/70 animate-pulse" />
+                  <span className="h-3 w-3 rounded-full bg-white/80 animate-pulse" />
                   Calculating…
                 </span>
               ) : (
@@ -208,7 +208,7 @@ export function BreakEvenCalculator({ loading: _loading, error: _error, onRetry:
                   <p className="text-2xs font-medium uppercase tracking-wide text-slate-400">
                     {m.label}
                   </p>
-                  <p className="mt-1 text-lg font-semibold tabular-nums text-ink-900">
+                  <p className="mt-1 text-lg font-semibold tabular-nums text-ink-900 dark:text-ink-50">
                     {m.fmt(m.value)}
                   </p>
                   <p className="mt-1 text-2xs text-slate-400">{m.sub}</p>
@@ -221,16 +221,16 @@ export function BreakEvenCalculator({ loading: _loading, error: _error, onRetry:
                     <p className="text-2xs font-medium uppercase tracking-wide text-slate-400">
                       Expected monthly revenue
                     </p>
-                    <p className="mt-1 text-lg font-semibold tabular-nums text-ink-900">
+                    <p className="mt-1 text-lg font-semibold tabular-nums text-ink-900 dark:text-ink-50">
                       {formatINR(expectedRev)}
                     </p>
                     <p className="mt-1 text-2xs text-slate-400">{actualOrders?.toLocaleString("en-IN") ?? "—"} orders × AOV</p>
                   </div>
-                  <div className={`card p-4 ${surplusOrders >= 0 ? "border-emerald-200 bg-emerald-50/40" : "border-red-200 bg-red-50/40"}`}>
+                  <div className={`card p-4 ${surplusOrders >= 0 ? "border-emerald-200 bg-emerald-50/40 dark:border-emerald-500/20 dark:bg-emerald-500/10" : "border-red-200 bg-red-50/40 dark:border-red-500/20 dark:bg-red-500/10"}`}>
                     <p className="text-2xs font-medium uppercase tracking-wide text-slate-400">
                       Surplus / shortfall
                     </p>
-                    <p className={`mt-1 text-lg font-semibold tabular-nums ${surplusOrders >= 0 ? "text-emerald-700" : "text-red-700"}`}>
+                    <p className={`mt-1 text-lg font-semibold tabular-nums ${surplusOrders >= 0 ? "text-emerald-700 dark:text-emerald-300" : "text-red-700 dark:text-red-300"}`}>
                       {surplusOrders >= 0 ? (
                         <span className="inline-flex items-center gap-1">
                           <Plus size={14} />
@@ -251,7 +251,7 @@ export function BreakEvenCalculator({ loading: _loading, error: _error, onRetry:
               )}
 
               {reason && (
-                <div className="col-span-full card border-red-200 bg-red-50/40 p-3 text-xs text-red-700">
+                <div className="col-span-full card border-red-200 bg-red-50/40 p-3 text-xs text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
                   {reason}
                 </div>
               )}

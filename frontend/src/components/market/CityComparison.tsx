@@ -149,13 +149,13 @@ export function CityComparison({ rows, loading, onRetry }: CityComparisonProps) 
               {metricRows.map((row) => (
                 <div
                   key={row.city_id}
-                  className="border border-slate-200 rounded-lg p-4"
+                  className="rounded-lg border border-slate-200 p-4 dark:border-white/10"
                 >
                   <h4 className="text-sm font-semibold text-ink-900">{row.city}</h4>
                   <div className="mt-3 space-y-2 text-xs">
                     {metrics.map((m) => (
                       <div key={m.label} className="flex justify-between gap-2">
-                        <span className="text-slate-500">{m.label}</span>
+                        <span className="text-slate-500 dark:text-slate-400">{m.label}</span>
                         <span className="font-medium text-ink-900 tabular-nums">
                           {m.render(row)}
                         </span>
@@ -205,8 +205,8 @@ function TableView({
           className={[
             "flex h-7 w-7 shrink-0 items-center justify-center rounded border text-xs",
             selected.includes(row.city_id)
-              ? "border-blue-600 bg-blue-50 text-blue-600"
-              : "border-slate-300 text-slate-400 hover:border-blue-400",
+              ? "border-blue-600 bg-blue-50 text-blue-600 dark:border-blue-400 dark:bg-blue-500/15 dark:text-blue-400"
+              : "border-slate-300 text-slate-400 hover:border-blue-400 dark:border-white/15",
             ].join(" ")}
           >
             {selected.includes(row.city_id) ? (

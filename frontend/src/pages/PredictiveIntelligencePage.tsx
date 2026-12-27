@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { errorMessage } from "@/services/api";
-import { useFilters } from "@/context/FilterContext";
+import { useFilters } from "@/context/filter-context";
 import { toFilterParams } from "@/services/filters";
 import {
   fetchSalesForecast,

@@ -84,7 +84,7 @@ export function MarketResearchImport({
       header: "Source",
       align: "left" as const,
       render: (row: MarketResearchRow) => (
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           {row.source_name}
         </span>
@@ -168,7 +168,7 @@ export function MarketResearchImport({
       header: "Source",
       align: "left" as const,
       render: (row: ImportedCompetitorRow) => (
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           {row.data_source}
         </span>
@@ -262,7 +262,7 @@ export function MarketResearchImport({
       )}
 
       {importResult && !importResult.error && importResult.imported > 0 && (
-        <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-xs text-emerald-800">
+        <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-xs text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
           <CheckCircle size={13} className="inline mr-1" />
           Imported {importResult.imported} record
           {importResult.imported === 1 ? "" : "s"}.{" "}
@@ -281,8 +281,8 @@ export function MarketResearchImport({
               className={[
                 "relative border-2 border-dashed rounded-lg p-6 text-center transition-colors",
                 dragActive
-                  ? "border-blue-400 bg-blue-50/40"
-                  : "border-slate-300 bg-slate-50/40",
+                  ? "border-blue-400 bg-blue-50/40 dark:bg-blue-500/10"
+                  : "border-slate-300 bg-slate-50/40 dark:border-white/15 dark:bg-white/[0.03]",
               ].join(" ")}
               onDragOver={(e) => {
                 e.preventDefault();
@@ -293,12 +293,12 @@ export function MarketResearchImport({
             >
               <Upload
                 size={28}
-                className={["mx-auto mb-2", dragActive ? "text-blue-600" : "text-slate-400"].join(" ")}
+                className={["mx-auto mb-2", dragActive ? "text-blue-600 dark:text-blue-400" : "text-slate-400"].join(" ")}
               />
               <p className="text-sm font-medium text-ink-900">
                 {file ? file.name : "Drop a CSV or Excel file here"}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 or click to browse
               </p>
               <input
@@ -320,7 +320,7 @@ export function MarketResearchImport({
                   className="text-slate-400"
                   type={file.type.includes("excel") ? "file-excel" : "file-text"}
                 />
-                <span className="text-xs text-slate-600 truncate">{file.name}</span>
+                <span className="text-xs text-slate-600 dark:text-slate-300 truncate">{file.name}</span>
                 <button
                   type="button"
                   aria-label="Remove selected file"
@@ -328,7 +328,7 @@ export function MarketResearchImport({
                     setFile(null);
                     setValidationError(null);
                   }}
-                  className="ml-auto rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-white/5"
+                  className="ml-auto rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-white/5 dark:hover:text-slate-300"
                 >
                   <X size={13} />
                 </button>
@@ -373,11 +373,12 @@ export function MarketResearchImport({
           </div>
         </ChartCard>
 
-        <div className="space-y-4" data-visual-mask="imported-data">
+        <div className="space-y-4">
           <TableCard
             title="Imported market research"
             subtitle="User-imported market data. Labelled by source name."
             count={`${marketRows.length} records`}
+            countMask
             loading={loading}
             isEmpty={!marketRows.length && !loading}
             emptyMessage="No imported market research on file."
@@ -401,6 +402,7 @@ export function MarketResearchImport({
                 rows={marketRows}
                 rowKey={(row) => `market-${row.id}`}
                 minWidth={560}
+                maskRows
               />
             )}
           </TableCard>
@@ -409,6 +411,7 @@ export function MarketResearchImport({
             title="Imported competitors"
             subtitle="User-imported competitor records. Labelled by source."
             count={`${compRows.length} records`}
+            countMask
             loading={loading}
             isEmpty={!compRows.length && !loading}
             emptyMessage="No imported competitor data."
@@ -421,6 +424,7 @@ export function MarketResearchImport({
                 rows={compRows}
                 rowKey={(row) => `comp-${row.id}`}
                 minWidth={480}
+                maskRows
               />
             )}
           </TableCard>

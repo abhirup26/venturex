@@ -25,17 +25,8 @@ import { ErrorPanel } from '@/components/common/States';
 import { TableCard } from '@/components/common/DataTable';
 import { PageHeader } from '@/components/common/PageHeader';
 import { KpiCard } from '@/components/dashboard/KpiCard';
+import { makeKpi } from '@/components/dashboard/kpi';
 import type { ReportType, ReportFormat } from '@/types/reports';
-
-type Kpi = {
-  id: string;
-  label: string;
-  value: number | null;
-  format: string;
-  available: boolean;
-  note: string;
-  suffix: string;
-};
 
 const REPORT_TYPES: { type: ReportType; label: string; icon: typeof BarChart3; description: string }[] = [
   { type: 'executive', label: 'Executive Business Report', icon: BarChart3, description: 'Comprehensive business overview with all modules' },
@@ -162,16 +153,6 @@ export function ReportsPage() {
   }).length;
   const availableTemplates = templates.length;
 
-  const makeKpi = (id: string, label: string, value: number, note: string): Kpi => ({
-    id,
-    label,
-    value,
-    format: 'number',
-    available: true,
-    note,
-    suffix: '',
-  });
-
   const generatedReportPanel = generatedReport ? (
     <div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-500/30 dark:bg-emerald-500/10">
       <div className="flex items-center gap-2">
@@ -203,11 +184,11 @@ export function ReportsPage() {
       />
 
       {/* Stats */}
-      <div data-visual-mask="reports-kpis" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard kpi={makeKpi('total_reports', 'Total Reports Generated', totalReports, 'All time')} icon={FileSpreadsheet} hint="All time" />
-        <KpiCard kpi={makeKpi('monthly_reports', 'Reports This Month', thisMonthReports, 'Current month')} icon={Clock} hint="Current month" />
-        <KpiCard kpi={makeKpi('templates', 'Available Templates', availableTemplates, 'Report types')} icon={FileText} hint="Report types" />
-        <KpiCard kpi={makeKpi('formats', 'Export Formats', 4, 'PDF, Excel, CSV, JSON')} icon={Download} hint="PDF, Excel, CSV, JSON" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard kpi={makeKpi('total_reports', 'Total Reports Generated', totalReports, 'number', 'All time')} icon={FileSpreadsheet} hint="All time" maskValue />
+        <KpiCard kpi={makeKpi('monthly_reports', 'Reports This Month', thisMonthReports, 'number', 'Current month')} icon={Clock} hint="Current month" maskValue />
+        <KpiCard kpi={makeKpi('templates', 'Available Templates', availableTemplates, 'number', 'Report types')} icon={FileText} hint="Report types" />
+        <KpiCard kpi={makeKpi('formats', 'Export Formats', 4, 'number', 'PDF, Excel, CSV, JSON')} icon={Download} hint="PDF, Excel, CSV, JSON" />
       </div>
 
       {error && <ErrorPanel message={error} onRetry={loadHistory} />}

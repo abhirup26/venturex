@@ -1,38 +1,31 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react";
 
-export type ToastTone = "success" | "error" | "warning" | "info";
-
-export interface ToastItem {
-  id: number;
-  tone: ToastTone;
-  title: string;
-  message?: string;
-}
-
-interface ToastContextValue {
-  toast: (tone: ToastTone, title: string, message?: string) => void;
-  success: (title: string, message?: string) => void;
-  error: (title: string, message?: string) => void;
-  warning: (title: string, message?: string) => void;
-  info: (title: string, message?: string) => void;
-}
-
-const ToastContext = createContext<ToastContextValue | null>(null);
+import {
+  ToastContext,
+  type ToastContextValue,
+  type ToastItem,
+  type ToastTone,
+} from "@/context/toast-context";
 
 const TONE_STYLES: Record<ToastTone, string> = {
-  success: "border-emerald-200 bg-emerald-50 text-emerald-900",
-  error: "border-red-200 bg-red-50 text-red-900",
-  warning: "border-amber-200 bg-amber-50 text-amber-900",
-  info: "border-blue-200 bg-blue-50 text-blue-900",
+  success:
+    "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-100",
+  error:
+    "border-red-200 bg-red-50 text-red-900 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-100",
+  warning:
+    "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-100",
+  info: "border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-100",
 };
 
 function ToastIcon({ tone }: { tone: ToastTone }) {
-  if (tone === "success") return <CheckCircle2 size={16} className="text-emerald-600" />;
-  if (tone === "error") return <XCircle size={16} className="text-red-600" />;
-  if (tone === "warning") return <AlertTriangle size={16} className="text-amber-600" />;
-  return <Info size={16} className="text-blue-600" />;
+  if (tone === "success")
+    return <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />;
+  if (tone === "error") return <XCircle size={16} className="text-red-600 dark:text-red-400" />;
+  if (tone === "warning")
+    return <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400" />;
+  return <Info size={16} className="text-blue-600 dark:text-blue-400" />;
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -92,7 +85,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => dismiss(item.id)}
-              className="rounded p-0.5 opacity-60 hover:bg-black/5 hover:opacity-100"
+              className="rounded p-0.5 opacity-60 hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10"
               aria-label="Dismiss notification"
             >
               <X size={13} />
@@ -102,10 +95,4 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       </div>
     </ToastContext.Provider>
   );
-}
-
-export function useToast(): ToastContextValue {
-  const context = useContext(ToastContext);
-  if (!context) throw new Error("useToast must be used inside a ToastProvider");
-  return context;
 }

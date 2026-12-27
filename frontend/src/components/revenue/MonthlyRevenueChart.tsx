@@ -11,6 +11,7 @@ import {
 } from "recharts";
 
 import { ChartCard } from "@/components/charts/ChartCard";
+import { useChartTheme } from "@/components/charts/chartTheme";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { GrowthData, MonthlyData } from "@/types/revenue";
 import { formatINR, formatINRShort, formatMonth, formatPercent } from "@/utils/format";
@@ -50,26 +51,26 @@ function MonthlyTooltip({
   if (!active || !payload || payload.length === 0) return null;
   const row = payload[0]?.payload;
   return (
-    <div className="rounded-lg border border-line bg-[var(--vx-surface)] px-3 py-2 shadow-pop">
+    <div className="rounded-lg border border-line bg-[var(--vx-surface)] px-3 py-2 shadow-pop dark:border-white/10">
       <p className="mb-1 text-2xs font-semibold uppercase tracking-wide text-slate-400">
         {label}
       </p>
       <div className="space-y-1 text-xs">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-slate-500">Revenue</span>
-          <span className="font-semibold tabular-nums text-ink-900">
+          <span className="text-slate-500 dark:text-slate-400">Revenue</span>
+          <span className="font-semibold tabular-nums text-ink-900 dark:text-ink-50">
             {formatINR(row?.revenue ?? 0)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-slate-500">Orders</span>
-          <span className="font-semibold tabular-nums text-ink-900">
+          <span className="text-slate-500 dark:text-slate-400">Orders</span>
+          <span className="font-semibold tabular-nums text-ink-900 dark:text-ink-50">
             {row?.orders ?? 0}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-slate-500">MoM growth</span>
-          <span className="font-semibold tabular-nums text-ink-900">
+          <span className="text-slate-500 dark:text-slate-400">MoM growth</span>
+          <span className="font-semibold tabular-nums text-ink-900 dark:text-ink-50">
             {formatPercent(row?.growth, 2)}
           </span>
         </div>
@@ -85,6 +86,7 @@ export function MonthlyRevenueChart({
   error,
   onRetry,
 }: MonthlyRevenueChartProps) {
+  const chart = useChartTheme();
   const months = data?.months ?? [];
   const growthByMonth = new Map(
     (growth?.months ?? []).map((month) => [month.month, month])
@@ -137,7 +139,7 @@ export function MonthlyRevenueChart({
         <>
           {bestGrowth && (
             <div className="mb-3">
-              <span className="chip border-emerald-100 bg-emerald-50 text-emerald-700">
+              <span className="chip border-emerald-100 bg-emerald-50 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
                 Best MoM growth {bestGrowth.label} ·{" "}
                 {formatPercent(bestGrowth.growth, 2)}
               </span>
@@ -152,13 +154,13 @@ export function MonthlyRevenueChart({
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
-                  stroke="#eef2f7"
+                  stroke={chart.grid}
                 />
                 <XAxis
                   dataKey="label"
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fontSize: 10, fill: "#64748b" }}
+                  tick={{ fontSize: 10, fill: chart.axis }}
                   interval="preserveStartEnd"
                   minTickGap={12}
                 />
@@ -167,7 +169,7 @@ export function MonthlyRevenueChart({
                   tickLine={false}
                   axisLine={false}
                   width={54}
-                  tick={{ fontSize: 10, fill: "#64748b" }}
+                  tick={{ fontSize: 10, fill: chart.axis }}
                   tickFormatter={(value: number) => formatINRShort(value)}
                 />
                 <YAxis
@@ -176,7 +178,7 @@ export function MonthlyRevenueChart({
                   width={40}
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fontSize: 10, fill: "#94a3b8" }}
+                  tick={{ fontSize: 10, fill: chart.axis }}
                   tickFormatter={(value: number) => `${Math.round(value)}%`}
                 />
                 <Tooltip content={<MonthlyTooltip />} />

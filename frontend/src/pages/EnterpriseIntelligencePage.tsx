@@ -14,7 +14,7 @@ import {
 
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyPanel } from "@/components/common/States";
-import { useFilters } from "@/context/FilterContext";
+import { useFilters } from "@/context/filter-context";
 import { errorMessage } from "@/services/api";
 import { toFilterParams } from "@/services/filters";
 import {
@@ -29,7 +29,7 @@ import {
   saveEnterpriseAlertConfig,
 } from "@/services/enterprise";
 import { downloadReportFile, generateReport } from "@/services/reports";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/auth-context";
 
 type Tab = "command" | "decisions" | "forecasts" | "alerts" | "simulator" | "comparisons" | "report";
 

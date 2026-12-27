@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/auth-context";
 
 import { EmptyPanel } from "@/components/common/States";
 import { SearchField } from "@/components/common/DataTable";

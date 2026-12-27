@@ -74,9 +74,10 @@ const DEFAULT_STATE: RecommendationsState = {
 
 export function useRecommendations(filters: FilterState = EMPTY_FILTERS): UseRecommendationsReturn {
   const [state, setState] = useState<RecommendationsState>(DEFAULT_STATE);
+  const { startDate, endDate } = filters;
   const dateParams = useMemo(
-    () => toDateFilterParams(filters),
-    [filters.startDate, filters.endDate]
+    () => toDateFilterParams({ ...EMPTY_FILTERS, startDate, endDate }),
+    [startDate, endDate]
   );
   const dateKey = `${dateParams.start_date ?? ""}|${dateParams.end_date ?? ""}`;
   const lastDateKey = useRef<string | null>(null);

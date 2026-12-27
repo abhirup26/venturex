@@ -1,6 +1,6 @@
 import { CalendarRange, Download, Loader2, RotateCcw } from "lucide-react";
 
-import { useFilters } from "@/context/FilterContext";
+import { useFilters } from "@/context/filter-context";
 import { useCategories } from "@/hooks/useCategories";
 import { useCities } from "@/hooks/useCities";
 
@@ -35,7 +35,7 @@ export function RevenueFilterBar({
   return (
     <section className="card p-3" aria-label="Revenue filters">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="hidden items-center gap-1.5 pr-1 text-slate-500 sm:flex">
+        <span className="hidden items-center gap-1.5 pr-1 text-slate-500 dark:text-slate-400 sm:flex">
           <CalendarRange size={15} />
           <span className="text-xs font-medium">Filters</span>
         </span>
@@ -160,7 +160,7 @@ export function RevenueFilterBar({
       </div>
 
       {filters.orderStatus !== "completed" && (
-        <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
           This view includes <strong>{filters.orderStatus}</strong> orders. The business
           revenue definition counts completed, non-returned orders only, so use this
           filter for investigation, not for reported revenue.

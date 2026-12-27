@@ -11,6 +11,7 @@ import {
 
 import { ChartCard } from "@/components/charts/ChartCard";
 import { ChartTooltip } from "@/components/charts/ChartTooltip";
+import { useChartTheme } from "@/components/charts/chartTheme";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { DailyData } from "@/types/revenue";
 import { formatDate, formatINR, formatINRShort } from "@/utils/format";
@@ -34,6 +35,7 @@ export function DailyRevenueChart({
   error,
   onRetry,
 }: DailyRevenueChartProps) {
+  const chart = useChartTheme();
   const points = data?.days ?? [];
   const trading = points.filter((point) => point.revenue > 0);
   const peak = trading.reduce<(typeof trading)[number] | null>(
@@ -68,12 +70,12 @@ export function DailyRevenueChart({
         <>
           <div className="mb-3 flex flex-wrap gap-1.5">
             {peak && (
-              <span className="chip border-emerald-100 bg-emerald-50 text-emerald-700">
+              <span className="chip border-emerald-100 bg-emerald-50 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
                 Peak {formatDate(peak.period)} · {formatINRShort(peak.revenue)}
               </span>
             )}
             {dip && (
-              <span className="chip border-red-100 bg-red-50 text-red-600">
+              <span className="chip border-red-100 bg-red-50 text-red-600 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
                 Lowest trading day {formatDate(dip.period)} ·{" "}
                 {formatINRShort(dip.revenue)}
               </span>
@@ -88,13 +90,13 @@ export function DailyRevenueChart({
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
-                  stroke="#eef2f7"
+                  stroke={chart.grid}
                 />
                 <XAxis
                   dataKey="label"
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fontSize: 10, fill: "#64748b" }}
+                  tick={{ fontSize: 10, fill: chart.axis }}
                   interval="preserveStartEnd"
                   minTickGap={42}
                 />
@@ -102,11 +104,11 @@ export function DailyRevenueChart({
                   tickLine={false}
                   axisLine={false}
                   width={58}
-                  tick={{ fontSize: 10, fill: "#64748b" }}
+                  tick={{ fontSize: 10, fill: chart.axis }}
                   tickFormatter={(value: number) => formatINRShort(value)}
                 />
                 <Tooltip
-                  cursor={{ stroke: "#cbd5e1", strokeDasharray: "3 3" }}
+                  cursor={{ stroke: chart.cursor, strokeDasharray: "3 3" }}
                   content={<ChartTooltip formatter={(value) => formatINR(value)} />}
                 />
                 {peak && <ReferenceLine x={dayLabel(peak.period)} stroke="#10b981" strokeDasharray="4 3" />}
@@ -117,7 +119,7 @@ export function DailyRevenueChart({
                   stroke="#2563eb"
                   strokeWidth={1.8}
                   dot={false}
-                  activeDot={{ r: 4, strokeWidth: 2, stroke: "#ffffff" }}
+                  activeDot={{ r: 4, strokeWidth: 2, stroke: chart.tooltipTip }}
                 />
               </LineChart>
             </ResponsiveContainer>

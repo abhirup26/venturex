@@ -1,19 +1,35 @@
 import { useMemo } from "react";
 import { Database, MapPin, RefreshCw } from "lucide-react";
 
-import { CategoryDonutChart } from "@/components/charts/CategoryDonutChart";
-import { CityRevenueChart } from "@/components/charts/CityRevenueChart";
-import { CustomerMixChart } from "@/components/charts/CustomerMixChart";
-import { OrdersTrendChart } from "@/components/charts/OrdersTrendChart";
-import { RevenueProfitChart } from "@/components/charts/RevenueProfitChart";
-import { RevenueTrendChart } from "@/components/charts/RevenueTrendChart";
+import { lazyChart } from "@/components/charts/lazyChart";
 import { EmptyPanel } from "@/components/common/States";
 import { InsightsPanel } from "@/components/dashboard/InsightsPanel";
 import { KpiGrid } from "@/components/dashboard/KpiGrid";
-import { useFilters } from "@/context/FilterContext";
+import { useFilters } from "@/context/filter-context";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { buildInsights } from "@/utils/insights";
 import { formatDateRange } from "@/utils/format";
+
+// The dashboard shell and KPIs must not wait for the Recharts chunk: each
+// chart loads on demand with a same-size skeleton while its chunk downloads.
+const RevenueTrendChart = lazyChart(() =>
+  import("@/components/charts/RevenueTrendChart").then((m) => m.RevenueTrendChart)
+);
+const OrdersTrendChart = lazyChart(() =>
+  import("@/components/charts/OrdersTrendChart").then((m) => m.OrdersTrendChart)
+);
+const CityRevenueChart = lazyChart(() =>
+  import("@/components/charts/CityRevenueChart").then((m) => m.CityRevenueChart)
+);
+const CategoryDonutChart = lazyChart(() =>
+  import("@/components/charts/CategoryDonutChart").then((m) => m.CategoryDonutChart)
+);
+const CustomerMixChart = lazyChart(() =>
+  import("@/components/charts/CustomerMixChart").then((m) => m.CustomerMixChart)
+);
+const RevenueProfitChart = lazyChart(() =>
+  import("@/components/charts/RevenueProfitChart").then((m) => m.RevenueProfitChart)
+);
 
 export function OverviewPage() {
   const { filters, search } = useFilters();

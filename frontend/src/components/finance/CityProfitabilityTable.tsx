@@ -55,9 +55,9 @@ export function CityProfitabilityTable({
       render: (row: (typeof rows)[0]) =>
         row.isTopContributor || row.isLowestContributor || row.isTopMargin ? (
           <span className="inline-flex items-center gap-1">
-            {row.isTopContributor && <CheckCircle2 size={13} className="text-emerald-600" />}
-            {row.isLowestContributor && <XCircle size={13} className="text-red-500" />}
-            {row.isTopMargin && <CheckCircle2 size={13} className="text-blue-600" />}
+            {row.isTopContributor && <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400" />}
+            {row.isLowestContributor && <XCircle size={13} className="text-red-500 dark:text-red-400" />}
+            {row.isTopMargin && <CheckCircle2 size={13} className="text-blue-600 dark:text-blue-400" />}
             {row.city}
           </span>
         ) : (
@@ -73,7 +73,7 @@ export function CityProfitabilityTable({
       header: "Contribution profit",
       align: "right" as const,
       render: (row: typeof rows[0]) => (
-        <span className={row.isTopContributor ? "font-semibold text-emerald-700" : row.isLowestContributor ? "font-semibold text-red-700" : ""}>
+        <span className={row.isTopContributor ? "font-semibold text-emerald-700 dark:text-emerald-300" : row.isLowestContributor ? "font-semibold text-red-700 dark:text-red-300" : ""}>
           {formatINR(row.contributionProfit)}
         </span>
       ),
@@ -84,7 +84,7 @@ export function CityProfitabilityTable({
       align: "right" as const,
       render: (row: typeof rows[0]) =>
         row.isTopMargin ? (
-          <span className="font-semibold text-blue-700">{formatPercent(row.contributionMargin)}</span>
+          <span className="font-semibold text-blue-700 dark:text-blue-300">{formatPercent(row.contributionMargin)}</span>
         ) : (
           formatPercent(row.contributionMargin)
         ),

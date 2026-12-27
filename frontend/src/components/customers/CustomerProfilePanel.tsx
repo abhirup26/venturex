@@ -63,13 +63,24 @@ export function CustomerProfilePanel({
     return () => window.removeEventListener("keydown", handler);
   }, [customerId, onClose]);
 
+  const profileId = profile?.customer_id;
+  const profileName = profile?.name;
+  const profileEmail = profile?.email;
+  const profileCityId = profile?.city_id;
+
   useEffect(() => {
-    if (profile) {
-      setDraftName(profile.name);
-      setDraftEmail(profile.email);
-      setDraftCityId(profile.city_id);
+    if (
+      profileId === undefined ||
+      profileName === undefined ||
+      profileEmail === undefined ||
+      profileCityId === undefined
+    ) {
+      return;
     }
-  }, [profile?.customer_id, profile?.name, profile?.email, profile?.city_id]);
+    setDraftName(profileName);
+    setDraftEmail(profileEmail);
+    setDraftCityId(profileCityId);
+  }, [profileId, profileName, profileEmail, profileCityId]);
 
   if (!customerId) return null;
   const id = customerId;

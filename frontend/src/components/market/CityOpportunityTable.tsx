@@ -76,7 +76,7 @@ export function CityOpportunityTable({
       align: "right" as const,
       render: (row: CityOpportunityRow) =>
         row.order_growth_rate !== null ? (
-          <span className="tabular-nums text-emerald-600">
+          <span className="tabular-nums text-emerald-600 dark:text-emerald-400">
             {row.order_growth_rate.toFixed(1)}%
           </span>
         ) : (
@@ -127,14 +127,14 @@ export function CityOpportunityTable({
       render: (row: CityOpportunityRow) => {
         if (row.data_confidence === "imported research available") {
           return (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
               Imported research
             </span>
           );
         }
         if (row.data_confidence === "internal performance data only") {
           return (
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
+            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
               Internal data
             </span>
           );
@@ -157,12 +157,12 @@ export function CityOpportunityTable({
       footnote={
         <>
           <span className="flex items-center gap-1">
-            <TrendingUp size={11} className="text-emerald-600" />
+            <TrendingUp size={11} className="text-emerald-600 dark:text-emerald-400" />
             Higher score = stronger expansion opportunity.
           </span>
           {" · "}
           <span className="flex items-center gap-1">
-            <BarChart3 size={11} className="text-blue-600" />
+            <BarChart3 size={11} className="text-blue-600 dark:text-blue-400" />
             Scores are provisional and re-calculated on each request.
           </span>
         </>

@@ -9,8 +9,9 @@ import {
   TrendingDown,
 } from "lucide-react";
 
-import { KpiCardGrid, makeKpi } from "@/components/dashboard/KpiCardGrid";
-import type { KpiCardSpec } from "@/components/dashboard/KpiCardGrid";
+import { KpiCardGrid } from "@/components/dashboard/KpiCardGrid";
+import { makeKpi } from "@/components/dashboard/kpi";
+import type { KpiCardSpec } from "@/components/dashboard/kpi";
 import type { MarketingKpis as Kpis } from "@/types/marketing";
 
 export function MarketingKpis({

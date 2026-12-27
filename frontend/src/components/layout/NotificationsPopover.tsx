@@ -1,6 +1,6 @@
 import { AlertTriangle, Info, Loader2 } from "lucide-react";
 
-import { useFilters } from "@/context/FilterContext";
+import { useFilters } from "@/context/filter-context";
 import { useNotifications } from "@/hooks/useNotifications";
 
 export function NotificationsPopover() {

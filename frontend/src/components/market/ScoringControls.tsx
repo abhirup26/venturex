@@ -18,7 +18,7 @@ interface ScoringControlsProps {
 
 function InfoChip({ Icon, children }: { Icon: LucideIcon; children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-start gap-1.5 rounded border border-slate-200 bg-slate-50 px-2 py-1 text-2xs leading-relaxed text-slate-600">
+    <span className="inline-flex items-start gap-1.5 rounded border border-slate-200 bg-slate-50 px-2 py-1 text-2xs leading-relaxed text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
       <span className="mt-0.5 text-slate-400">
         <Icon size={11} />
       </span>
@@ -68,8 +68,8 @@ export function ScoringControls({
             className={[
               "text-xs font-medium",
               isWeightsOk
-                ? "text-emerald-700 bg-emerald-50 border border-emerald-200"
-                : "text-red-700 bg-red-50 border border-red-200",
+                ? "text-emerald-700 bg-emerald-50 border border-emerald-200 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300"
+                : "text-red-700 bg-red-50 border border-red-200 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300",
             ].join(" ")}
           >
             Total: {formatNumber(total)}%
@@ -107,16 +107,16 @@ export function ScoringControls({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     {isNegative && (
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">
                         <AlertTriangle size={11} />
                       </span>
                     )}
                     <span className="text-sm text-ink-900">{FACTOR_LABELS[factor.key]}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs tabular-nums text-slate-500">{value}%</span>
+                    <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">{value}%</span>
                     {isNegative && (
-                      <span className="text-2xs text-rose-500">lower is better</span>
+                      <span className="text-2xs text-rose-500 dark:text-rose-400">lower is better</span>
                     )}
                   </div>
                 </div>
@@ -138,9 +138,9 @@ export function ScoringControls({
           })}
         </div>
 
-        <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3 text-xs text-amber-800">
+        <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3 text-xs text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
           <span className="flex items-center gap-1.5 font-medium">
-            <AlertTriangle size={13} className="text-amber-600" />
+            <AlertTriangle size={13} className="text-amber-600 dark:text-amber-400" />
             Provisional score — not a market-size estimate
           </span>
           <p className="mt-1 leading-relaxed">

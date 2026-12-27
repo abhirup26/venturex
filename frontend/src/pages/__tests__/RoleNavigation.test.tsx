@@ -12,7 +12,8 @@ vi.mock("@/services/api", () => ({
     error instanceof Error ? error.message : "Unexpected error.",
 }));
 
-import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { AuthProvider } from "@/context/AuthContext";
+import { useAuth } from "@/context/auth-context";
 import { FilterProvider } from "@/context/FilterContext";
 import { ToastProvider } from "@/context/ToastContext";
 import { visibleNavItems } from "@/lib/navigation";

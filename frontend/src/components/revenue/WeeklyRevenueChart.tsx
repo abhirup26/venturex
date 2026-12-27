@@ -11,6 +11,7 @@ import {
 
 import { ChartCard } from "@/components/charts/ChartCard";
 import { ChartTooltip } from "@/components/charts/ChartTooltip";
+import { useChartTheme } from "@/components/charts/chartTheme";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { WeeklyData } from "@/types/revenue";
 import { formatDate, formatINR, formatINRShort } from "@/utils/format";
@@ -28,6 +29,7 @@ export function WeeklyRevenueChart({
   error,
   onRetry,
 }: WeeklyRevenueChartProps) {
+  const chart = useChartTheme();
   const weeks = data?.weeks ?? [];
   const chartData = weeks.map((week) => ({
     label: week.week_label,
@@ -56,13 +58,13 @@ export function WeeklyRevenueChart({
         <>
           <div className="mb-3 flex flex-wrap gap-1.5">
             {data.strongest_week && (
-              <span className="chip border-emerald-100 bg-emerald-50 text-emerald-700">
+              <span className="chip border-emerald-100 bg-emerald-50 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
                 Strongest week {formatDate(data.strongest_week.week_start)} ·{" "}
                 {formatINRShort(data.strongest_week.revenue)}
               </span>
             )}
             {data.weakest_week && (
-              <span className="chip border-amber-100 bg-amber-50 text-amber-700">
+              <span className="chip border-amber-100 bg-amber-50 text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
                 Weakest full week {formatDate(data.weakest_week.week_start)} ·{" "}
                 {formatINRShort(data.weakest_week.revenue)}
               </span>
@@ -74,13 +76,13 @@ export function WeeklyRevenueChart({
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
-                  stroke="#eef2f7"
+                  stroke={chart.grid}
                 />
                 <XAxis
                   dataKey="label"
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fontSize: 10, fill: "#64748b" }}
+                  tick={{ fontSize: 10, fill: chart.axis }}
                   interval="preserveStartEnd"
                   minTickGap={28}
                 />
@@ -88,11 +90,11 @@ export function WeeklyRevenueChart({
                   tickLine={false}
                   axisLine={false}
                   width={56}
-                  tick={{ fontSize: 10, fill: "#64748b" }}
+                  tick={{ fontSize: 10, fill: chart.axis }}
                   tickFormatter={(value: number) => formatINRShort(value)}
                 />
                 <Tooltip
-                  cursor={{ fill: "#f1f5f9" }}
+                  cursor={{ fill: chart.cursor }}
                   content={<ChartTooltip formatter={(value) => formatINR(value)} />}
                 />
                 <Bar dataKey="revenue" name="Revenue" radius={[3, 3, 0, 0]} maxBarSize={18}>

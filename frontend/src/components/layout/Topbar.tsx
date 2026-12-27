@@ -5,7 +5,7 @@ import { Bell, ChevronDown, Menu } from "lucide-react";
 import { FilterBar } from "@/components/filters/FilterBar";
 import { useClickOutside } from "@/hooks/useClickOutside";
 import { titleForPath } from "@/lib/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/auth-context";
 
 import { GlobalSearch } from "./GlobalSearch";
 import { NotificationsPopover } from "./NotificationsPopover";

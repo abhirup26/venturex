@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 
 import { KpiCardGrid } from "@/components/dashboard/KpiCardGrid";
-import type { KpiCardSpec } from "@/components/dashboard/KpiCardGrid";
+import { makeKpi, type KpiCardSpec } from "@/components/dashboard/kpi";
 import type { FinanceSummaryData } from "@/types/finance";
 
 interface FinancialKpisProps {
@@ -25,7 +25,7 @@ function kpi(
   icon: KpiCardSpec["icon"]
 ): KpiCardSpec {
   return {
-    kpi: { id, label, value, format, suffix: format === "percent" ? "%" : null, available: value !== null, note },
+    kpi: makeKpi(id, label, value, format, note),
     icon,
     hint: note ?? "",
   };
@@ -34,9 +34,9 @@ function kpi(
 export function FinancialKpis({ data, error, onRetry }: FinancialKpisProps) {
   if (error && !data) {
     return (
-      <div className="rounded-lg border border-red-100 bg-red-50/60 p-6 text-center">
-        <p className="text-sm font-medium text-ink-900">Could not load financial summary</p>
-        <p className="mt-1 text-xs leading-relaxed text-slate-600">{error}</p>
+      <div className="rounded-lg border border-red-100 bg-red-50/60 p-6 text-center dark:border-red-500/20 dark:bg-red-500/10">
+        <p className="text-sm font-medium text-ink-900 dark:text-ink-50">Could not load financial summary</p>
+        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{error}</p>
         <button type="button" onClick={onRetry} className="mt-3 btn-ghost">
           Retry
         </button>

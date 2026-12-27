@@ -14,6 +14,8 @@ interface KpiCardProps {
   icon: LucideIcon;
   hint: string;
   trend?: KpiTrend;
+  /** Hide only the numeric value in visual tests when it changes with live data. */
+  maskValue?: boolean;
 }
 
 function UnitLabel({ format }: { format: string }) {
@@ -22,7 +24,7 @@ function UnitLabel({ format }: { format: string }) {
   return <span className="text-2xs text-slate-400 dark:text-slate-500">{label}</span>;
 }
 
-export function KpiCard({ kpi, icon: Icon, hint, trend }: KpiCardProps) {
+export function KpiCard({ kpi, icon: Icon, hint, trend, maskValue = false }: KpiCardProps) {
   const value = formatKpiValue(kpi);
   const delta = trend?.value ?? null;
   const isPositive = delta !== null && delta > 0;
@@ -36,6 +38,7 @@ export function KpiCard({ kpi, icon: Icon, hint, trend }: KpiCardProps) {
             {kpi.label}
           </p>
           <p
+            data-visual-mask={maskValue ? "kpi-value" : undefined}
             className={[
               "mt-2 text-[26px] font-semibold leading-none tracking-tight tabular-nums",
               kpi.available && kpi.value !== null

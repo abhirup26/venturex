@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   Bar,
@@ -13,7 +13,7 @@ import {
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyPanel } from "@/components/common/States";
 import { errorMessage } from "@/services/api";
-import { useFilters } from "@/context/FilterContext";
+import { useFilters } from "@/context/filter-context";
 import { toFilterParams } from "@/services/filters";
 import {
   fetchOpportunities,
@@ -65,34 +65,66 @@ export function DecisionIntelligencePage() {
 
   const refresh = () => setRefreshIndex((i) => i + 1);
 
-  const runSimulation = async (signal?: AbortSignal) => {
-    const current = requestId.current;
-    setWhatIfLoading(true);
-    setWhatIfError(null);
-    try {
-      const result = await runWhatIf(
-        params,
-        {
-          price_change_pct: priceChange,
-          volume_change_pct: volumeChange,
-          product_cost_change_pct: productCostChange,
-          marketing_spend_change_pct: marketingChange,
-          operating_expense_change_pct: opexChange,
-          retention_rate_change_pct: retentionChange,
-          marketing_spend_override: marketingOverride === "" ? null : Number(marketingOverride),
-          operating_expense_override: opexOverride === "" ? null : Number(opexOverride),
-        },
-        signal
-      );
-      if (current !== requestId.current || signal?.aborted) return;
-      setWhatIf(result);
-    } catch (error) {
-      if (current !== requestId.current || signal?.aborted) return;
-      setWhatIfError(errorMessage(error));
-    } finally {
-      if (current === requestId.current && !signal?.aborted) setWhatIfLoading(false);
-    }
-  };
+  // The simulator reads the latest slider values through a ref so the baseline
+  // effect can stay keyed to the active filters (params) and refresh ticks only.
+  const simulationInputs = useRef({
+    priceChange: 0,
+    volumeChange: 0,
+    productCostChange: 0,
+    marketingChange: 0,
+    opexChange: 0,
+    retentionChange: 0,
+    marketingOverride: "",
+    opexOverride: "",
+  });
+
+  useEffect(() => {
+    simulationInputs.current = {
+      priceChange,
+      volumeChange,
+      productCostChange,
+      marketingChange,
+      opexChange,
+      retentionChange,
+      marketingOverride,
+      opexOverride,
+    };
+  });
+
+  const runSimulation = useCallback(
+    async (signal?: AbortSignal) => {
+      const current = requestId.current;
+      const inputs = simulationInputs.current;
+      setWhatIfLoading(true);
+      setWhatIfError(null);
+      try {
+        const result = await runWhatIf(
+          params,
+          {
+            price_change_pct: inputs.priceChange,
+            volume_change_pct: inputs.volumeChange,
+            product_cost_change_pct: inputs.productCostChange,
+            marketing_spend_change_pct: inputs.marketingChange,
+            operating_expense_change_pct: inputs.opexChange,
+            retention_rate_change_pct: inputs.retentionChange,
+            marketing_spend_override:
+              inputs.marketingOverride === "" ? null : Number(inputs.marketingOverride),
+            operating_expense_override:
+              inputs.opexOverride === "" ? null : Number(inputs.opexOverride),
+          },
+          signal
+        );
+        if (current !== requestId.current || signal?.aborted) return;
+        setWhatIf(result);
+      } catch (error) {
+        if (current !== requestId.current || signal?.aborted) return;
+        setWhatIfError(errorMessage(error));
+      } finally {
+        if (current === requestId.current && !signal?.aborted) setWhatIfLoading(false);
+      }
+    },
+    [params]
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -125,7 +157,7 @@ export function DecisionIntelligencePage() {
     // Baseline for the simulator follows the active filters.
     void runSimulation(controller.signal);
     return () => controller.abort();
-  }, [params, refreshIndex]);
+  }, [params, refreshIndex, runSimulation]);
 
   const errorCount = Object.values(errors).filter(Boolean).length;
   const opportunityItems = opportunities?.opportunities ?? [];

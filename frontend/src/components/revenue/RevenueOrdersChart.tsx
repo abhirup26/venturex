@@ -10,6 +10,7 @@ import {
 } from "recharts";
 
 import { ChartCard } from "@/components/charts/ChartCard";
+import { useChartTheme } from "@/components/charts/chartTheme";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { GrowthData, MonthlyData } from "@/types/revenue";
 import { formatINR, formatINRShort, formatMonth, formatPercent, pctChange } from "@/utils/format";
@@ -48,26 +49,26 @@ function MixedTooltip({
   if (!active || !payload || payload.length === 0) return null;
   const row = payload[0]?.payload;
   return (
-    <div className="rounded-lg border border-line bg-[var(--vx-surface)] px-3 py-2 shadow-pop">
+    <div className="rounded-lg border border-line bg-[var(--vx-surface)] px-3 py-2 shadow-pop dark:border-white/10">
       <p className="mb-1 text-2xs font-semibold uppercase tracking-wide text-slate-400">
         {label}
       </p>
       <div className="space-y-1 text-xs">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-slate-500">Revenue</span>
-          <span className="font-semibold tabular-nums text-ink-900">
+          <span className="text-slate-500 dark:text-slate-400">Revenue</span>
+          <span className="font-semibold tabular-nums text-ink-900 dark:text-ink-50">
             {formatINR(row?.revenue ?? 0)}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-slate-500">Orders</span>
-          <span className="font-semibold tabular-nums text-ink-900">
+          <span className="text-slate-500 dark:text-slate-400">Orders</span>
+          <span className="font-semibold tabular-nums text-ink-900 dark:text-ink-50">
             {row?.orders ?? 0}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-slate-500">Average order value</span>
-          <span className="font-semibold tabular-nums text-ink-900">
+          <span className="text-slate-500 dark:text-slate-400">Average order value</span>
+          <span className="font-semibold tabular-nums text-ink-900 dark:text-ink-50">
             {formatINR(row?.aov)}
           </span>
         </div>
@@ -83,6 +84,7 @@ export function RevenueOrdersChart({
   error,
   onRetry,
 }: RevenueOrdersChartProps) {
+  const chart = useChartTheme();
   const months = data?.months ?? [];
   const chartData: Row[] = months.map((month) => ({
     label: formatMonth(month.period),
@@ -137,12 +139,12 @@ export function RevenueOrdersChart({
         <div className="h-[240px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={chartData} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef2f7" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chart.grid} />
               <XAxis
                 dataKey="label"
                 tickLine={false}
                 axisLine={false}
-                tick={{ fontSize: 10, fill: "#64748b" }}
+                tick={{ fontSize: 10, fill: chart.axis }}
                 interval="preserveStartEnd"
                 minTickGap={12}
               />
@@ -151,7 +153,7 @@ export function RevenueOrdersChart({
                 tickLine={false}
                 axisLine={false}
                 width={34}
-                tick={{ fontSize: 10, fill: "#94a3b8" }}
+                tick={{ fontSize: 10, fill: chart.axis }}
                 allowDecimals={false}
               />
               <YAxis
@@ -160,7 +162,7 @@ export function RevenueOrdersChart({
                 width={54}
                 tickLine={false}
                 axisLine={false}
-                tick={{ fontSize: 10, fill: "#64748b" }}
+                tick={{ fontSize: 10, fill: chart.axis }}
                 tickFormatter={(value: number) => formatINRShort(value)}
               />
               <Tooltip content={<MixedTooltip />} />
@@ -168,7 +170,7 @@ export function RevenueOrdersChart({
                 yAxisId="orders"
                 dataKey="orders"
                 name="Orders"
-                fill="#cbd5e1"
+                fill={chart.cursor}
                 radius={[3, 3, 0, 0]}
                 maxBarSize={26}
               />

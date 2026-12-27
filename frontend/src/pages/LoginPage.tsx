@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ChartNoAxesCombined, Loader2, LogIn, ShieldCheck } from "lucide-react";
 
 import { errorMessage, postJson } from "@/services/api";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/auth-context";
 import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
 import type { UserItem } from "@/types/auth";
 

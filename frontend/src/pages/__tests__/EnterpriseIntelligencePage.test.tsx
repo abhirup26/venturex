@@ -18,7 +18,7 @@ import { downloadReportFile, generateReport } from "@/services/reports";
 vi.mock("@/services/enterprise");
 vi.mock("@/services/reports");
 
-vi.mock("@/context/FilterContext", () => {
+vi.mock("@/context/filter-context", () => {
   const filters = {
     startDate: "",
     endDate: "",

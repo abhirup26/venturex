@@ -3,7 +3,7 @@ import { DatabaseBackup, Loader2, RefreshCw, RotateCcw, Upload } from "lucide-re
 
 import { EmptyPanel, ErrorPanel } from "@/components/common/States";
 import { errorMessage, getJson, http, postJson } from "@/services/api";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/auth-context";
 import { roleLabel } from "@/lib/permissions";
 
 interface BackupItem {

@@ -1,5 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+
+import { AuthContext, type AuthContextValue } from "@/context/auth-context";
 
 import type { UserItem } from "@/types/auth";
 import { clearSession, loadUser, saveUser } from "@/services/auth";
@@ -17,31 +19,6 @@ import {
   canUploadMarketData,
   canWriteWorkspace,
 } from "@/lib/permissions";
-
-interface AuthContextValue {
-  user: UserItem | null;
-  isAuthenticated: boolean;
-  isSuperAdmin: boolean;
-  isAdmin: boolean;
-  isManager: boolean;
-  isAnalyst: boolean;
-  canViewAnalytics: boolean;
-  canCreateReports: boolean;
-  canWrite: boolean;
-  canManageUsers: boolean;
-  canManageBackups: boolean;
-  canManageScheduler: boolean;
-  canManageProductCosts: boolean;
-  canDeleteProductCosts: boolean;
-  canDeleteReports: boolean;
-  canEditIntelligenceSettings: boolean;
-  canUploadMarketData: boolean;
-  canManageSettings: boolean;
-  signIn: (user: UserItem) => void;
-  signOut: () => Promise<void>;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserItem | null>(() => loadUser());
@@ -155,37 +132,3 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
-
-function useAuthUnsafe(): AuthContextValue | null {
-  return useContext(AuthContext);
-}
-
-export function useAuth(): AuthContextValue {
-  const context = useAuthUnsafe();
-  // Pages mounted outside the router (isolated tests) fall back to the
-  // no-session value instead of crashing the whole render.
-  return context ?? anonymousAuth;
-}
-
-const anonymousAuth: AuthContextValue = {
-  user: null,
-  isAuthenticated: false,
-  isSuperAdmin: false,
-  isAdmin: false,
-  isManager: false,
-  isAnalyst: false,
-  canViewAnalytics: false,
-  canCreateReports: false,
-  canWrite: false,
-  canManageUsers: false,
-  canManageBackups: false,
-  canManageScheduler: false,
-  canManageProductCosts: false,
-  canDeleteProductCosts: false,
-  canDeleteReports: false,
-  canEditIntelligenceSettings: false,
-  canUploadMarketData: false,
-  canManageSettings: false,
-  signIn: () => undefined,
-  signOut: async () => undefined,
-};

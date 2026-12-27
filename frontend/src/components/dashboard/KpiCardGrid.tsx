@@ -1,33 +1,6 @@
-import type { LucideIcon } from "lucide-react";
-
 import { KpiCard } from "@/components/dashboard/KpiCard";
+import type { KpiCardSpec } from "@/components/dashboard/kpi";
 import { ErrorPanel, KpiSkeletonGrid } from "@/components/common/States";
-import type { Kpi } from "@/types/api";
-
-export interface KpiCardSpec {
-  kpi: Kpi;
-  icon: LucideIcon;
-  hint: string;
-}
-
-/** Build one KPI payload; percent KPIs get a "%" suffix automatically. */
-export function makeKpi(
-  id: string,
-  label: string,
-  value: number | null,
-  format: Kpi["format"],
-  note: string | null = null
-): Kpi {
-  return {
-    id,
-    label,
-    value,
-    format,
-    suffix: format === "percent" ? "%" : null,
-    available: value !== null,
-    note,
-  };
-}
 
 export function KpiCardGrid({
   cards,
@@ -46,7 +19,7 @@ export function KpiCardGrid({
   return (
     <>
       {error && (
-        <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
           KPI data could not be refreshed: {error}{" "}
           <button
             type="button"

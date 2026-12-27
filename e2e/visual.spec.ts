@@ -6,11 +6,19 @@ import { execFileSync } from "node:child_process";
 // Stable by design:
 // - animations run in reduced-motion mode and the test waits for charts to settle
 // - the Inter web font is awaited before a screenshot
-// - dynamic regions (reporting dates, report counts, user-imported rows) carry
-//   data-visual-mask and are hidden, so data growth does not change pixels
+// - only small live-data values carry data-visual-mask (reporting period text,
+//   report counters, user-imported row counts and table bodies); headers,
+//   layout, filters, navigation, charts and labels stay visible and tested
 // - mouse is parked at 0,0 and focus is cleared
 // Baselines are approved screenshots from this build. Update them only after an
 // intentional design change: npx playwright test -c e2e/playwright.visual.config.ts -u
+//
+// Baseline policy: baselines are generated for the Playwright-bundled Chromium
+// on the machine that runs this suite (currently macOS arm64, deviceScaleFactor
+// 1, CSS pixels, bundled Inter font). Glyph rasterisation and native form
+// controls differ between operating systems, so a Linux/CI runner must keep its
+// own baselines (see e2e/visual-baselines/README.md); do not copy them between
+// platforms.
 
 const BASE = process.env.VX_BASE_URL ?? "http://localhost:5173";
 const ADMIN_USER = process.env.VX_ADMIN_USERNAME ?? "admin";
@@ -79,6 +87,8 @@ async function setTheme(page: Page, theme: "light" | "dark") {
 
 async function settle(page: Page) {
   await page.waitForLoadState("networkidle");
+  // Lazy-loaded charts and data panels render a `.skeleton` until their chunk
+  // and data arrive, so this also waits for the Recharts chunk to paint.
   await page
     .waitForFunction(() => !document.querySelector(".skeleton"), null, { timeout: 15_000 })
     .catch(() => undefined);
@@ -92,25 +102,60 @@ async function settle(page: Page) {
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 }
 
+async function scrollToHeading(page: Page, name: string) {
+  const heading = page.getByRole("heading", { name }).first();
+  await heading.waitFor({ timeout: 10_000 });
+  await heading.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(500);
+  await page.mouse.move(0, 0);
+}
+
 async function open(page: Page, path: string) {
   await page.goto(`${BASE}${path}`);
   await settle(page);
 }
 
-const DESKTOP_PAGES: Array<{ name: string; path: string; before?: (page: Page) => Promise<void> }> = [
+async function openImportTab(page: Page) {
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  await page.getByRole("heading", { name: "Market research import" }).waitFor({ timeout: 10_000 });
+  await settle(page);
+}
+
+async function openCityRankingTab(page: Page) {
+  await page.getByRole("button", { name: "City ranking", exact: true }).click();
+  await page.getByRole("heading", { name: "Opportunity score by city" }).waitFor({ timeout: 10_000 });
+  await settle(page);
+}
+
+interface Shot {
+  name: string;
+  path: string;
+  before?: (page: Page) => Promise<void>;
+  /** Scroll a chart heading into view before the viewport screenshot. */
+  scrollTo?: string;
+}
+
+const DESKTOP_SHOTS: Shot[] = [
   { name: "dashboard", path: "/" },
+  { name: "dashboard-charts", path: "/", scrollTo: "Monthly revenue trend" },
   { name: "revenue", path: "/revenue" },
+  { name: "revenue-charts", path: "/revenue", scrollTo: "Monthly revenue and growth" },
   { name: "finance", path: "/financial" },
+  { name: "finance-charts", path: "/financial", scrollTo: "Monthly expense trend" },
   { name: "reports", path: "/reports" },
+  { name: "market-research", path: "/expansion", before: openImportTab },
   {
-    name: "market-research",
+    name: "market-ranking",
     path: "/expansion",
-    before: async (page) => {
-      await page.getByRole("button", { name: "Import", exact: true }).click();
-      await page.getByRole("heading", { name: "Market research import" }).waitFor({ timeout: 10_000 });
-      await settle(page);
-    },
+    before: openCityRankingTab,
+    scrollTo: "Opportunity score by city",
   },
+];
+
+const MOBILE_SHOTS: Shot[] = [
+  { name: "dashboard-mobile", path: "/" },
+  { name: "revenue-mobile", path: "/revenue" },
+  { name: "market-research-mobile", path: "/expansion", before: openImportTab },
 ];
 
 for (const theme of ["light", "dark"] as const) {
@@ -120,9 +165,10 @@ for (const theme of ["light", "dark"] as const) {
     if (theme === "light") await assertInterLoaded(page);
     await setTheme(page, theme);
 
-    for (const shot of DESKTOP_PAGES) {
+    for (const shot of DESKTOP_SHOTS) {
       await open(page, shot.path);
       if (shot.before) await shot.before(page);
+      if (shot.scrollTo) await scrollToHeading(page, shot.scrollTo);
       await expect(page).toHaveScreenshot(`${shot.name}-${theme}.png`);
     }
   });
@@ -131,7 +177,19 @@ for (const theme of ["light", "dark"] as const) {
     await page.setViewportSize({ width: 390, height: 844 });
     await signIn(page);
     await setTheme(page, theme);
+
+    for (const shot of MOBILE_SHOTS) {
+      await open(page, shot.path);
+      if (shot.before) await shot.before(page);
+      await expect(page).toHaveScreenshot(`${shot.name}-${theme}.png`);
+    }
+
+    // Mobile navigation drawer: the primary navigation is only reachable through
+    // the topbar menu button at this width, so capture it open.
     await open(page, "/");
-    await expect(page).toHaveScreenshot(`dashboard-${theme}-mobile.png`);
+    await page.getByRole("button", { name: "Open navigation" }).click();
+    await page.waitForTimeout(400);
+    await expect(page).toHaveScreenshot(`navigation-${theme}-mobile.png`);
+    await page.getByRole("button", { name: "Close navigation", exact: true }).click();
   });
 }

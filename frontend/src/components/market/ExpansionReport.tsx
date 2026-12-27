@@ -44,7 +44,7 @@ function Section({
       </div>
       <ul className="space-y-1.5 pl-7">
         {items.map((item) => (
-          <li key={item} className="text-xs leading-relaxed text-slate-600">
+          <li key={item} className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
             {item}
           </li>
         ))}
@@ -61,8 +61,8 @@ function KpiGrid({ items }: KpiGridProps) {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {items.map((item) => (
-        <div key={item.label} className="rounded-lg border border-slate-200 bg-slate-50/40 p-3">
-          <p className="text-2xs font-medium text-slate-500">{item.label}</p>
+        <div key={item.label} className="rounded-lg border border-slate-200 bg-slate-50/40 p-3 dark:border-white/10 dark:bg-white/[0.03]">
+          <p className="text-2xs font-medium text-slate-500 dark:text-slate-400">{item.label}</p>
           <p className="mt-1 text-base font-semibold text-ink-900">{item.value}</p>
           <p className="mt-0.5 text-2xs text-slate-400">{item.note}</p>
         </div>
@@ -130,17 +130,17 @@ export function ExpansionReport({
               className={[
                 "flex h-12 w-12 shrink-0 items-center justify-center rounded-lg",
                 report.opportunity_score !== null && report.opportunity_score >= 60
-                  ? "bg-emerald-50 text-emerald-700"
+                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
                   : report.opportunity_score !== null && report.opportunity_score >= 40
-                  ? "bg-amber-50 text-amber-700"
-                  : "bg-slate-100 text-slate-500",
+                  ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"
+                  : "bg-slate-100 text-slate-500 dark:bg-white/[0.07] dark:text-slate-400",
               ].join(" ")}
             >
               <Trophy size={24} />
             </span>
             <div>
               <h3 className="text-lg font-semibold text-ink-900">{report.city}</h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Rank #{report.rank} · Score{" "}
                 {report.opportunity_score !== null
                   ? `${report.opportunity_score.toFixed(1)} / 100`
@@ -185,13 +185,13 @@ export function ExpansionReport({
             Icon={Trophy}
             title="Strengths"
             items={report.strengths}
-            color="bg-emerald-50 text-emerald-700"
+            color="bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
           />
           <Section
             Icon={AlertTriangle}
             title="Weaknesses"
             items={report.weaknesses}
-            color="bg-rose-50 text-rose-700"
+            color="bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300"
           />
           <Section
             Icon={BarChart3}
@@ -224,25 +224,25 @@ export function ExpansionReport({
                   : formatNumber(v as number);
                 return `${label}: ${displayValue}`;
               })}
-            color="bg-blue-50 text-blue-700"
+            color="bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
           />
           <Section
             Icon={Building}
             title="Competitive challenges"
             items={report.competitive_challenges}
-            color="bg-slate-100 text-slate-600"
+            color="bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-300"
           />
           <Section
             Icon={Search}
             title="Missing market information"
             items={report.missing_market_info}
-            color="bg-amber-50 text-amber-700"
+            color="bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"
           />
           <Section
             Icon={MapPin}
             title="Operational risks"
             items={report.operational_risks}
-            color="bg-rose-50 text-rose-700"
+            color="bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300"
           />
         </div>
 
@@ -266,7 +266,7 @@ export function ExpansionReport({
         >
           <div className="space-y-2">
             {report.next_research.map((item, i) => (
-              <div key={i} className="flex items-start gap-2 text-xs leading-relaxed text-slate-600">
+              <div key={i} className="flex items-start gap-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                 <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
                 {item}
               </div>
@@ -274,7 +274,7 @@ export function ExpansionReport({
           </div>
         </TableCard>
 
-        <div className="rounded-lg border border-slate-200 bg-slate-50/40 p-3 text-xs text-slate-500">
+        <div className="rounded-lg border border-slate-200 bg-slate-50/40 p-3 text-xs text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
           <p className="font-medium">Data confidence</p>
           <p className="mt-1 leading-relaxed">{report.data_confidence}</p>
         </div>

@@ -1,6 +1,7 @@
 import type { CompetitorRow, CompetitorAnalysisRow } from "@/types/market";
 import { formatINR } from "@/utils/format";
 import { ChartCard } from "@/components/charts/ChartCard";
+import { useChartTheme } from "@/components/charts/chartTheme";
 import { DataTable, TableCard } from "@/components/common/DataTable";
 import { EmptyPanel } from "@/components/common/States";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
@@ -20,6 +21,7 @@ export function CompetitiveIntelligence({
   error,
   onRetry,
 }: CompetitiveIntelligenceProps) {
+  const chart = useChartTheme();
   const demoCompetitors = competitors.filter((c) => c.source === "DEMO ESTIMATE");
   const importedCompetitors = competitors.filter((c) => c.source === "USER_PROVIDED");
 
@@ -42,14 +44,14 @@ export function CompetitiveIntelligence({
       render: (row: CompetitorRow) => {
         if (row.source === "DEMO ESTIMATE") {
           return (
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-white/[0.07] dark:text-slate-300">
               <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
               Synthetic demo
             </span>
           );
         }
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               Imported
           </span>
@@ -69,7 +71,7 @@ export function CompetitiveIntelligence({
           );
         }
         if (row.pricing_position) {
-          return <span className="text-slate-600">{row.pricing_position}</span>;
+          return <span className="text-slate-600 dark:text-slate-300">{row.pricing_position}</span>;
         }
         return <span className="text-slate-400">—</span>;
       },
@@ -137,7 +139,7 @@ export function CompetitiveIntelligence({
       align: "right" as const,
       render: (row: CompetitorAnalysisRow) =>
         row.imported_competitor_count > 0 ? (
-          <span className="tabular-nums text-emerald-700">
+          <span className="tabular-nums text-emerald-700 dark:text-emerald-300">
             {row.imported_competitor_count}
           </span>
         ) : (
@@ -200,7 +202,7 @@ export function CompetitiveIntelligence({
       </div>
 
       {error && (
-        <div className="rounded-lg border border-red-100 bg-red-50/60 px-3 py-2 text-xs text-red-700">
+        <div className="rounded-lg border border-red-100 bg-red-50/60 px-3 py-2 text-xs text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
           {error}
           <button type="button" onClick={onRetry} className="font-medium ml-2 underline">
             Retry
@@ -262,19 +264,19 @@ export function CompetitiveIntelligence({
         ) : (
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={pricingChartData} margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="city" tick={{ fontSize: 11, fill: "#64748b" }} />
+              <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+              <XAxis dataKey="city" tick={{ fontSize: 11, fill: chart.axis }} />
               <YAxis
-                tick={{ fontSize: 11, fill: "#64748b" }}
-                label={{ value: "Records", angle: -90, position: "insideLeft", fontSize: 11, fill: "#94a3b8" }}
+                tick={{ fontSize: 11, fill: chart.axis }}
+                label={{ value: "Records", angle: -90, position: "insideLeft", fontSize: 11, fill: chart.axis }}
               />
               <Tooltip
                 content={({ active, payload }) => {
                   if (!active || !payload || !payload.length) return null;
                   const d = payload[0].payload;
                   return (
-                    <div className="rounded-lg border border-line/80 bg-[var(--vx-surface)] p-2 text-xs shadow-pop">
-                      <p className="font-medium text-ink-900">{d.city}</p>
+                    <div className="rounded-lg border border-line/80 bg-[var(--vx-surface)] p-2 text-xs shadow-pop dark:border-white/10">
+                      <p className="font-medium text-ink-900 dark:text-ink-50">{d.city}</p>
                       <p>{d.fees} demo competitor record{d.fees === 1 ? "" : "s"}</p>
                     </div>
                   );
@@ -286,7 +288,7 @@ export function CompetitiveIntelligence({
         )}
       </ChartCard>
 
-      <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3 text-xs text-amber-800">
+      <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3 text-xs text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
         <p className="font-medium">Important</p>
         <p className="mt-1 leading-relaxed">
           Synthetic demo competitor records are seeded figures for illustration, not verified

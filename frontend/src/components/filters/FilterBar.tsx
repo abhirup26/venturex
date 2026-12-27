@@ -1,6 +1,6 @@
 import { CalendarRange, Loader2, RotateCcw } from "lucide-react";
 
-import { useFilters } from "@/context/FilterContext";
+import { useFilters } from "@/context/filter-context";
 import { useCities } from "@/hooks/useCities";
 import { useCategories } from "@/hooks/useCategories";
 

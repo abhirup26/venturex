@@ -15,10 +15,10 @@ import {
 
 import { ChartCard } from "@/components/charts/ChartCard";
 import { ChartTooltip } from "@/components/charts/ChartTooltip";
+import { useChartTheme } from "@/components/charts/chartTheme";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { CategoryRevenueData, CategoryTrendData } from "@/types/revenue";
 import {
-  formatDelta,
   formatINR,
   formatINRShort,
   formatMonth,
@@ -48,6 +48,7 @@ interface SectionProps {
 }
 
 export function CategoryDonutCard({ data, loading, error, onRetry }: SectionProps) {
+  const chart = useChartTheme();
   const categories = data?.categories ?? [];
   const sorted = [...categories].sort((a, b) => b.revenue - a.revenue);
   const top = sorted.slice(0, 6);
@@ -94,7 +95,7 @@ export function CategoryDonutCard({ data, loading, error, onRetry }: SectionProp
                   innerRadius={52}
                   outerRadius={85}
                   paddingAngle={2}
-                  stroke="#ffffff"
+                  stroke={chart.tooltipTip}
                   strokeWidth={2}
                 >
                   {chartData.map((entry, index) => (
@@ -108,14 +109,14 @@ export function CategoryDonutCard({ data, loading, error, onRetry }: SectionProp
           <ul className="w-full space-y-1.5 sm:w-[54%]">
             {chartData.map((entry, index) => (
               <li key={entry.name} className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="flex min-w-0 items-center gap-1.5 text-slate-600">
+                <span className="flex min-w-0 items-center gap-1.5 text-slate-600 dark:text-slate-300">
                   <span
                     className="h-1.5 w-1.5 shrink-0 rounded-full"
                     style={{ backgroundColor: PALETTE[index % PALETTE.length] }}
                   />
                   <span className="truncate">{entry.name}</span>
                 </span>
-                <span className="shrink-0 font-medium tabular-nums text-ink-700">
+                <span className="shrink-0 font-medium tabular-nums text-ink-700 dark:text-ink-200">
                   {total > 0 ? formatPercent((entry.value / total) * 100) : "—"}
                 </span>
               </li>
@@ -128,6 +129,7 @@ export function CategoryDonutCard({ data, loading, error, onRetry }: SectionProp
 }
 
 export function CategoryBarCard({ data, loading, error, onRetry }: SectionProps) {
+  const chart = useChartTheme();
   const sorted = [...(data?.categories ?? [])]
     .sort((a, b) => b.revenue - a.revenue)
     .slice(0, 8);
@@ -153,12 +155,12 @@ export function CategoryBarCard({ data, loading, error, onRetry }: SectionProps)
               layout="vertical"
               margin={{ top: 4, right: 12, left: 4, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#eef2f7" />
+              <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={chart.grid} />
               <XAxis
                 type="number"
                 tickLine={false}
                 axisLine={false}
-                tick={{ fontSize: 10, fill: "#64748b" }}
+                tick={{ fontSize: 10, fill: chart.axis }}
                 tickFormatter={(value: number) => formatINRShort(value)}
               />
               <YAxis
@@ -167,10 +169,10 @@ export function CategoryBarCard({ data, loading, error, onRetry }: SectionProps)
                 width={118}
                 tickLine={false}
                 axisLine={false}
-                tick={{ fontSize: 10, fill: "#475569" }}
+                tick={{ fontSize: 10, fill: chart.axis }}
               />
               <Tooltip
-                cursor={{ fill: "#f1f5f9" }}
+                cursor={{ fill: chart.cursor }}
                 content={<ChartTooltip formatter={(value) => formatINR(value)} />}
               />
               <Bar dataKey="revenue" name="Revenue" fill="#2563eb" radius={[0, 4, 4, 0]} maxBarSize={18} />
@@ -236,8 +238,8 @@ export function CategoryPerformanceTable({
             {data.categories.map((row) => {
               const change = row.share_change_pct_points;
               return (
-                <tr key={row.category} className="hover:bg-slate-50/70">
-                  <td className="table-cell pr-2 font-medium text-ink-900">{row.category}</td>
+                <tr key={row.category} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.04]">
+                  <td className="table-cell pr-2 font-medium text-ink-900 dark:text-ink-50">{row.category}</td>
                   <td
                     className="table-cell px-2 text-right font-medium tabular-nums"
                     title={formatINR(row.revenue)}
@@ -268,7 +270,7 @@ export function CategoryPerformanceTable({
                       <span
                         className={[
                           "text-xs font-medium tabular-nums",
-                          change >= 0 ? "text-emerald-600" : "text-red-600",
+                          change >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400",
                         ].join(" ")}
                       >
                         {change >= 0 ? "+" : ""}
@@ -305,6 +307,7 @@ export function CategoryTrendChart({
   error,
   onRetry,
 }: CategoryTrendProps) {
+  const chart = useChartTheme();
   const categories = [...(data?.categories ?? [])]
     .sort((a, b) => b.revenue - a.revenue)
     .slice(0, 6);
@@ -335,7 +338,7 @@ export function CategoryTrendChart({
         <>
           <div className="mb-3 flex flex-wrap gap-x-3 gap-y-1">
             {categories.map((category, index) => (
-              <span key={category.category} className="flex items-center gap-1 text-2xs text-slate-500">
+              <span key={category.category} className="flex items-center gap-1 text-2xs text-slate-500 dark:text-slate-400">
                 <span
                   className="h-1.5 w-1.5 rounded-full"
                   style={{ backgroundColor: PALETTE[index % PALETTE.length] }}
@@ -347,12 +350,12 @@ export function CategoryTrendChart({
           <div className="h-[260px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eef2f7" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chart.grid} />
                 <XAxis
                   dataKey="label"
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fontSize: 10, fill: "#64748b" }}
+                  tick={{ fontSize: 10, fill: chart.axis }}
                   interval="preserveStartEnd"
                   minTickGap={12}
                 />
@@ -360,7 +363,7 @@ export function CategoryTrendChart({
                   tickLine={false}
                   axisLine={false}
                   width={54}
-                  tick={{ fontSize: 10, fill: "#64748b" }}
+                  tick={{ fontSize: 10, fill: chart.axis }}
                   tickFormatter={(value: number) => formatINRShort(value)}
                 />
                 <Tooltip content={<ChartTooltip formatter={(value) => formatINR(value)} />} />
@@ -383,8 +386,4 @@ export function CategoryTrendChart({
       )}
     </ChartCard>
   );
-}
-
-export function categoryShareLabel(value: number | null): string {
-  return value === null ? "—" : formatDelta(value);
 }
