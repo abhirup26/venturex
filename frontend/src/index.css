@@ -17,7 +17,7 @@
     --vx-surface: theme("colors.surface.dark");
     --vx-elevated: theme("colors.elevated.dark");
     --vx-line: theme("colors.line.dark");
-    --vx-ink: theme("colors.ink.50.dark");
+    --vx-ink: theme("colors.slate.100");
     --vx-ink-soft: theme("colors.slate.400");
   }
 
@@ -223,7 +223,7 @@
   }
 
   .btn-secondary {
-    @apply btn border border-line bg-surface text-ink-700 hover:bg-slate-50 dark:text-ink-200 dark:hover:bg-white/5;
+    @apply btn border border-line bg-[var(--vx-surface)] text-ink-700 hover:bg-slate-50 dark:text-ink-200 dark:hover:bg-white/5;
   }
 
   .btn-ghost {
@@ -240,17 +240,18 @@
 
   /* ---------- navigation ---------- */
   .sidebar-link {
-    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium text-slate-400
-      transition-colors duration-150 hover:bg-white/5 hover:text-white;
+    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium text-slate-500
+      transition-colors duration-150 hover:bg-slate-100 hover:text-ink-900
+      dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white;
   }
 
   .sidebar-link-active {
-    @apply bg-blue-500/15 text-white;
+    @apply bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-white;
   }
 
   /* ---------- data display ---------- */
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink-700 dark:text-ink-200;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-[var(--vx-surface)] px-2.5 py-1 text-xs font-medium text-ink-700 dark:text-ink-200;
   }
 
   .badge {
@@ -292,4 +293,69 @@
   border: 1px solid theme("colors.line.DEFAULT") !important;
   box-shadow: theme("boxShadow.pop") !important;
   font-size: 12px !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Dark-mode compatibility for components that predate the theme tokens.
+   These rules sit after the Tailwind utilities, so in dark mode they keep
+   hard-coded light-theme utilities readable on the dark surfaces.
+   --------------------------------------------------------------------------- */
+.dark .bg-white {
+  background-color: var(--vx-surface);
+}
+
+.dark .bg-white\/70,
+.dark .bg-white\/60 {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.dark .bg-slate-50 {
+  background-color: theme("colors.canvas.dark");
+}
+
+.dark .bg-slate-50\/60,
+.dark .bg-slate-50\/70,
+.dark .bg-slate-50\/80 {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.dark .bg-slate-100 {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-slate-50\/70:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.dark .hover\:bg-slate-100:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+.dark .hover\:bg-slate-200:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark .border-slate-100,
+.dark .border-slate-200 {
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
+.dark .text-slate-900,
+.dark .text-slate-800,
+.dark .text-ink-900,
+.dark .text-ink-800 {
+  color: theme("colors.slate.100");
+}
+
+.dark .text-slate-700,
+.dark .text-ink-700 {
+  color: theme("colors.slate.300");
+}
+
+.dark .text-slate-600,
+.dark .text-slate-500,
+.dark .text-ink-600,
+.dark .text-ink-500 {
+  color: theme("colors.slate.400");
 }

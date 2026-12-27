@@ -396,7 +396,7 @@ function RecommendationsPage() {
         )}
 
         {!canWrite && (
-          <div className="rounded-lg border border-line bg-surface px-4 py-3 text-sm text-slate-500">
+          <div className="rounded-lg border border-line bg-[var(--vx-surface)] px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
             You can view recommendations but cannot change them. Ask a workspace
             administrator to update recommendations.
           </div>

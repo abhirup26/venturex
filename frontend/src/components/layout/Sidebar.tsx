@@ -51,7 +51,7 @@ export function Sidebar({ open, onClose, collapsed, onToggleCollapse }: SidebarP
         ref={asideRef}
         aria-label="Primary navigation"
         className={[
-          "fixed inset-y-0 left-0 z-40 flex flex-col border-r border-line bg-surface transition-[width,transform] duration-200 dark:border-white/10",
+          "fixed inset-y-0 left-0 z-40 flex flex-col border-r border-line bg-[var(--vx-surface)] transition-[width,transform] duration-200 dark:border-white/10",
           width,
           open ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         ].join(" ")}

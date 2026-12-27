@@ -107,7 +107,7 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
       </div>
 
       {!isRevenuePage && !isCustomerPage && !isSettingsPage && (
-        <div className="border-t border-line/70 bg-surface/60 px-4 py-2.5 sm:px-6 lg:px-8 dark:border-white/10">
+        <div className="border-t border-line/70 bg-surface/60 px-4 py-2.5 sm:px-6 lg:px-8 dark:border-white/10 dark:bg-[#0d1424]/60">
           <FilterBar />
         </div>
       )}

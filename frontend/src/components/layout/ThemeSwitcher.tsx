@@ -17,7 +17,7 @@ export function ThemeSwitcher({ className = "" }: { className?: string }) {
 
   return (
     <div
-      className={`flex items-center gap-0.5 rounded-lg border border-line bg-surface p-0.5 ${className}`}
+      className={`flex items-center gap-0.5 rounded-lg border border-line bg-[var(--vx-surface)] p-0.5 ${className}`}
       role="group"
       aria-label="Color theme"
     >
