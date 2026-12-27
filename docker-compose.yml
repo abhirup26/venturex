@@ -1,0 +1,137 @@
+# VentureX production-style stack.
+#
+# Required values come from a local .env file (never commit it). Copy
+# .env.example to .env and set strong values before the first start:
+#
+#   cp .env.example .env
+#   docker compose up -d --build
+#
+# The backend has no published host port: browser clients reach /api through
+# the frontend nginx proxy on http://localhost:5173.
+#
+# For HTTPS use the TLS override:
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d --build
+# See docs/DEPLOYMENT.md.
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    stop_grace_period: 30s
+    networks:
+      - backend_internal
+      - edge
+    environment:
+      VENTUREX_DATABASE_URL: postgresql://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      VENTUREX_REPORTS_DIR: /data/reports
+      VENTUREX_CORS_ORIGINS: ${VENTUREX_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      VENTUREX_ENFORCE_AUTH: "true"
+      VENTUREX_APP_ENV: ${VENTUREX_APP_ENV:-development}
+      VENTUREX_COOKIE_SECRET: ${VENTUREX_COOKIE_SECRET:?Set VENTUREX_COOKIE_SECRET in .env}
+      VENTUREX_COOKIE_SECURE: ${VENTUREX_COOKIE_SECURE:-false}
+      VENTUREX_BOOTSTRAP_ADMIN_USERNAME: ${VENTUREX_BOOTSTRAP_ADMIN_USERNAME:?Set VENTUREX_BOOTSTRAP_ADMIN_USERNAME in .env}
+      VENTUREX_BOOTSTRAP_ADMIN_PASSWORD: ${VENTUREX_BOOTSTRAP_ADMIN_PASSWORD:?Set VENTUREX_BOOTSTRAP_ADMIN_PASSWORD in .env}
+      VENTUREX_BOOTSTRAP_ADMIN_EMAIL: ${VENTUREX_BOOTSTRAP_ADMIN_EMAIL:-admin@venturex.local}
+      # The API is only reachable through the bundled nginx proxy on the compose
+      # network (172.16.0.0/12), which overwrites X-Real-IP with the real peer.
+      VENTUREX_TRUST_PROXY_HEADERS: "true"
+      VENTUREX_TRUSTED_PROXY_CIDRS: ${VENTUREX_TRUSTED_PROXY_CIDRS:-172.16.0.0/12}
+      VENTUREX_RATE_LIMIT_MAX_REQUESTS: ${VENTUREX_RATE_LIMIT_MAX_REQUESTS:-600}
+      VENTUREX_AUTH_RATE_LIMIT_MAX_REQUESTS: ${VENTUREX_AUTH_RATE_LIMIT_MAX_REQUESTS:-20}
+      VENTUREX_SENSITIVE_RATE_LIMIT_MAX_REQUESTS: ${VENTUREX_SENSITIVE_RATE_LIMIT_MAX_REQUESTS:-30}
+      # JSON logs in production; empty means "json in production, text elsewhere".
+      VENTUREX_LOG_FORMAT: ${VENTUREX_LOG_FORMAT:-}
+      # Background report scheduler (runs due report schedules).
+      VENTUREX_SCHEDULER_ENABLED: ${VENTUREX_SCHEDULER_ENABLED:-true}
+      VENTUREX_SCHEDULER_POLL_SECONDS: ${VENTUREX_SCHEDULER_POLL_SECONDS:-60}
+      VENTUREX_SCHEDULER_MAX_RETRIES: ${VENTUREX_SCHEDULER_MAX_RETRIES:-3}
+      VENTUREX_SCHEDULER_RETRY_MINUTES: ${VENTUREX_SCHEDULER_RETRY_MINUTES:-5}
+      # Automatic backups run in the background loop with retention.
+      VENTUREX_BACKUP_SCHEDULE_ENABLED: ${VENTUREX_BACKUP_SCHEDULE_ENABLED:-true}
+      VENTUREX_BACKUP_INTERVAL_HOURS: ${VENTUREX_BACKUP_INTERVAL_HOURS:-24}
+      VENTUREX_BACKUP_RETENTION_COUNT: ${VENTUREX_BACKUP_RETENTION_COUNT:-14}
+      VENTUREX_BACKUP_STALE_AFTER_HOURS: ${VENTUREX_BACKUP_STALE_AFTER_HOURS:-26}
+      VENTUREX_MAINTENANCE_LOCK_TIMEOUT_SECONDS: ${VENTUREX_MAINTENANCE_LOCK_TIMEOUT_SECONDS:-900}
+      # Optional bearer token for Prometheus scrapers (empty disables it).
+      VENTUREX_MONITORING_TOKEN: ${VENTUREX_MONITORING_TOKEN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - backend_data:/data
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1536M
+        reservations:
+          cpus: "0.25"
+          memory: 384M
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    stop_grace_period: 15s
+    networks:
+      - edge
+    ports:
+      - "${VENTUREX_FRONTEND_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+        reservations:
+          cpus: "0.05"
+          memory: 32M
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    stop_grace_period: 30s
+    networks:
+      - backend_internal
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+# The database is only on the internal network. Only the backend joins the
+# edge network with the reverse proxy; the database port is never published.
+networks:
+  edge:
+  backend_internal:
+    internal: true
+
+volumes:
+  backend_data:
+  pg_data:
+  certbot_www:
+  letsencrypt_certs:
+  certbot_conf:

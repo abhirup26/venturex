@@ -1,0 +1,31 @@
+# Prometheus configuration for VentureX.
+# Use with docker-compose.monitoring.yml (see docs/MONITORING.md).
+#
+# The scraper uses the dedicated bearer token from VENTUREX_MONITORING_TOKEN.
+# Store that token in deploy/monitoring/monitoring_token (one line, no quotes)
+# and never commit it. The token only grants access to the metrics endpoint.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: venturex
+    metrics_path: /api/admin/system/metrics/prometheus
+    scheme: http
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/monitoring_token
+    static_configs:
+      - targets: ["backend:8000"]
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

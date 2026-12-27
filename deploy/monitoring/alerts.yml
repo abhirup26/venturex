@@ -1,0 +1,105 @@
+# Alert rules for VentureX operational metrics.
+# Metric names match GET /api/admin/system/metrics/prometheus.
+groups:
+  - name: venturex-critical
+    rules:
+      - alert: VenturexApiDown
+        expr: up{job="venturex"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "VentureX API is not reachable"
+          description: "Prometheus has failed to scrape the VentureX metrics endpoint for 1 minute."
+
+      - alert: VenturexDatabaseUnavailable
+        expr: venturex_database_connected == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "VentureX database check failed"
+          description: "The backend database health check returns a failure."
+
+      - alert: VenturexRestoreFailed
+        expr: venturex_restore_last_status{status="failed"} == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "VentureX database restore failed"
+          description: "The last database restore recorded the status failed. Check the audit log and safety backup."
+
+      - alert: VenturexAutomaticBackupFailed
+        expr: venturex_alert_active{code="automatic_backup_failed"} == 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "VentureX automatic backup failed"
+          description: "The background backup job failed. Check the backend logs and /api/admin/system/metrics."
+
+      - alert: VenturexDiskSpaceLow
+        expr: venturex_disk_free_percent < 15
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "VentureX disk space below 15 percent"
+          description: "The reports and backups volume is running out of free space."
+
+  - name: venturex-warning
+    rules:
+      - alert: VenturexServerErrors
+        expr: increase(venturex_responses_5xx_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "VentureX API returned server errors"
+          description: "One or more 5xx responses were served in the last 5 minutes."
+
+      - alert: VenturexFailedLoginSpike
+        expr: venturex_failed_logins_last_hour >= 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Failed sign-in attempts are elevated"
+          description: "Ten or more failed sign-ins were recorded in the last hour."
+
+      - alert: VenturexSchedulerScheduleFailed
+        expr: venturex_scheduler_schedules_failed > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "VentureX report schedule is failing"
+          description: "At least one report schedule has a failed last status."
+
+      - alert: VenturexSchedulerRunFailed
+        expr: venturex_scheduler_runs_failed_24h > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "VentureX report schedule run failed in the last 24 hours"
+          description: "Inspect the schedule history on the Scheduler page."
+
+      - alert: VenturexBackupStale
+        expr: time() - venturex_backup_latest_timestamp_seconds > 93600
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "VentureX backup is older than 26 hours"
+          description: "Check the automatic backup job and the backup volume."
+
+      - alert: VenturexMemoryHigh
+        expr: venturex_process_resident_memory_bytes > 1300000000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "VentureX backend memory is near its container limit"
+          description: "The backend process is above 1.3 GB of its 1.5 GB container limit."

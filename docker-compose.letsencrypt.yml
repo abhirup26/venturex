@@ -1,0 +1,37 @@
+# Automatic Let's Encrypt certificate issuance and renewal.
+#
+# Usage (requires public DNS for the domain and open ports 80 and 443):
+#   VENTUREX_PUBLIC_ORIGIN=https://venturex.example.com \
+#   VENTUREX_PUBLIC_HOST=venturex.example.com \
+#   VENTUREX_CERTBOT_EMAIL=ops@example.com \
+#     docker compose -f docker-compose.yml -f docker-compose.tls.yml \
+#       -f docker-compose.letsencrypt.yml up -d --build
+#
+# The certbot service requests a certificate over HTTP-01, copies it into the
+# shared letsencrypt_certs volume every 12 hours after renewal, and nginx
+# reloads every 10 minutes to load a new certificate without downtime.
+services:
+  certbot:
+    image: certbot/certbot:latest
+    restart: unless-stopped
+    volumes:
+      - ./deploy/letsencrypt-entrypoint.sh:/entrypoint.sh:ro
+      - certbot_conf:/etc/letsencrypt
+      - certbot_www:/var/www/certbot
+      - letsencrypt_certs:/shared
+    environment:
+      CERTBOT_DOMAIN: ${VENTUREX_PUBLIC_HOST:?Set VENTUREX_PUBLIC_HOST to the public domain name}
+      CERTBOT_EMAIL: ${VENTUREX_CERTBOT_EMAIL:?Set VENTUREX_CERTBOT_EMAIL to the certificate contact email}
+      CERTBOT_STAGING: ${VENTUREX_CERTBOT_STAGING:-false}
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    depends_on:
+      frontend:
+        condition: service_started
+  frontend:
+    volumes:
+      - letsencrypt_certs:/etc/nginx/certs:ro
+      - certbot_www:/var/www/certbot:ro
+    command:
+      - /bin/sh
+      - -c
+      - "while :; do sleep 600; nginx -s reload || true; done & exec nginx -g 'daemon off;'"
