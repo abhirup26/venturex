@@ -1,0 +1,29 @@
+{
+  "model_name": "demand_random_forest",
+  "algorithm": "random_forest",
+  "target": "daily_quantity",
+  "version": "4.1",
+  "row_count": 22692,
+  "metrics": {
+    "mae": 0.9103214759169244,
+    "rmse": 1.2620241804486627
+  },
+  "baseline_mae": 0.5863769530751144,
+  "quality_gate": "failed",
+  "quality_reason": "Model did not beat the training-mean baseline",
+  "feature_importance": {
+    "product_code": 0.36920834125208085,
+    "day_of_week": 0.10492313267560195,
+    "month": 0.027846894248874977,
+    "time_index": 0.2867078755902102,
+    "lag_1": 0.039212155472410665,
+    "lag_7": 0.04143235521044917,
+    "rolling_7": 0.13066924555037213
+  },
+  "trained_at": "2026-12-27T14:03:41+00:00",
+  "data_limitations": [
+    "Demand is sparse for many products.",
+    "The trained model did not beat the zero baseline."
+  ],
+  "status": "not_ready"
+}

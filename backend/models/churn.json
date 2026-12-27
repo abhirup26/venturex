@@ -1,0 +1,105 @@
+{
+  "model_name": "churn_logistic_regression",
+  "algorithm": "logistic_regression",
+  "target": "churned",
+  "version": "4.1",
+  "horizon_days": 90,
+  "row_count": 491,
+  "positive_rate": 0.32790224032586557,
+  "baseline_pr_auc": 0.32790224032586557,
+  "metrics": {
+    "logistic_regression": {
+      "accuracy": 0.5757575757575758,
+      "precision": 0.4634146341463415,
+      "recall": 0.48717948717948717,
+      "f1": 0.475,
+      "roc_auc": 0.6247863247863248,
+      "pr_auc": 0.5329216401886652,
+      "confusion_matrix": [
+        [
+          38,
+          22
+        ],
+        [
+          20,
+          19
+        ]
+      ]
+    },
+    "random_forest": {
+      "accuracy": 0.5252525252525253,
+      "precision": 0.25,
+      "recall": 0.10256410256410256,
+      "f1": 0.14545454545454545,
+      "roc_auc": 0.5177350427350428,
+      "pr_auc": 0.4155224446417659,
+      "confusion_matrix": [
+        [
+          48,
+          12
+        ],
+        [
+          35,
+          4
+        ]
+      ]
+    },
+    "gradient_boosting": {
+      "accuracy": 0.5656565656565656,
+      "precision": 0.3888888888888889,
+      "recall": 0.1794871794871795,
+      "f1": 0.24561403508771928,
+      "roc_auc": 0.5790598290598291,
+      "pr_auc": 0.43943260351159646,
+      "confusion_matrix": [
+        [
+          49,
+          11
+        ],
+        [
+          32,
+          7
+        ]
+      ]
+    }
+  },
+  "best_metrics": {
+    "accuracy": 0.5757575757575758,
+    "precision": 0.4634146341463415,
+    "recall": 0.48717948717948717,
+    "f1": 0.475,
+    "roc_auc": 0.6247863247863248,
+    "pr_auc": 0.5329216401886652,
+    "confusion_matrix": [
+      [
+        38,
+        22
+      ],
+      [
+        20,
+        19
+      ]
+    ]
+  },
+  "feature_importance": {
+    "recency_days": -0.02316858881858809,
+    "frequency": 0.5721683332294428,
+    "monetary": -0.7641825284324175,
+    "avg_order_value": 0.3210268168858835,
+    "tenure_days": 0.17756878281363284,
+    "orders_last_30": -0.04012983163104046,
+    "orders_prev_30": -0.022117409271715162,
+    "purchase_trend": -0.012588174859763853
+  },
+  "trained_at": "2026-12-27T14:03:40+00:00",
+  "data_limitations": [
+    "Labels depend on a fixed historical cutoff.",
+    "Only 12 months of synthetic demo data are available."
+  ],
+  "quality_gate": "passed",
+  "quality_reason": null,
+  "status": "ready",
+  "churn_definition": "A customer is labelled churned when they have no completed, non-returned order in the 90 days after the feature cutoff date. Features use only orders on or before the cutoff.",
+  "cutoff_date": "2026-09-28",
+  "max_date": "2026-12-27"
+}

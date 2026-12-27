@@ -1,0 +1,104 @@
+{
+  "model_name": "purchase_random_forest",
+  "algorithm": "random_forest",
+  "target": "will_purchase",
+  "version": "4.1",
+  "horizon_days": 30,
+  "row_count": 491,
+  "positive_rate": 0.2708757637474542,
+  "baseline_pr_auc": 0.2708757637474542,
+  "metrics": {
+    "logistic_regression": {
+      "accuracy": 0.45454545454545453,
+      "precision": 0.15384615384615385,
+      "recall": 0.4444444444444444,
+      "f1": 0.22857142857142856,
+      "roc_auc": 0.43072702331961593,
+      "pr_auc": 0.20903386434980425,
+      "confusion_matrix": [
+        [
+          37,
+          44
+        ],
+        [
+          10,
+          8
+        ]
+      ]
+    },
+    "random_forest": {
+      "accuracy": 0.7777777777777778,
+      "precision": 0.25,
+      "recall": 0.1111111111111111,
+      "f1": 0.15384615384615385,
+      "roc_auc": 0.6045953360768175,
+      "pr_auc": 0.3001806694313782,
+      "confusion_matrix": [
+        [
+          75,
+          6
+        ],
+        [
+          16,
+          2
+        ]
+      ]
+    },
+    "gradient_boosting": {
+      "accuracy": 0.7070707070707071,
+      "precision": 0.07692307692307693,
+      "recall": 0.05555555555555555,
+      "f1": 0.06451612903225806,
+      "roc_auc": 0.575445816186557,
+      "pr_auc": 0.2645205659010856,
+      "confusion_matrix": [
+        [
+          69,
+          12
+        ],
+        [
+          17,
+          1
+        ]
+      ]
+    }
+  },
+  "best_metrics": {
+    "accuracy": 0.7777777777777778,
+    "precision": 0.25,
+    "recall": 0.1111111111111111,
+    "f1": 0.15384615384615385,
+    "roc_auc": 0.6045953360768175,
+    "pr_auc": 0.3001806694313782,
+    "confusion_matrix": [
+      [
+        75,
+        6
+      ],
+      [
+        16,
+        2
+      ]
+    ]
+  },
+  "feature_importance": {
+    "recency_days": 0.20315545895240797,
+    "frequency": 0.08194168703576699,
+    "monetary": 0.20657927037650206,
+    "avg_order_value": 0.20723392119900014,
+    "tenure_days": 0.2124261479099693,
+    "orders_last_30": 0.026208268133391444,
+    "orders_prev_30": 0.023833035637690018,
+    "purchase_trend": 0.038622210755272154
+  },
+  "trained_at": "2026-12-27T14:03:40+00:00",
+  "data_limitations": [
+    "Labels depend on a fixed historical cutoff.",
+    "Only 12 months of synthetic demo data are available."
+  ],
+  "quality_gate": "passed",
+  "quality_reason": null,
+  "status": "ready",
+  "cutoff_date": "2026-11-27",
+  "max_date": "2026-12-27"
+}

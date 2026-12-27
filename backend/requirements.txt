@@ -1,15 +1,23 @@
 # VentureX backend dependencies
-# Install with: pip install -r requirements.txt
+# Supported environment: Python 3.11 only (Docker production image and CI).
+# Python 3.9 and 3.10 are not supported. The production image installs
+# requirements.lock, which pins every transitive dependency resolved on 3.11.
+#
+# Regenerate the lock file from a clean Python 3.11 image:
+#   docker run --rm -v "$PWD:/app" -w /app python:3.11-slim \
+#     sh -c "pip install -q -r requirements.txt && pip freeze > requirements.lock"
 
 # Web framework
-fastapi==0.115.6
+fastapi==0.168.5
 uvicorn[standard]==0.34.0
 pydantic==2.10.3
 pydantic-settings==2.10.1
-python-multipart==0.0.9
+python-multipart==0.0.37
 
-# Database
+# Database (SQLAlchemy uses psycopg2 for PostgreSQL URLs)
 SQLAlchemy==2.0.58
+alembic==1.13.2
+psycopg2-binary==2.9.9
 
 # Analytics
 pandas==2.1.4
@@ -18,13 +26,11 @@ scikit-learn==1.5.2
 python-dateutil==2.9.0
 chardet==5.0.0
 
-# Report generation (Part 11)
+# Report generation (PDF requires ReportLab; Excel uses openpyxl)
 openpyxl==3.1.4
 reportlab==4.2.0
 
-# Testing (Part 3)
-pytest==8.3.4
+# Testing and PDF verification (used by the test suite and QA)
+pytest==9.2.0
 httpx==0.28.1
-
-# PDF verification (optional, local QA only)
-pypdf==3.17.4
+pypdf==7.4.2

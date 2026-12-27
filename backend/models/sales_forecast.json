@@ -1,0 +1,52 @@
+{
+  "model_name": "ses",
+  "algorithm": "ses",
+  "target": "daily_revenue",
+  "version": "4.1",
+  "city_id": null,
+  "category": null,
+  "row_count": 366,
+  "date_start": "2025-12-27",
+  "date_end": "2026-12-27",
+  "trained_at": "2026-12-27T14:03:39+00:00",
+  "metrics": {
+    "naive": {
+      "mae": 1490.4148648648647,
+      "rmse": 1955.7730127752554,
+      "mape": 55.57321753078808
+    },
+    "moving_average": {
+      "mae": 1498.5922779922782,
+      "rmse": 1965.4999255020014,
+      "mape": 55.32196483599038
+    },
+    "seasonal_naive": {
+      "mae": 1848.2452702702706,
+      "rmse": 2299.7372612930653,
+      "mape": 70.82684537330172
+    },
+    "ses": {
+      "mae": 1402.765732189948,
+      "rmse": 1857.5370708680387,
+      "mape": 60.466431618725146
+    },
+    "holt": {
+      "mae": 2379.8980972634145,
+      "rmse": 2806.6309049511115,
+      "mape": 115.08444371473836
+    }
+  },
+  "best_metrics": {
+    "mae": 1402.765732189948,
+    "rmse": 1857.5370708680387,
+    "mape": 60.466431618725146
+  },
+  "baseline_mae": 1490.4148648648647,
+  "quality_gate": "passed",
+  "quality_reason": null,
+  "data_limitations": [
+    "Only 12 months of synthetic demo data are available.",
+    "Holiday and promotion effects are not explicitly modelled."
+  ],
+  "status": "ready"
+}
