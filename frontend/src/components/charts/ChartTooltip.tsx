@@ -26,7 +26,7 @@ export function ChartTooltip({
 
   return (
     <div
-      className="rounded-lg border px-3 py-2"
+      className="shadow-pop rounded-lg border px-3 py-2"
       style={{
         borderColor: theme.tooltipBorder,
         backgroundColor: theme.tooltipSurface,

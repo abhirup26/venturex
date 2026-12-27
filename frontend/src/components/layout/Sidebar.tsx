@@ -94,8 +94,9 @@ export function Sidebar({ open, onClose, collapsed, onToggleCollapse }: SidebarP
               Workspace
             </p>
           )}
-          <ul className="space-y-0.5">
-            {NAV_ITEMS.map((item) => (
+          <nav aria-label="Menu" className="flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
+            <ul className="space-y-0.5">
+              {NAV_ITEMS.map((item) => (
               <li key={item.path}>
                 <NavLink
                   to={item.path}
@@ -117,7 +118,8 @@ export function Sidebar({ open, onClose, collapsed, onToggleCollapse }: SidebarP
                 </NavLink>
               </li>
             ))}
-          </ul>
+            </ul>
+          </nav>
         </div>
 
         <div className="border-t border-line px-3 py-3 dark:border-white/10">

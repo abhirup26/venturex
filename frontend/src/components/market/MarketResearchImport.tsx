@@ -8,7 +8,13 @@ import { EmptyPanel } from "@/components/common/States";
 
 interface MarketResearchImportProps {
   importedData: ImportedDataData | null;
-  importResult: { imported: number; skipped: number; duplicates: number; error: string | null } | null;
+  importResult: {
+    imported: number;
+    skipped: number;
+    duplicates: number;
+    errors?: string[];
+    error: string | null;
+  } | null;
   onImport: (file: File, sourceName: string) => void;
   onRefresh: () => void;
   loading: boolean;
@@ -25,8 +31,18 @@ export function MarketResearchImport({
   const [file, setFile] = useState<File | null>(null);
   const [sourceName, setSourceName] = useState("USER_UPLOAD");
   const [importing, setImporting] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const handleFile = useCallback((f: File) => {
+    const name = f.name.toLowerCase();
+    const allowed =
+      name.endsWith(".csv") || name.endsWith(".xlsx") || name.endsWith(".xls");
+    if (!allowed) {
+      setFile(null);
+      setValidationError("Unsupported file type. Please upload a CSV or Excel file.");
+      return;
+    }
+    setValidationError(null);
     setFile(f);
     setDragActive(false);
   }, []);
@@ -214,6 +230,11 @@ export function MarketResearchImport({
         )}
       </div>
 
+      {validationError && (
+        <div role="alert" className="mt-2 rounded-lg border border-red-200 bg-red-50 p-2 text-xs text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
+          {validationError}
+        </div>
+      )}
       {importResult?.error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
           <AlertCircle size={13} className="inline mr-1" />
@@ -222,7 +243,7 @@ export function MarketResearchImport({
       )}
 
       {importResult && !importResult.error && importResult.imported > 0 && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-xs text-emerald-800">
+        <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2 text-xs text-emerald-800">
           <CheckCircle size={13} className="inline mr-1" />
           Imported {importResult.imported} record
           {importResult.imported === 1 ? "" : "s"}.{" "}
@@ -263,6 +284,7 @@ export function MarketResearchImport({
               </p>
               <input
                 type="file"
+                aria-label="Market research file"
                 accept=".csv,.xlsx,.xls"
                 onChange={(e) => {
                   const f = e.target.files?.[0];
@@ -291,11 +313,12 @@ export function MarketResearchImport({
             )}
 
             <div className="flex flex-col gap-2">
-              <label className="flex items-center justify-between text-xs text-slate-600">
+              <label className="flex items-center justify-between text-xs text-slate-600" htmlFor="source-name">
                 <span>Source name</span>
                 <span className="text-2xs text-slate-400">Tags imported records</span>
               </label>
               <input
+                id="source-name"
                 type="text"
                 value={sourceName}
                 onChange={(e) => setSourceName(e.target.value)}
@@ -307,7 +330,7 @@ export function MarketResearchImport({
             <button
               type="button"
               onClick={handleImport}
-              disabled={!file || importing}
+              disabled={!file || importing || Boolean(validationError)}
               className="btn-primary w-full"
             >
               {importing ? (
