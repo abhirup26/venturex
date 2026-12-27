@@ -10,7 +10,8 @@ from typing import Any, Dict
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_db
+from app.api.deps import get_db, require_permission
+from app.core.errors import AppError
 from app.database.sa_models import City
 from app.services import reports_service
 from app.services.filters import Filters, validate_order_status
@@ -80,6 +81,8 @@ def preview_report(
         }
     except HTTPException:
         raise
+    except AppError:
+        raise
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except Exception as e:
@@ -109,6 +112,7 @@ def generate_report(
         order_status = body.get("order_status", "completed")
         segment = body.get("segment")
         include_charts = body.get("include_charts", True)
+        custom_sections = body.get("custom_sections")
 
         if not report_type:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="'report_type' is required")
@@ -130,6 +134,7 @@ def generate_report(
             order_status=order_status,
             segment=segment,
             include_charts=include_charts,
+            custom_sections=custom_sections,
         )
 
         return {
@@ -152,6 +157,8 @@ def generate_report(
         }
 
     except HTTPException:
+        raise
+    except AppError:
         raise
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
@@ -232,6 +239,7 @@ def get_history() -> Dict[str, Any]:
 )
 def delete_report(
     report_id: str,
+    _user=Depends(require_permission("reports.delete")),
 ) -> Dict[str, Any]:
     """Delete a report and its file."""
     try:
@@ -350,6 +358,8 @@ def export_data(
             )
 
     except HTTPException:
+        raise
+    except AppError:
         raise
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
