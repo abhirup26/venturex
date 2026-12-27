@@ -119,6 +119,22 @@ def _counts_scope(filters: Filters, start: date, end: date) -> Dict[str, Any]:
     return scope
 
 
+def _window_bounds(db: Session, filters: Filters) -> Tuple[date, date]:
+    """Resolve the window, converting a no-data window into InsufficientData.
+
+    ``data_range`` raises when the database has no orders at all. Facts must
+    report a clear "insufficient data" reason instead, so the error type is
+    normalised here.
+    """
+    from app.core.errors import InvalidParameterError
+
+    try:
+        start, end = data_range(db, filters)
+    except InvalidParameterError as exc:
+        raise InsufficientData(str(exc), "orders in the database") from exc
+    return start, end
+
+
 def _window(filters: Filters, start: date, end: date):
     """Completed, non-returned orders inside ``start``..``end``.
 
@@ -167,7 +183,7 @@ def _uncertainty_for_counts(scope: Mapping[str, Any], rows: int, revenue: float)
 
 def revenue_fact(db: Session, filters: Filters) -> Fact:
     """Total revenue and completed-order counts for the current scope."""
-    start, end = data_range(db, filters)
+    start, end = _window_bounds(db, filters)
     scope = _counts_scope(filters, start, end)
     order_scope_subq = _window(filters, start, end).subquery("scope_orders")
     row = db.execute(
@@ -200,7 +216,7 @@ def revenue_fact(db: Session, filters: Filters) -> Fact:
 
 
 def order_count_fact(db: Session, filters: Filters) -> Fact:
-    start, end = data_range(db, filters)
+    start, end = _window_bounds(db, filters)
     scope = _counts_scope(filters, start, end)
     order_scope_subq = _window(filters, start, end).subquery("scope_orders")
     row = db.execute(select(func.count(order_scope_subq.c.order_id))).scalar_one()
@@ -219,7 +235,7 @@ def order_count_fact(db: Session, filters: Filters) -> Fact:
 
 
 def customer_count_fact(db: Session, filters: Filters) -> Fact:
-    start, end = data_range(db, filters)
+    start, end = _window_bounds(db, filters)
     scope = _scope_dict(filters, start, end)
     scope["row_filter"] = "all customer records"
     total = db.execute(select(func.count(Customer.id))).scalar_one() or 0
@@ -238,7 +254,7 @@ def customer_count_fact(db: Session, filters: Filters) -> Fact:
 
 
 def city_revenue_fact(db: Session, filters: Filters) -> Fact:
-    start, end = data_range(db, filters)
+    start, end = _window_bounds(db, filters)
     scope = _scope_dict(filters, start, end)
     scope["row_filter"] = "completed, non-returned orders"
     rows = db.execute(
@@ -280,7 +296,7 @@ def city_revenue_fact(db: Session, filters: Filters) -> Fact:
 
 
 def product_revenue_fact(db: Session, filters: Filters) -> Fact:
-    start, end = data_range(db, filters)
+    start, end = _window_bounds(db, filters)
     scope = _scope_dict(filters, start, end)
     scope["row_filter"] = "completed, non-returned orders"
     rows = db.execute(
@@ -327,7 +343,7 @@ def product_revenue_fact(db: Session, filters: Filters) -> Fact:
 
 def payment_coverage_fact(db: Session, filters: Filters) -> Fact:
     """How many completed orders have a matching payment record."""
-    start, end = data_range(db, filters)
+    start, end = _window_bounds(db, filters)
     scope = _counts_scope(filters, start, end)
     row = db.execute(
         select(
@@ -360,7 +376,7 @@ def payment_coverage_fact(db: Session, filters: Filters) -> Fact:
 
 
 def expense_coverage_fact(db: Session, filters: Filters) -> Fact:
-    start, end = data_range(db, filters)
+    start, end = _window_bounds(db, filters)
     scope = _scope_dict(filters, start, end)
     scope["row_filter"] = "all expense rows"
     total_expenses = db.execute(select(func.coalesce(func.sum(Expense.amount), 0.0))).scalar_one() or 0.0
@@ -385,7 +401,7 @@ def expense_coverage_fact(db: Session, filters: Filters) -> Fact:
 
 
 def marketing_performance_fact(db: Session, filters: Filters) -> Fact:
-    start, end = data_range(db, filters)
+    start, end = _window_bounds(db, filters)
     scope = _scope_dict(filters, start, end)
     scope["row_filter"] = "all campaigns"
     rows = db.execute(
@@ -434,7 +450,7 @@ def marketing_performance_fact(db: Session, filters: Filters) -> Fact:
 
 def data_coverage_fact(db: Session, filters: Filters) -> Fact:
     """How much of the selected period has order data."""
-    start, end = data_range(db, filters)
+    start, end = _window_bounds(db, filters)
     span_days = max(1, (end - start).days + 1)
     scope_orders = _window(filters, start, end).subquery("scope_orders")
     row = db.execute(
@@ -467,7 +483,7 @@ def data_coverage_fact(db: Session, filters: Filters) -> Fact:
 
 def orders_daily_fact(db: Session, filters: Filters) -> Fact:
     """Daily revenue series, including zero days, used for trend and anomaly work."""
-    start, end = data_range(db, filters)
+    start, end = _window_bounds(db, filters)
     scope = _scope_dict(filters, start, end)
     scope["row_filter"] = "completed, non-returned orders"
     rows = db.execute(
@@ -505,7 +521,7 @@ def orders_daily_fact(db: Session, filters: Filters) -> Fact:
 
 def payment_coverage_fact(db: Session, filters: Filters) -> Fact:
     """How many completed orders have a matching payment record."""
-    start, end = data_range(db, filters)
+    start, end = _window_bounds(db, filters)
     scope = _counts_scope(filters, start, end)
     window = _window(filters, start, end).subquery("scope_orders")
     row = db.execute(
@@ -538,7 +554,7 @@ def payment_coverage_fact(db: Session, filters: Filters) -> Fact:
 
 
 def expense_coverage_fact(db: Session, filters: Filters) -> Fact:
-    start, end = data_range(db, filters)
+    start, end = _window_bounds(db, filters)
     scope = _scope_dict(filters, start, end)
     scope["row_filter"] = "all expense rows"
     total_expenses = db.execute(select(func.coalesce(func.sum(Expense.amount), 0.0))).scalar_one() or 0.0
@@ -563,7 +579,7 @@ def expense_coverage_fact(db: Session, filters: Filters) -> Fact:
 
 
 def marketing_performance_fact(db: Session, filters: Filters) -> Fact:
-    start, end = data_range(db, filters)
+    start, end = _window_bounds(db, filters)
     scope = _scope_dict(filters, start, end)
     scope["row_filter"] = "all campaigns"
     rows = db.execute(
