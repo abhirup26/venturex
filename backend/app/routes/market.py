@@ -23,7 +23,7 @@ from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
-from app.api.deps import envelope, get_db
+from app.api.deps import envelope, get_db, get_filters
 from app.database.sa_models import City, Competitor, ImportedCompetitor, MarketResearch
 from app.schemas.common import CityOpportunityRow, ExpansionReport, ImportedCompetitorRow, MarketResearchRow, ScoringResult
 from app.services.filters import Filters
@@ -34,6 +34,7 @@ from app.services.market_service import (
     compute_scores,
     expansion_report,
     import_market_data,
+    preview_market_import,
 )
 
 router = APIRouter(prefix="/market", tags=["market expansion"])
@@ -47,12 +48,10 @@ def _city_name_map(db: Session) -> Dict[int, str]:
 
 @router.get("/overview")
 def market_overview(
-    start_date: Optional[str] = Query(None, description="Inclusive start date (YYYY-MM-DD)."),
-    end_date: Optional[str] = Query(None, description="Inclusive end date (YYYY-MM-DD)."),
+    filters: Filters = Depends(get_filters),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     from app.services.scope import data_range
-    filters = Filters(start_date=start_date, end_date=end_date)
     start, end = data_range(db, filters)
     effective = filters.with_dates(start, end)
 
@@ -90,6 +89,7 @@ def market_overview(
             "top_opportunity_city": top.model_dump() if top else None,
             "scored_cities": [r.model_dump() for r in scores.scored_cities],
         },
+        filters,
         meta={"note": "Provisional opportunity scores are internal-performance-based and re-computed on each request. External market data is included only when imported."},
     )
 
@@ -98,12 +98,10 @@ def market_overview(
 
 @router.get("/cities")
 def market_cities(
-    start_date: Optional[str] = Query(None, description="Inclusive start date (YYYY-MM-DD)."),
-    end_date: Optional[str] = Query(None, description="Inclusive end date (YYYY-MM-DD)."),
+    filters: Filters = Depends(get_filters),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     from app.services.scope import data_range
-    filters = Filters(start_date=start_date, end_date=end_date)
     start, end = data_range(db, filters)
     effective = filters.with_dates(start, end)
 
@@ -146,19 +144,16 @@ def market_cities(
         }
         for c, in db.execute(select(City).order_by(City.name)).all()
     ]
-    return envelope(rows, meta={"note": "Competitor counts combine seeded DEMO competitor records and user-imported competitors. research_count is the number of imported market-research records for the city."})
+    return envelope(rows, filters, meta={"note": "Competitor counts combine seeded DEMO competitor records and user-imported competitors. research_count is the number of imported market-research records for the city."})
 
 
 # ------------------------------------------------------------------------- city opportunity (default weights)
 
 @router.get("/city-opportunity")
 def city_opportunity(
-    start_date: Optional[str] = Query(None, description="Inclusive start date (YYYY-MM-DD)."),
-    end_date: Optional[str] = Query(None, description="Inclusive end date (YYYY-MM-DD)."),
+    filters: Filters = Depends(get_filters),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
-    from app.services.scope import data_range
-    filters = Filters(start_date=start_date, end_date=end_date)
     result = compute_scores(db, filters)
     return envelope(
         {
@@ -168,6 +163,7 @@ def city_opportunity(
             "methodology": result.methodology,
             "note": result.note,
         },
+        filters,
         meta={"data_source": "SYNTHETIC DEMO DATA + COMPUTED INDICATORS", "provisional": True},
     )
 
@@ -177,12 +173,10 @@ def city_opportunity(
 @router.post("/calculate-scores")
 def calculate_scores(
     weights: Optional[Dict[str, float]] = None,
-    start_date: Optional[str] = Query(None, description="Inclusive start date (YYYY-MM-DD)."),
-    end_date: Optional[str] = Query(None, description="Inclusive end date (YYYY-MM-DD)."),
+    filters: Filters = Depends(get_filters),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     from app.services.market_service import DEFAULT_WEIGHTS, FACTOR_LABELS
-    from app.services.scope import data_range
     if weights is None:
         weights = {}
     canonical: Dict[str, float] = {}
@@ -196,7 +190,6 @@ def calculate_scores(
                 canonical[matched] = float(v)
             else:
                 raise ValueError(f"Unknown factor '{k}'.")
-    filters = Filters(start_date=start_date, end_date=end_date)
     result = compute_scores(db, filters, canonical or None)
     return envelope(
         {
@@ -206,6 +199,7 @@ def calculate_scores(
             "methodology": result.methodology,
             "note": result.note,
         },
+        filters,
         meta={"data_source": "SYNTHETIC DEMO DATA + COMPUTED INDICATORS", "provisional": True},
     )
 
@@ -321,6 +315,15 @@ def competitor_analysis(
 
 # ------------------------------------------------------------------------- import
 
+@router.post("/import/preview")
+def market_import_preview(file: UploadFile = File(...), source_name: str = Form(default="USER_UPLOAD", description="Name to tag imported records with."), db: Session = Depends(get_db)):
+    result = preview_market_import(db, file, source_name)
+    return envelope(
+        result,
+        meta={"note": "Preview only. No records were saved. Confirm the import to write valid rows."},
+    )
+
+
 @router.post("/import")
 def market_import(file: UploadFile = File(...), source_name: str = Form(default="USER_UPLOAD", description="Name to tag imported records with."), db: Session = Depends(get_db)):
     result = import_market_data(db, file, source_name)
@@ -400,7 +403,6 @@ def imported_data(
 
 @router.get("/expansion-report/{city_id:int}")
 def get_expansion_report(city_id: int, db: Session = Depends(get_db)) -> Dict[str, Any]:
-    from app.services.filters import Filters
-    filters = Filters()
+    filters = Filters(city_id=city_id)
     report = expansion_report(db, filters, city_id)
     return envelope(report, meta={"data_source": "SYNTHETIC DEMO DATA + COMPUTED INDICATORS"})

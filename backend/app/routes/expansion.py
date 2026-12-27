@@ -1,49 +1,100 @@
 """
-Market expansion router.
+Legacy market expansion routes.
 
-City comparison, opportunity scoring, and expansion recommendations.
-Wired to analytics in a later phase.
+Kept for backward compatibility. They now return real calculated results from
+the market scoring service instead of hardcoded demo figures.
 """
 
-from typing import Optional
+from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_db
+from app.services import market_service
+from app.services.filters import Filters
 
 router = APIRouter()
 
 
+def _scored_rows(db: Session, filters: Filters, weights=None):
+    result = market_service.compute_scores(db, filters, weights)
+    return result
+
+
 @router.get("/expansion/cities")
-async def city_comparison():
-    return {
-        "cities": [
-            {"cityId": "CITY-004", "name": "Bangalore", "state": "Karnataka", "populationEstimate": 8450000, "existingCustomers": 190, "existingOrders": 1120, "averageOrderValue": 205.0, "orderGrowthRate": 14.3, "estimatedDeliveryCostPerOrder": 52.0, "estimatedProfitability": 22.6, "hasQuickbiteCenter": False, "opportunityScore": 78.4, "rank": 1},
-            {"cityId": "CITY-005", "name": "Hyderabad", "state": "Telangana", "populationEstimate": 6900000, "existingCustomers": 145, "existingOrders": 860, "averageOrderValue": 198.0, "orderGrowthRate": 11.8, "estimatedDeliveryCostPerOrder": 48.0, "estimatedProfitability": 24.1, "hasQuickbiteCenter": False, "opportunityScore": 74.9, "rank": 2},
-            {"cityId": "CITY-006", "name": "Ahmedabad", "state": "Gujarat", "populationEstimate": 5600000, "existingCustomers": 95, "existingOrders": 540, "averageOrderValue": 185.0, "orderGrowthRate": 9.2, "estimatedDeliveryCostPerOrder": 42.0, "estimatedProfitability": 26.8, "hasQuickbiteCenter": False, "opportunityScore": 71.6, "rank": 3},
-        ],
-        "demo": True,
-    }
+async def city_comparison(db: Session = Depends(get_db)) -> Dict[str, Any]:
+    result = _scored_rows(db, Filters())
+    cities = []
+    for row in result.scored_cities:
+        cities.append({
+            "cityId": row.city_code,
+            "name": row.city,
+            "state": row.state,
+            "populationEstimate": row.population_estimate,
+            "existingCustomers": row.existing_customers,
+            "existingOrders": row.existing_orders,
+            "averageOrderValue": row.average_order_value,
+            "orderGrowthRate": row.order_growth_rate,
+            "estimatedDeliveryCostPerOrder": row.estimated_delivery_cost_per_order,
+            "estimatedProfitability": row.estimated_profitability,
+            "hasQuickbiteCenter": row.has_quickbite_center,
+            "opportunityScore": row.opportunity_score,
+            "rank": row.rank,
+        })
+    return {"cities": cities, "demo": False, "data_source": "SQLite orders and seeded city data"}
 
 
 @router.get("/expansion/score")
-async def opportunity_scoring(weights: Optional[dict] = None):
+async def opportunity_scoring(
+    demand_potential: Optional[float] = Query(None),
+    order_growth: Optional[float] = Query(None),
+    revenue_potential: Optional[float] = Query(None),
+    average_order_value: Optional[float] = Query(None),
+    contribution_margin: Optional[float] = Query(None),
+    competition_intensity: Optional[float] = Query(None),
+    delivery_cost: Optional[float] = Query(None),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    supplied = {
+        "demand_potential": demand_potential,
+        "order_growth": order_growth,
+        "revenue_potential": revenue_potential,
+        "average_order_value": average_order_value,
+        "contribution_margin": contribution_margin,
+        "competition_intensity": competition_intensity,
+        "delivery_cost": delivery_cost,
+    }
+    weights = {k: v for k, v in supplied.items() if v is not None}
+    result = _scored_rows(db, Filters(), weights or None)
     return {
-        "weights": {"existingDemand": 25, "orderGrowth": 20, "averageOrderValue": 15, "deliveryCost": 10, "competition": 15, "profitability": 10, "marketSize": 5},
+        "weights": result.weights,
+        "total_weight": result.total_weight,
         "scoredCities": [
-            {"cityId": "CITY-004", "name": "Bangalore", "opportunityScore": 78.4, "rank": 1},
-            {"cityId": "CITY-005", "name": "Hyderabad", "opportunityScore": 74.9, "rank": 2},
-            {"cityId": "CITY-006", "name": "Ahmedabad", "opportunityScore": 71.6, "rank": 3},
+            {"cityId": r.city_code, "name": r.city, "opportunityScore": r.opportunity_score, "rank": r.rank}
+            for r in result.scored_cities
         ],
-        "demo": True,
+        "demo": False,
     }
 
 
 @router.get("/expansion/recommendations")
-async def expansion_recommendations():
-    return {
-        "recommendations": [
-            {"city": "Bangalore", "score": 78.4, "reason": "Highest growth rate (14.3%), good delivery economics, and relatively lower existing demand saturation make it the strongest expansion candidate.", "risk": "Growing competition in the tech-hub area and traffic congestion during peak hours could increase delivery time and cost.", "investment": "INR 1.8-2.2 Cr for first 3 hubs + marketing", "breakeven": "~9-11 months at current growth trajectory"},
-            {"city": "Hyderabad", "score": 74.9, "reason": "Strong profitability (24.1%), low delivery cost, and solid growth (11.8%) with limited existing QuickBite presence — a blue-ocean opportunity.", "risk": "Smaller existing customer base means slower initial revenue ramp; need to invest in brand awareness and customer acquisition.", "investment": "INR 1.4-1.8 Cr for 2 hubs + local marketing", "breakeven": "~10-13 months"},
-            {"city": "Ahmedabad", "score": 71.6, "reason": "Lowest delivery cost (INR 42) and highest margin (26.8%) among compared cities. Strong unit economics with modest existing demand.", "risk": "Smaller population base (5.6M) and slower growth (9.2%) limit ceiling. Demand may be seasonally variable.", "investment": "INR 1.0-1.4 Cr for 1-2 hubs + marketing", "breakeven": "~8-10 months given strong margins"},
-        ],
-        "demo": True,
-    }
+async def expansion_recommendations(db: Session = Depends(get_db)) -> Dict[str, Any]:
+    result = _scored_rows(db, Filters())
+    recommendations = []
+    for row in result.scored_cities[:3]:
+        strengths = []
+        if row.order_growth_rate is not None:
+            strengths.append(f"order growth {row.order_growth_rate:.1f}%")
+        if row.gross_margin_pct is not None:
+            strengths.append(f"gross margin {row.gross_margin_pct:.1f}%")
+        recommendations.append({
+            "city": row.city,
+            "score": row.opportunity_score,
+            "reason": "Top-ranked by the weighted opportunity score"
+            + (f" ({', '.join(strengths)})" if strengths else "") + ".",
+            "risk": "Opportunity scores are provisional and based on internal performance data plus seeded demo figures.",
+            "investment": "N/A",
+            "breakeven": "N/A",
+        })
+    return {"recommendations": recommendations, "demo": False}
