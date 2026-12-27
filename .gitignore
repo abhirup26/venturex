@@ -45,3 +45,9 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# TLS certificates (never commit private keys)
+certs/
+
+# Monitoring token file (never commit)
+deploy/monitoring/monitoring_token
