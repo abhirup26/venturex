@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 import { EmptyPanel } from "@/components/common/States";
 import { SearchField } from "@/components/common/DataTable";
@@ -17,15 +18,18 @@ function RecommendationCard({
   onStatusChange,
   onAssign,
   onAddNote,
+  disabled = false,
 }: {
   rec: RecommendationRow;
-  onStatusChange: (id: string, status: Status) => void;
-  onAssign: (id: string, owner: string, targetDate?: string) => void;
-  onAddNote: (id: string, author: string, note: string) => void;
+  onStatusChange: (id: string, status: Status) => Promise<boolean>;
+  onAssign: (id: string, owner: string, targetDate?: string) => Promise<boolean>;
+  onAddNote: (id: string, author: string, note: string) => Promise<boolean>;
+  disabled?: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [owner, setOwner] = useState("");
   const [targetDate, setTargetDate] = useState("");
+  const [pending, setPending] = useState<null | "status" | "assign" | "note">(null);
   const [noteAuthor, setNoteAuthor] = useState("Analyst");
   const [noteText, setNoteText] = useState("");
 
@@ -104,9 +108,10 @@ function RecommendationCard({
               aria-label={`Status for ${rec.id}`}
               aria-haspopup="menu"
               aria-expanded={menuOpen}
+              disabled={disabled || pending === "status"}
               onClick={() => setMenuOpen((v) => !v)}
             >
-              {rec.status}
+              {pending === "status" ? "Saving…" : rec.status}
             </button>
             {menuOpen && (
               <div className="absolute right-0 top-full mt-1 z-50 min-w-[180px]">
@@ -116,8 +121,11 @@ function RecommendationCard({
                       key={s}
                       className={`w-full text-left px-3 py-2 text-xs font-medium hover:bg-slate-50 transition ${rec.status === s ? "bg-slate-100 text-slate-900" : ""}`}
                       onClick={() => {
-                        onStatusChange(rec.id, s);
+                        setPending("status");
                         setMenuOpen(false);
+                        void Promise.resolve(onStatusChange(rec.id, s)).finally(() =>
+                          setPending(null)
+                        );
                       }}
                     >
                       {s}
@@ -134,12 +142,15 @@ function RecommendationCard({
                 type="text"
                 placeholder="Owner"
                 aria-label={`Owner for ${rec.id}`}
+                disabled={disabled}
                 value={owner}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setOwner(e.target.value)}
                 className="input-field min-w-0 flex-1 text-xs"
               />
               <input
                 type="date"
+                aria-label={`Target date for ${rec.id}`}
+                disabled={disabled}
                 value={targetDate}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTargetDate(e.target.value)}
                 className="input-field w-[148px] shrink-0 text-xs"
@@ -149,10 +160,15 @@ function RecommendationCard({
               type="button"
               className="btn-ghost w-full"
               aria-label={`Assign ${rec.id}`}
-              disabled={!owner && !targetDate}
-              onClick={() => onAssign(rec.id, owner, targetDate || undefined)}
+              disabled={disabled || pending === "assign" || (!owner && !targetDate)}
+              onClick={() => {
+                setPending("assign");
+                void Promise.resolve(
+                  onAssign(rec.id, owner.trim(), targetDate || undefined)
+                ).finally(() => setPending(null));
+              }}
             >
-              Assign
+              {pending === "assign" ? "Saving…" : "Assign"}
             </button>
           </div>
         </div>
@@ -177,6 +193,7 @@ function RecommendationCard({
             type="text"
             aria-label={`Note author for ${rec.id}`}
             placeholder="Author"
+            disabled={disabled}
             value={noteAuthor}
             onChange={(event) => setNoteAuthor(event.target.value)}
             className="input-field h-8 w-32 text-xs"
@@ -185,6 +202,7 @@ function RecommendationCard({
             type="text"
             aria-label={`Note for ${rec.id}`}
             placeholder="Add a note"
+            disabled={disabled}
             value={noteText}
             onChange={(event) => setNoteText(event.target.value)}
             className="input-field h-8 min-w-0 flex-1 text-xs"
@@ -192,14 +210,20 @@ function RecommendationCard({
           <button
             type="button"
             aria-label={`Add note for ${rec.id}`}
-            disabled={!noteText.trim()}
+            disabled={disabled || pending === "note" || !noteText.trim()}
             onClick={() => {
-              onAddNote(rec.id, noteAuthor.trim() || "Analyst", noteText.trim());
-              setNoteText("");
+              const text = noteText.trim();
+              const author = noteAuthor.trim() || "Analyst";
+              setPending("note");
+              void Promise.resolve(onAddNote(rec.id, author, text))
+                .then((ok) => {
+                  if (ok) setNoteText("");
+                })
+                .finally(() => setPending(null));
             }}
             className="btn-secondary h-8"
           >
-            Add note
+            {pending === "note" ? "Saving…" : "Add note"}
           </button>
         </div>
       </div>
@@ -229,6 +253,8 @@ function RecommendationsPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [showFilters, setShowFilters] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+  const { user, canWrite: canWriteFlag } = useAuth();
+  const canWrite = canWriteFlag ?? user?.role !== "viewer";
 
   const rows = useMemo(() => {
     const items = data?.recommendations ?? [];
@@ -354,7 +380,7 @@ function RecommendationsPage() {
 
       <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
         {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             {error}
           </div>
         )}
@@ -367,6 +393,13 @@ function RecommendationsPage() {
 
         {!loading && data == null && !error && summaryCards.length === 0 && (
           <EmptyPanel message="No recommendations yet — generate recommendations to see business recommendations data." />
+        )}
+
+        {!canWrite && (
+          <div className="rounded-lg border border-line bg-surface px-4 py-3 text-sm text-slate-500">
+            You can view recommendations but cannot change them. Ask a workspace
+            administrator to update recommendations.
+          </div>
         )}
 
         {summaryCards.length > 0 && (
@@ -470,25 +503,31 @@ function RecommendationsPage() {
               <RecommendationCard
                 key={rec.id}
                 rec={rec}
-                onStatusChange={(id, status) => {
-                  void updateStatus(id, status).then((ok) =>
+                onStatusChange={(id, status) =>
+                  updateStatus(id, status).then((ok) => {
                     setAnnouncement(
                       ok ? `Status updated for ${id}.` : `Could not update status for ${id}.`
-                    )
-                  );
-                }}
-                onAssign={(id, owner, targetDate) => {
-                  void assign(id, owner, targetDate).then((ok) =>
+                    );
+                    return ok;
+                  })
+                }
+                onAssign={(id, owner, targetDate) =>
+                  assign(id, owner, targetDate).then((ok) => {
                     setAnnouncement(
                       ok ? `Assignment saved for ${id}.` : `Could not save assignment for ${id}.`
-                    )
-                  );
-                }}
-                onAddNote={(id, author, note) => {
-                  void addNote(id, author, note).then((ok) =>
-                    setAnnouncement(ok ? `Note added for ${id}.` : `Could not add note for ${id}.`)
-                  );
-                }}
+                    );
+                    return ok;
+                  })
+                }
+                onAddNote={(id, author, note) =>
+                  addNote(id, author, note).then((ok) => {
+                    setAnnouncement(
+                      ok ? `Note added for ${id}.` : `Could not add note for ${id}.`
+                    );
+                    return ok;
+                  })
+                }
+                disabled={!canWrite}
               />
             ))}
           </div>
