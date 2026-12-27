@@ -380,6 +380,42 @@ def _answer_with_facts(
 # ---------------------------------------------------------------------------
 
 
+_DATE_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
+
+
+def _parse_explicit_dates(text: str) -> Optional[Tuple[date, date]]:
+    """Return an explicit (start, end) window named in the question, if any.
+
+    Supports "YYYY-MM-DD to YYYY-MM-DD", "YYYY-MM-DD through YYYY-MM-DD",
+    "between YYYY-MM-DD and YYYY-MM-DD", and a single date meaning a whole
+    day. Returns None when the question names no date range, so callers can
+    fall back to the default period.
+    """
+    dates = [date(int(y), int(m), int(d)) for y, m, d in _DATE_RE.findall(text)]
+    if not dates:
+        return None
+    # A range needs two or more dates; the earliest is the start, latest end.
+    start, end = min(dates), max(dates)
+    if start > end:
+        start, end = end, start
+    return start, end
+
+
+def _filters_with_question_dates(question: str, base: Filters) -> Filters:
+    """Apply a date window named in the question, when one is present.
+
+    An explicit period must not be silently replaced by the default range:
+    answering a 2020 question with 2025 data would be wrong. When the window
+    is outside the data, the facts layer raises InsufficientData, which the
+    caller turns into an insufficient_data answer.
+    """
+    parsed = _parse_explicit_dates(question)
+    if parsed is None:
+        return base
+    start, end = parsed
+    return base.with_dates(start, end)
+
+
 def answer_question(db: Session, question: str) -> Dict[str, Any]:
     """Answer a business question from verified facts.
 
@@ -457,8 +493,28 @@ def answer_question(db: Session, question: str) -> Dict[str, Any]:
     if FORECAST_HINTS.search(text) and topic in {"revenue", "orders", "product"}:
         return _forecast_unavailable(question, topic, period, limitations)
 
-    filters = _filters_from_period(period)
+    # Honour an explicit period named in the question. Without one this is
+    # the default dataset window.
+    filters = _filters_with_question_dates(question, Filters())
     period = _period_for(db, filters)
+
+    # If the requested window has no completed, non-returned orders, the
+    # correct answer is insufficient data, not an answer built from zeros plus
+    # figures from other scopes. Check the core revenue/orders scope first.
+    if topic in {"revenue", "orders"}:
+        from app.facts import order_count_fact as _order_count_fact
+
+        _orders = _order_count_fact(db, filters)
+        if int(_orders.value or 0) == 0:
+            return insufficient(
+                "No completed, non-returned orders in the selected period.",
+                "completed orders in the selected date range",
+                period=period,
+            ) | {
+                "question": question,
+                "limitations": limitations,
+                "note": UNSUPPORTED_HINT,
+            }
 
     # "Why..." questions are answered with observed drivers, never a cause claim.
     is_why = bool(re.search(r"\bwhy\b|\bwhat caused\b|\bexplain\b", text, re.IGNORECASE))
