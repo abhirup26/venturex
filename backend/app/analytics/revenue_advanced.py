@@ -36,6 +36,7 @@ from app.services.scope import (
     totals_from_scope,
 )
 from app.utils.dates import iter_days, month_end, month_keys
+from app.utils.sql_compat import sql_hour, sql_week_start, sql_weekday
 
 WEEKDAY_NAMES = [
     "Monday",
@@ -78,7 +79,7 @@ def weekly(db: Session, filters: Filters) -> Dict:
     effective = filters.with_dates(start, end)
     scope = scope_subquery(effective)
 
-    week_start = func.date(scope.c.order_date, "weekday 0", "-6 days").label("week_start")
+    week_start = sql_week_start(scope.c.order_date).label("week_start")
     rows = db.execute(
         select(
             week_start,
@@ -237,7 +238,7 @@ def by_weekday(db: Session, filters: Filters) -> Dict:
     effective = filters.with_dates(start, end)
     scope = scope_subquery(effective)
 
-    weekday_expr = func.strftime("%w", scope.c.order_date)
+    weekday_expr = sql_weekday(scope.c.order_date)
     rows = db.execute(
         select(
             weekday_expr,
@@ -324,7 +325,7 @@ def by_hour(db: Session, filters: Filters) -> Dict:
     effective = filters.with_dates(start, end)
     scope = scope_subquery(effective)
 
-    hour_expr = func.strftime("%H", scope.c.order_date)
+    hour_expr = sql_hour(scope.c.order_date)
     rows = db.execute(
         select(
             hour_expr,

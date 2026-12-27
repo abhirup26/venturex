@@ -11,7 +11,7 @@ includes a time component), so they are mapped as ``String`` and compared with
 SQLite's ``date()`` function.
 """
 
-from sqlalchemy import Column, Float, Integer, String
+from sqlalchemy import Column, Float, Index, Integer, String, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase
 
 
@@ -312,6 +312,37 @@ class RecommendationNote(Base):
     created_at = Column(String, nullable=False)
 
 
+class CustomerNote(Base):
+    """A note added by a user to a customer profile."""
+    __tablename__ = "customer_note"
+
+    id = Column(Integer, primary_key=True)
+    customer_id = Column(String, nullable=False, index=True)
+    author = Column(String, nullable=False, default="Analyst")
+    note = Column(String, nullable=False)
+    created_at = Column(String, nullable=False)
+
+
+class CustomerTag(Base):
+    """A tag attached to a customer profile."""
+    __tablename__ = "customer_tag"
+    __table_args__ = (UniqueConstraint("customer_id", "tag", name="uq_customer_tag"),)
+
+    id = Column(Integer, primary_key=True)
+    customer_id = Column(String, nullable=False, index=True)
+    tag = Column(String, nullable=False)
+    created_at = Column(String, nullable=False)
+
+
+class AppSetting(Base):
+    """Key/value workspace settings stored in SQLite."""
+    __tablename__ = "app_setting"
+
+    key = Column(String, primary_key=True)
+    value = Column(String, nullable=False)
+    updated_at = Column(String, nullable=False)
+
+
 # Convenient lookup for schema checks and metadata endpoints.
 MODEL_REGISTRY = {
     "city": City,
@@ -327,4 +358,127 @@ MODEL_REGISTRY = {
     "competitor": Competitor,
     "marketing_campaign": MarketingCampaign,
     "campaign_usage": CampaignUsage,
+    "customer_note": CustomerNote,
+    "customer_tag": CustomerTag,
+    "app_setting": AppSetting,
 }
+
+
+class User(Base):
+    __tablename__ = "app_user"
+
+    id = Column(Integer, primary_key=True)
+    username = Column(String, unique=True, nullable=False)
+    email = Column(String, unique=True, nullable=False)
+    password_hash = Column(String, nullable=False)
+    password_salt = Column(String, nullable=False)
+    role = Column(String, nullable=False, default="analyst")
+    is_active = Column(Integer, nullable=False, default=1)
+    created_at = Column(String, nullable=False)
+
+
+class UserSession(Base):
+    __tablename__ = "user_session"
+    __table_args__ = (
+        Index("ix_user_session_user_id", "user_id"),
+        Index("ix_user_session_expires_at", "expires_at"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=False)
+    token_hash = Column(String, unique=True, nullable=False)
+    expires_at = Column(String, nullable=False)
+    created_at = Column(String, nullable=False)
+
+
+class PasswordResetToken(Base):
+    __tablename__ = "password_reset_token"
+    __table_args__ = (Index("ix_password_reset_user_id", "user_id"),)
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=False)
+    token_hash = Column(String, unique=True, nullable=False)
+    expires_at = Column(String, nullable=False)
+    used = Column(Integer, nullable=False, default=0)
+    created_at = Column(String, nullable=False)
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_log"
+    __table_args__ = (
+        Index("ix_audit_log_created_at", "created_at"),
+        Index("ix_audit_log_action", "action"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=True)
+    action = Column(String, nullable=False)
+    entity_type = Column(String, nullable=True)
+    entity_id = Column(String, nullable=True)
+    details = Column(String, nullable=True)
+    status = Column(String, nullable=True, default="success")
+    ip_address = Column(String, nullable=True)
+    created_at = Column(String, nullable=False)
+
+
+class ProductCost(Base):
+    __tablename__ = "product_cost"
+    __table_args__ = (Index("ix_product_cost_product_id", "product_id"),)
+
+    id = Column(Integer, primary_key=True)
+    product_id = Column(String, nullable=False)
+    purchase_cost = Column(Float, nullable=False, default=0.0)
+    manufacturing_cost = Column(Float, nullable=False, default=0.0)
+    shipping_cost = Column(Float, nullable=False, default=0.0)
+    tax_cost = Column(Float, nullable=False, default=0.0)
+    other_cost = Column(Float, nullable=False, default=0.0)
+    effective_from = Column(String, nullable=False)
+    created_at = Column(String, nullable=False)
+
+
+class ReportSchedule(Base):
+    __tablename__ = "report_schedule"
+
+    id = Column(Integer, primary_key=True)
+    name = Column(String, nullable=False)
+    frequency = Column(String, nullable=False)
+    report_type = Column(String, nullable=False, default="executive")
+    enabled = Column(Integer, nullable=False, default=1)
+    last_run_at = Column(String, nullable=True)
+    next_run_at = Column(String, nullable=True)
+    last_status = Column(String, nullable=True)
+    last_attempt_at = Column(String, nullable=True)
+    failure_count = Column(Integer, nullable=False, default=0)
+    created_at = Column(String, nullable=False)
+
+
+class ReportScheduleRun(Base):
+    """One execution attempt of a report schedule."""
+
+    __tablename__ = "report_schedule_run"
+    __table_args__ = (
+        Index("ix_report_schedule_run_schedule_id", "schedule_id"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    schedule_id = Column(Integer, nullable=False)
+    trigger = Column(String, nullable=False, default="schedule")
+    status = Column(String, nullable=False)
+    attempt = Column(Integer, nullable=False, default=1)
+    report_id = Column(String, nullable=True)
+    error = Column(String, nullable=True)
+    started_at = Column(String, nullable=False)
+    finished_at = Column(String, nullable=True)
+
+
+class RateLimitEvent(Base):
+    """One recorded API request for persistent rate limiting."""
+
+    __tablename__ = "rate_limit_event"
+    __table_args__ = (
+        Index("ix_rate_limit_bucket_created", "bucket_key", "created_at"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    bucket_key = Column(String, nullable=False)
+    created_at = Column(Float, nullable=False)

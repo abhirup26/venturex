@@ -18,6 +18,7 @@ from app.database.sa_models import City, Expense, Order, OrderItem, Product
 from app.services.filters import Filters
 from app.services.scope import item_scope, order_scope, scope_subquery
 from app.utils.dates import iter_days, month_keys
+from app.utils.sql_compat import sql_date
 
 GRANULARITY_COLUMN = {"day": "order_day", "week": "week", "month": "month"}
 
@@ -159,10 +160,10 @@ def expense_rows(db: Session, filters: Filters) -> List[Dict]:
     """Operating expenses in the filter window (expenses have no city/segment)."""
     stmt = select(Expense)
     if filters.start_date:
-        stmt = stmt.where(func.date(Expense.expense_date) >= filters.start_date.isoformat())
+        stmt = stmt.where(sql_date(Expense.expense_date) >= filters.start_date.isoformat())
     if filters.end_date:
-        stmt = stmt.where(func.date(Expense.expense_date) <= filters.end_date.isoformat())
-    rows = db.execute(stmt.order_by(func.date(Expense.expense_date))).scalars().all()
+        stmt = stmt.where(sql_date(Expense.expense_date) <= filters.end_date.isoformat())
+    rows = db.execute(stmt.order_by(sql_date(Expense.expense_date))).scalars().all()
     return [
         {
             "expense_id": row.expense_id,
@@ -197,7 +198,7 @@ def expense_data_coverage(db: Session, start: date, end: date) -> Dict:
     ``unavailable`` instead of assuming zero operating expenses.
     """
     row = db.execute(
-        select(func.min(func.date(Expense.expense_date)), func.max(func.date(Expense.expense_date)))
+        select(func.min(sql_date(Expense.expense_date)), func.max(sql_date(Expense.expense_date)))
     ).one()
 
     window_days = max((end - start).days + 1, 1)

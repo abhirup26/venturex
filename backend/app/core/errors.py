@@ -36,6 +36,11 @@ class NotFoundError(AppError):
     code = "not_found"
 
 
+class ConflictError(AppError):
+    status_code = 409
+    code = "conflict"
+
+
 class DatabaseUnavailableError(AppError):
     status_code = 503
     code = "database_unavailable"

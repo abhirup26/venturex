@@ -34,6 +34,7 @@ from app.database.sa_models import (
 )
 from app.services.filters import Filters
 from app.utils.dates import previous_window
+from app.utils.sql_compat import sql_date, sql_week
 
 
 @dataclass
@@ -60,7 +61,7 @@ def _date_at_least(value):
         value = value
     if hasattr(value, "isoformat"):
         value = value.isoformat()
-    return func.date(Order.order_date) >= value
+    return sql_date(Order.order_date) >= value
 
 
 def _date_at_most(value):
@@ -68,7 +69,7 @@ def _date_at_most(value):
         value = value
     if hasattr(value, "isoformat"):
         value = value.isoformat()
-    return func.date(Order.order_date) <= value
+    return sql_date(Order.order_date) <= value
 
 
 def category_order_ids(category: str):
@@ -89,9 +90,9 @@ def order_scope(filters: Filters, include_dates: bool = True) -> Select:
             Order.city_id.label("city_id"),
             Order.discount_id.label("discount_id"),
             Order.order_date.label("order_date"),
-            func.date(Order.order_date).label("order_day"),
-            func.substr(func.date(Order.order_date), 1, 7).label("month"),
-            func.strftime("%Y-W%W", Order.order_date).label("week"),
+            sql_date(Order.order_date).label("order_day"),
+            func.substr(sql_date(Order.order_date), 1, 7).label("month"),
+            sql_week(Order.order_date).label("week"),
             Order.order_value.label("order_value"),
         )
         .join(City, City.id == Order.city_id)
@@ -226,11 +227,19 @@ def item_scope(filters: Filters) -> Select:
 def data_range(db: Session, filters: Filters) -> Tuple[date, date]:
     """Effective window: explicit filters, otherwise the dataset's own range."""
     if filters.start_date and filters.end_date:
+        if filters.start_date > filters.end_date:
+            raise InvalidParameterError(
+                "'start_date' must be on or before 'end_date'.",
+                details={
+                    "start_date": filters.start_date.isoformat(),
+                    "end_date": filters.end_date.isoformat(),
+                },
+            )
         return filters.start_date, filters.end_date
 
     stmt = select(
-        func.min(func.date(Order.order_date)),
-        func.max(func.date(Order.order_date)),
+        func.min(sql_date(Order.order_date)),
+        func.max(sql_date(Order.order_date)),
     ).where(Order.is_return == 0)
     if filters.order_status != "all":
         stmt = stmt.where(Order.status == filters.order_status)
@@ -243,20 +252,37 @@ def data_range(db: Session, filters: Filters) -> Tuple[date, date]:
     if row[0] is None or row[1] is None:
         if filters.start_date and filters.end_date:
             return filters.start_date, filters.end_date
-        raise InvalidParameterError(
-            "No completed orders exist for the requested filters; a date range is required.",
-            code="empty_dataset",
-        )
+        # No orders match the active filters. Use the whole dataset window so
+        # callers can return a valid period with zero metrics and an empty state.
+        fallback = db.execute(
+            select(
+                func.min(sql_date(Order.order_date)),
+                func.max(sql_date(Order.order_date)),
+            ).where(Order.is_return == 0)
+        ).one()
+        if fallback[0] is None or fallback[1] is None:
+            raise InvalidParameterError(
+                "No orders exist in the database.",
+                code="empty_dataset",
+            )
+        row = fallback
 
     dataset_start = date.fromisoformat(str(row[0])[:10])
     dataset_end = date.fromisoformat(str(row[1])[:10])
     start = filters.start_date or dataset_start
     end = filters.end_date or dataset_end
     if start > end:
-        raise InvalidParameterError(
-            "'start_date' must be on or before 'end_date'.",
-            details={"start_date": start.isoformat(), "end_date": end.isoformat()},
-        )
+        # One explicit bound lies outside the dataset or filtered window.
+        # Use a valid zero-width window so callers show an empty state.
+        if filters.start_date and not filters.end_date:
+            end = start
+        elif filters.end_date and not filters.start_date:
+            start = end
+        else:
+            raise InvalidParameterError(
+                "'start_date' must be on or before 'end_date'.",
+                details={"start_date": start.isoformat(), "end_date": end.isoformat()},
+            )
     return start, end
 
 

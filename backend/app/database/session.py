@@ -25,16 +25,47 @@ def _connect_args() -> dict:
     return {}
 
 
+def _pool_kwargs(pool_size: int, max_overflow: int, pool_timeout: int) -> dict:
+    """QueuePool settings for PostgreSQL; SQLite keeps its default pool."""
+    kwargs: dict = {
+        "echo": settings.db_echo,
+        "future": True,
+        "pool_pre_ping": True,
+        "connect_args": _connect_args(),
+    }
+    if not settings.database_url.startswith("sqlite"):
+        kwargs.update(
+            pool_size=pool_size,
+            max_overflow=max_overflow,
+            pool_timeout=pool_timeout,
+        )
+    return kwargs
+
+
+# Request pool: enough for concurrent analytics while leaving 20 connections
+# of overflow headroom above the default sync thread pool's active queries.
 engine: Engine = create_engine(
-    settings.database_url,
-    echo=settings.db_echo,
-    future=True,
-    pool_pre_ping=True,
-    connect_args=_connect_args(),
+    settings.database_url, **_pool_kwargs(pool_size=10, max_overflow=20, pool_timeout=10)
+)
+
+# Security checks (authentication middleware, rate limiting, health ping) use a
+# separate small pool. If these shared the request pool, the async event loop
+# could block waiting for a connection while request handlers held every
+# connection and needed the event loop to run their session finalizers.
+security_engine: Engine = create_engine(
+    settings.database_url, **_pool_kwargs(pool_size=5, max_overflow=5, pool_timeout=5)
 )
 
 SessionLocal = sessionmaker(
     bind=engine,
+    autoflush=False,
+    autocommit=False,
+    expire_on_commit=False,
+    future=True,
+)
+
+SecuritySessionLocal = sessionmaker(
+    bind=security_engine,
     autoflush=False,
     autocommit=False,
     expire_on_commit=False,
@@ -73,7 +104,7 @@ def check_database() -> Optional[str]:
     if not database_file_exists():
         return f"Database file not found: {settings.sqlite_file_path}"
     try:
-        with engine.connect() as connection:
+        with security_engine.connect() as connection:
             connection.execute(text("SELECT 1"))
         return None
     except SQLAlchemyError as exc:  # pragma: no cover - depends on local state

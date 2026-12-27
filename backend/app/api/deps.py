@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Dict, Optional
 
-from fastapi import Depends, Query
+from fastapi import Depends, Query, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -17,10 +17,18 @@ from app.core.config import settings
 from app.core.errors import InvalidParameterError, NotFoundError
 from app.database.sa_models import City, Customer, Product
 from app.database.session import get_db
+from app.services import auth_service, permission_policy
 from app.services.filters import Filters, validate_order_status
 from app.utils.dates import parse_iso_date, validate_range
 
-__all__ = ["get_db", "get_filters", "get_pagination", "envelope"]
+__all__ = [
+    "get_db",
+    "get_filters",
+    "get_pagination",
+    "envelope",
+    "require_roles",
+    "require_permission",
+]
 
 
 def envelope(data: Any, filters: Optional[Filters] = None, meta: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -134,3 +142,26 @@ def get_pagination(
     ),
 ) -> Pagination:
     return Pagination(page=page, limit=limit)
+
+
+def require_roles(*roles: str):
+    from fastapi import HTTPException
+
+    def dependency(request: Request, db: Session = Depends(get_db)):
+        user, _token, _source = auth_service.user_for_request(request, db)
+        if user is None:
+            raise HTTPException(status_code=401, detail="Authentication required.")
+        if user.role != "super_admin" and user.role not in roles:
+            raise HTTPException(status_code=403, detail="Insufficient role.")
+        return user
+
+    return dependency
+
+
+def require_permission(permission: str):
+    """Role check driven by the central permission matrix.
+
+    The allowed roles come from ``app.services.permission_policy``, so routes
+    never repeat role lists. Unknown permission names fail at import time.
+    """
+    return require_roles(*permission_policy.roles_for(permission))

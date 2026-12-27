@@ -243,9 +243,101 @@ def _ensure_schema(conn: sqlite3.Connection) -> None:
     """)
 
 
+def _is_postgres() -> bool:
+    return settings.database_url.startswith(("postgresql", "postgres://"))
+
+
+class _PGCursor:
+    """Adapt sqlite-style placeholders and bool flags for psycopg2."""
+
+    def __init__(self, connection):
+        from psycopg2.extras import RealDictCursor
+        self._cursor = connection.cursor(cursor_factory=RealDictCursor)
+
+    @staticmethod
+    def _sql(sql: str, params) -> str:
+        if isinstance(params, dict):
+            import re
+            sql = re.sub(r"(?<!:):([a-zA-Z_][a-zA-Z0-9_]*)", r"%(\1)s", sql)
+        elif params is not None:
+            sql = sql.replace("?", "%s")
+        return sql
+
+    @staticmethod
+    def _row(value):
+        if isinstance(value, bool):
+            return int(value)
+        return value
+
+    def execute(self, sql, params=None):
+        query = self._sql(sql, params)
+        if isinstance(params, dict):
+            params = {k: self._row(v) for k, v in params.items()}
+        elif isinstance(params, (list, tuple)):
+            params = tuple(self._row(v) for v in params)
+        self._cursor.execute(query, params)
+        return self
+
+    def executemany(self, sql, rows):
+        query = self._sql(sql, {})
+        normalized = [
+            {k: self._row(v) for k, v in row.items()} for row in rows
+        ]
+        self._cursor.executemany(query, normalized)
+        return self
+
+    def fetchall(self):
+        return self._cursor.fetchall()
+
+    def fetchone(self):
+        return self._cursor.fetchone()
+
+    def close(self):
+        self._cursor.close()
+
+
+class _PGConnection:
+    def __init__(self, dsn: str):
+        import psycopg2
+        url = dsn.replace("postgresql+psycopg://", "postgresql://").replace(
+            "postgres://", "postgresql://"
+        )
+        self._conn = psycopg2.connect(url)
+
+    def cursor(self):
+        return _PGCursor(self._conn)
+
+    def execute(self, sql, params=None):
+        cursor = self.cursor()
+        cursor.execute(sql, params)
+        return cursor
+
+    def commit(self):
+        self._conn.commit()
+
+    def rollback(self):
+        self._conn.rollback()
+
+    def close(self):
+        self._conn.close()
+
+
 def seed_data_if_empty() -> None:
     """Insert sample data once if the database is empty."""
     from app.database.seed import seed_everything as seed_all
+
+    if _is_postgres():
+        import logging
+        logger = logging.getLogger(__name__)
+        conn = _PGConnection(settings.database_url)
+        count = conn.execute("SELECT COUNT(*) AS count FROM city").fetchone()["count"]
+        if count == 0:
+            logger.info("Seeding demo data into PostgreSQL")
+            seed_all(conn)
+            conn.commit()
+            logger.info("PostgreSQL demo data seed complete")
+        conn.close()
+        return
 
     with get_connection(autocommit=True) as conn:
         count = conn.execute("SELECT COUNT(*) FROM city").fetchone()[0]
