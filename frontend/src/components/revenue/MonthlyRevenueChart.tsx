@@ -50,7 +50,7 @@ function MonthlyTooltip({
   if (!active || !payload || payload.length === 0) return null;
   const row = payload[0]?.payload;
   return (
-    <div className="rounded-lg border border-line bg-white px-3 py-2 shadow-pop">
+    <div className="rounded-lg border border-line bg-[var(--vx-surface)] px-3 py-2 shadow-pop">
       <p className="mb-1 text-2xs font-semibold uppercase tracking-wide text-slate-400">
         {label}
       </p>

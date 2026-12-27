@@ -273,7 +273,7 @@ export function CompetitiveIntelligence({
                   if (!active || !payload || !payload.length) return null;
                   const d = payload[0].payload;
                   return (
-                    <div className="rounded-lg border border-line/80 bg-white p-2 text-xs">
+                    <div className="rounded-lg border border-line/80 bg-[var(--vx-surface)] p-2 text-xs shadow-pop">
                       <p className="font-medium text-ink-900">{d.city}</p>
                       <p>{d.fees} demo competitor record{d.fees === 1 ? "" : "s"}</p>
                     </div>

@@ -50,7 +50,7 @@ function RevenueKpiCard({
   const down = trend !== undefined && trend !== null && trend < 0;
 
   return (
-    <article className="kpi-card hover:border-slate-300">
+    <article className="kpi-card">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-xs font-medium text-slate-500">{label}</p>
@@ -67,7 +67,7 @@ function RevenueKpiCard({
             {hint}
           </p>
         </div>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
           <Icon size={17} strokeWidth={1.9} />
         </span>
       </div>

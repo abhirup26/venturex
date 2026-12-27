@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MapPin, Database, RefreshCw, ChevronDown } from "lucide-react";
+import { MapPin, Database, ChevronDown } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { useMarketData } from "@/hooks/useMarketData";
@@ -15,7 +15,7 @@ import {
   MarketResearchImport,
   ExpansionReport,
 } from "@/components/market";
-import { formatDateRange } from "@/utils/format";
+import { PageHeader } from "@/components/common/PageHeader";
 
 type Section = "overview" | "ranking" | "scoring" | "comparison" | "competitive" | "import" | "report";
 
@@ -66,77 +66,36 @@ export function ExpansionPage() {
 
   return (
     <div className="space-y-3">
-      <header className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-semibold tracking-tight text-ink-900">
-              Market Expansion &amp; Competitive Intelligence
-            </h2>
-            <span
-              className={[
-                "badge",
-                error
-                  ? "bg-red-50 text-red-700"
-                  : loading
-                  ? "bg-slate-100 text-slate-500"
-                  : "bg-emerald-50 text-emerald-700",
-              ].join(" ")}
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-current" />
-              {error ? "Error" : loading ? "Refreshing" : "Live API"}
-            </span>
-          </div>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-500">
-            Expansion opportunity scoring for the 10 cities, real QuickBite performance data,
-            competitive intelligence and market-research import.
-          </p>
-          <p className="mt-1 text-xs text-slate-400">
-            {data.overview?.scored_cities?.length ? formatDateRange("2025-12-04", "2026-12-04") : "Loading reporting period…"}
-            {" · "}
-            All figures from the VentureX database or user imports · Amounts in INR
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        title="Market Expansion & Competitive Intelligence"
+        description="Expansion opportunity scoring for the 10 cities, real QuickBite performance data, competitive intelligence and market-research import. All figures come from the VentureX database or user imports."
+        period={data.overview?.scored_cities?.length ? { start: "2025-12-04", end: "2026-12-04" } : null}
+        loading={loading}
+        errorCount={error ? 1 : 0}
+        onRetry={handleRefresh}
+        actions={
           <span className="chip">
             <Database size={12} className="text-slate-400" />
             Source: SQLite + user imports
           </span>
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={loading}
-            className="btn-ghost disabled:opacity-60"
-          >
-            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-            {loading ? "Refreshing" : "Refresh"}
-          </button>
-        </div>
-      </header>
+        }
+      />
 
-      {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-          {error}
-          <button type="button" onClick={handleRefresh} className="font-medium ml-2 underline">
-            Retry
-          </button>
-        </div>
-      )}
-
-      <div className="flex flex-wrap gap-1 border-b border-line/70 pb-2">
+      <div className="flex flex-wrap gap-1 border-b border-line/70">
         {navItems.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setSection(item.id)}
+            aria-pressed={section === item.id}
             className={[
-              "flex items-center gap-1.5 rounded-t px-3 py-1.5 text-xs font-medium transition-colors",
+              "-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition-colors",
               section === item.id
-                ? "bg-ink-900 text-white"
-                : "text-slate-500 hover:text-ink-900 hover:bg-slate-100",
+                ? "border-blue-500 text-ink-900 dark:text-ink-50"
+                : "border-transparent text-slate-500 hover:text-ink-900 dark:text-slate-400 dark:hover:text-slate-200",
             ].join(" ")}
           >
-            <item.icon size={13} />
+            <item.icon size={14} />
             {item.label}
           </button>
         ))}
@@ -261,8 +220,8 @@ export function ExpansionPage() {
                   className={[
                     "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
                     selectedCityId === city.city_id
-                      ? "border-ink-900 bg-ink-900 text-white"
-                      : "border-slate-300 text-slate-600 hover:border-ink-400",
+                      ? "border-blue-600 bg-blue-600 text-white"
+                      : "border-line text-slate-600 hover:border-blue-400 hover:text-blue-700 dark:text-slate-300 dark:hover:text-blue-300",
                   ].join(" ")}
                 >
                   #{city.rank ?? "?"} {city.city}

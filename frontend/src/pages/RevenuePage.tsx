@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Database, RefreshCw } from "lucide-react";
+import { Database } from "lucide-react";
 
 import { CategoryDonutCard, CategoryBarCard, CategoryPerformanceTable, CategoryTrendChart } from "@/components/revenue/CategoryRevenueSection";
 import { CityRevenueTable } from "@/components/revenue/CityRevenueTable";
@@ -12,11 +12,12 @@ import { RevenueKpis } from "@/components/revenue/RevenueKpis";
 import { RevenueOrdersChart } from "@/components/revenue/RevenueOrdersChart";
 import { HourlyRevenueChart, WeekdayRevenueChart } from "@/components/revenue/TimeIntelligence";
 import { WeeklyRevenueChart } from "@/components/revenue/WeeklyRevenueChart";
+import { PageHeader } from "@/components/common/PageHeader";
 import { useFilters } from "@/context/FilterContext";
 import { useRevenueData } from "@/hooks/useRevenueData";
 import { errorMessage } from "@/services/api";
 import { downloadRevenueCsv } from "@/services/revenue";
-import { formatDateRange, formatINR, formatNumber, formatPercent } from "@/utils/format";
+import { formatINR, formatNumber, formatPercent } from "@/utils/format";
 
 export function RevenuePage() {
   const { filters } = useFilters();
@@ -58,56 +59,20 @@ export function RevenuePage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-semibold tracking-tight text-ink-900">
-              Revenue Analytics
-            </h2>
-            <span
-              className={[
-                "badge",
-                errorCount > 0
-                  ? "bg-amber-50 text-amber-700"
-                  : loading
-                    ? "bg-slate-100 text-slate-500"
-                    : "bg-emerald-50 text-emerald-700",
-              ].join(" ")}
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-current" />
-              {errorCount > 0 ? "Partial data" : loading ? "Refreshing" : "Live API"}
-            </span>
-          </div>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-500">
-            Revenue, order volume and growth with city, category and time-of-day
-            intelligence. Every figure is calculated from the VentureX database for the
-            selected filters.
-          </p>
-          <p className="mt-1 text-xs text-slate-400">
-            {period ? formatDateRange(period.start, period.end) : "Loading reporting period…"}
-            {" · "}
-            {summary?.order_basis ?? "Completed, non-returned orders"}
-            {" · "}
-            Amounts in INR
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        title="Revenue Analytics"
+        description={`Revenue, order volume and growth with city, category and time-of-day intelligence. Every figure is calculated from the VentureX database for the selected filters. ${summary?.order_basis ?? "Completed, non-returned orders"}.`}
+        period={period}
+        loading={loading}
+        errorCount={errorCount}
+        onRetry={refresh}
+        actions={
           <span className="chip">
             <Database size={12} className="text-slate-400" />
             Source: SQLite orders
           </span>
-          <button
-            type="button"
-            onClick={refresh}
-            disabled={loading}
-            className="btn-ghost disabled:opacity-60"
-          >
-            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-            {loading ? "Refreshing" : "Refresh"}
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       <RevenueFilterBar exporting={exporting} onExport={handleExport} />
 
@@ -116,20 +81,6 @@ export function RevenuePage() {
           Export failed: {exportError}
         </div>
       )}
-      {errorCount > 0 && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          {errorCount} revenue section{errorCount === 1 ? "" : "s"} could not be loaded.
-          Figures shown come from the sections that succeeded.{" "}
-          <button
-            type="button"
-            onClick={refresh}
-            className="font-medium underline decoration-amber-400 underline-offset-2"
-          >
-            Retry
-          </button>
-        </div>
-      )}
-
       <section aria-label="Revenue key performance indicators">
         <RevenueKpis
           summary={summary}
@@ -229,10 +180,8 @@ export function RevenuePage() {
       <div className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold tracking-tight text-ink-900">
-              Product category revenue
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <h2 className="section-title text-base">Product category revenue</h2>
+            <p className="section-subtitle">
               Contribution, comparison and monthly movement at item level
             </p>
           </div>
@@ -267,10 +216,8 @@ export function RevenuePage() {
 
       <div className="space-y-4">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight text-ink-900">
-            Time-based business intelligence
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <h2 className="section-title text-base">Time-based business intelligence</h2>
+          <p className="section-subtitle">
             Weekday, weekend and hourly demand patterns from the selected orders
           </p>
         </div>

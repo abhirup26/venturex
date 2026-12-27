@@ -172,16 +172,6 @@ export function FinancialPage() {
         </div>
       )}
 
-      {errorCount > 0 && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          {errorCount} section{errorCount === 1 ? "" : "s"} could not be loaded. Sections that succeeded are still
-          shown.{" "}
-          <button type="button" onClick={refresh} className="font-medium underline decoration-amber-400 underline-offset-2">
-            Retry
-          </button>
-        </div>
-      )}
-
       <section aria-label="Financial key performance indicators">
         <FinancialKpis data={summary} error={errors.summary} onRetry={refresh} />
       </section>

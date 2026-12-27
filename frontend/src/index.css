@@ -359,3 +359,57 @@
 .dark .text-ink-500 {
   color: theme("colors.slate.400");
 }
+
+/* Status tones on legacy components: keep pastel backgrounds subtle on dark. */
+.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.12);
+}
+
+.dark .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.12);
+}
+
+.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.12);
+}
+
+.dark .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.14);
+}
+
+.dark .text-emerald-700,
+.dark .text-emerald-800 {
+  color: theme("colors.emerald.400");
+}
+
+.dark .text-red-700,
+.dark .text-red-800 {
+  color: theme("colors.red.400");
+}
+
+.dark .text-amber-700,
+.dark .text-amber-800 {
+  color: theme("colors.amber.400");
+}
+
+.dark .text-blue-700 {
+  color: theme("colors.blue.400");
+}
+
+.dark .border-emerald-100,
+.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.28);
+}
+
+.dark .border-red-200 {
+  border-color: rgba(239, 68, 68, 0.28);
+}
+
+.dark .border-blue-100,
+.dark .border-blue-200 {
+  border-color: rgba(59, 130, 246, 0.28);
+}

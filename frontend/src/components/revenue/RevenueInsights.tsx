@@ -55,7 +55,7 @@ export function RevenueInsights({
   return (
     <section className="card min-w-0 p-5">
       <header className="mb-4 flex items-start gap-2.5">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
           <Lightbulb size={16} />
         </span>
         <div>
@@ -82,7 +82,7 @@ export function RevenueInsights({
             <article
               key={insight.id}
               className={[
-                "rounded-lg border border-line border-l-[3px] bg-white p-4",
+                "rounded-lg border border-line border-l-[3px] bg-[var(--vx-surface)] p-4",
                 TONE_BORDER[insight.tone],
               ].join(" ")}
             >

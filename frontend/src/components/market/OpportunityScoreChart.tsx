@@ -37,7 +37,7 @@ function CityTooltip({ active, payload }: { active?: boolean; payload?: Array<{ 
   if (!active || !payload || !payload.length) return null;
   const row = payload[0].payload;
   return (
-    <div className="rounded-lg border border-line/80 bg-white py-2 px-3 shadow-sm text-xs">
+    <div className="rounded-lg border border-line/80 bg-[var(--vx-surface)] py-2 px-3 text-xs shadow-pop">
       <p className="font-medium text-ink-900">{row.city}</p>
       <p className="mt-1 text-slate-600">
         Score:{" "}

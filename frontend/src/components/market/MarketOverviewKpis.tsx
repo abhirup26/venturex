@@ -28,7 +28,7 @@ function KpiCard({ icon: Icon, label, value, note, available }: KpiCardProps) {
           </p>
           <p className="mt-2 text-2xs leading-relaxed text-slate-400">{note}</p>
         </div>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
           <Icon size={17} strokeWidth={1.9} />
         </span>
       </div>
