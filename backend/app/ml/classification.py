@@ -395,3 +395,54 @@ def predict_purchase(db, horizon_days: int = 30):
 
 # purchase alias
 from app.ml.model_store import load_model, load_metadata
+
+
+def explain_predictions(db, limit: int = 10, horizon_days: int = 90) -> Dict[str, Any]:
+    """Explain the highest-risk customers using the trained churn model.
+
+    Returns per-customer feature contributions plus the model metadata needed
+    to interpret them. The model is not retrained or modified here.
+    """
+    from app.ml.explain import explain_batch
+    from app.ml.model_store import load_metadata, load_model
+
+    model = load_model("churn")
+    meta = load_metadata("churn")
+    if model is None or meta is None or meta.get("status") != "ready":
+        return {"status": "not_ready", "reason": "Churn model is not ready.", "explanations": []}
+
+    orders = load_orders(db)
+    if orders.empty:
+        return {"status": "not_ready", "reason": "No orders available.", "explanations": []}
+    max_date = orders["order_date"].max()
+    features = _customer_features(orders, max_date)
+    all_customers = pd.DataFrame({"customer_id": orders["customer_id"].unique()})
+    features = all_customers.merge(features, on="customer_id", how="left")
+    features["frequency"] = features["frequency"].fillna(0)
+    features["monetary"] = features["monetary"].fillna(0.0)
+    features["avg_order_value"] = features["avg_order_value"].fillna(0.0)
+    features["recency_days"] = features["recency_days"].fillna(999)
+    features["tenure_days"] = features["tenure_days"].fillna(0)
+    features["orders_last_30"] = features["orders_last_30"].fillna(0)
+    features["orders_prev_30"] = features["orders_prev_30"].fillna(0)
+    features["purchase_trend"] = features["purchase_trend"].fillna(0)
+
+    columns = _feature_columns()
+    result = explain_batch(
+        model,
+        features[columns],
+        columns,
+        limit=limit,
+        model_name=meta.get("model_name", ""),
+        model_version=meta.get("version", ""),
+        evaluation=meta.get("best_metrics"),
+    )
+    result["status"] = "ready"
+    result["model"] = meta.get("model_name")
+    result["trained_at"] = meta.get("trained_at")
+    result["feature_columns"] = columns
+    result["labels"] = {
+        "definition": meta.get("churn_definition"),
+        "note": "Contributions are model outputs. They are not causal effects.",
+    }
+    return result

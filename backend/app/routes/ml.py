@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import envelope, get_db
 from app.core.config import settings
 from app.ml import service as ml_service
-from app.ml.classification import predict_churn, predict_purchase
+from app.ml.classification import explain_predictions, predict_churn, predict_purchase
 from app.ml.demand import predict_demand
 from app.ml.sales_forecast import predict_sales
 
@@ -91,6 +91,26 @@ def read_demand(
         raise
     except Exception as exc:
         _handle_prediction_error("Demand forecast", exc)
+
+
+@router.get("/explanations", summary="Feature contributions for the highest-risk customers")
+def read_explanations(
+    db: Session = Depends(get_db),
+    limit: int = Query(10, ge=1, le=100),
+) -> Dict[str, Any]:
+    """Explain the highest-risk customers with per-feature contributions.
+
+    This is explainability for the trained churn model. It does not retrain or
+    change the model.
+    """
+    try:
+        ml_service.ensure_models(db)
+        data = explain_predictions(db, limit=limit)
+        return envelope(data)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        _handle_prediction_error("Model explanations", exc)
 
 
 @router.get("/models", summary="Model performance and status")
