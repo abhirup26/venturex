@@ -295,4 +295,19 @@ export interface CustomerProfile {
   purchase_history: PurchaseHistoryRow[];
   purchase_history_truncated: boolean;
   note: string;
+  notes: CustomerNote[];
+  tags: CustomerTag[];
+}
+
+export interface CustomerNote {
+  id: number;
+  author: string;
+  note: string;
+  created_at: string;
+}
+
+export interface CustomerTag {
+  id: number;
+  tag: string;
+  created_at: string;
 }

@@ -6,8 +6,8 @@ import {
   fetchCustomerSegments,
   fetchMarketingRoi,
   fetchMarketingSummary,
-  toMarketingParams,
 } from "@/services/marketing";
+import { toFilterParams } from "@/services/filters";
 import type { FilterState } from "@/types/api";
 import type {
   CustomerSegmentsData,
@@ -41,9 +41,9 @@ export function useMarketingIntel(filters: FilterState) {
   useEffect(() => {
     const controller = new AbortController();
     const current = ++requestId.current;
-    const params = toMarketingParams(filters);
+    const params = toFilterParams(filters);
 
-    setState((previous) => ({ ...previous, loading: true, errors: {} }));
+    setState({ ...INITIAL, loading: true, errors: {} });
 
     const run = async () => {
       const results = await Promise.allSettled([

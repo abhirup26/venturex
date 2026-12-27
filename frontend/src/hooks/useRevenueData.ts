@@ -14,8 +14,8 @@ import {
   fetchRevenueInsights,
   fetchRevenueSummary,
   fetchWeeklyRevenue,
-  toRevenueParams,
 } from "@/services/revenue";
+import { toFilterParams } from "@/services/filters";
 import type { FilterState } from "@/types/api";
 import type {
   CategoryRevenueData,
@@ -84,9 +84,23 @@ export function useRevenueData(filters: FilterState) {
   useEffect(() => {
     const controller = new AbortController();
     const currentRequest = ++requestId.current;
-    const params = toRevenueParams(filters);
+    const params = toFilterParams(filters);
 
-    setState((previous) => ({ ...previous, loading: true, errors: {} }));
+    setState({
+      loading: true,
+      errors: {},
+      summary: null,
+      daily: null,
+      weekly: null,
+      monthly: null,
+      growth: null,
+      cities: null,
+      categories: null,
+      categoryTrend: null,
+      weekday: null,
+      hour: null,
+      insights: null,
+    });
 
     const run = async () => {
       const results = await Promise.allSettled([

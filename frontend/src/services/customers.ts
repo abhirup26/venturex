@@ -1,13 +1,16 @@
 // Endpoint wrappers for the Part 6 customer intelligence APIs.
 
-import { getJson } from "@/services/api";
+import { getJson, http } from "@/services/api";
+import type { ApiEnvelope } from "@/types/api";
 import type { ApiParams, FilterState } from "@/types/api";
 import type {
   ChurnRiskData,
   ClvData,
   CohortData,
+  CustomerNote,
   CustomerProfile,
   CustomerSummaryData,
+  CustomerTag,
   DirectoryData,
   RecommendationsData,
   RfmData,
@@ -80,6 +83,70 @@ export function fetchCustomerDirectory(
   if (query.search.trim()) request.q = query.search.trim();
   if (query.segment) request.rfm_segment = query.segment;
   return getJson<DirectoryData>("/customers", request, signal);
+}
+
+export async function updateCustomerProfile(
+  customerId: string,
+  payload: { name: string; email: string; city_id: number },
+  signal?: AbortSignal
+): Promise<CustomerProfile> {
+  const response = await http.patch<ApiEnvelope<CustomerProfile>>(
+    `/customers/${encodeURIComponent(customerId)}`,
+    payload,
+    { signal, headers: { "Content-Type": "application/json" } }
+  );
+  return response.data.data;
+}
+
+export async function addCustomerNote(
+  customerId: string,
+  author: string,
+  note: string,
+  signal?: AbortSignal
+): Promise<{ note: CustomerNote; notes: CustomerNote[] }> {
+  const response = await http.post<ApiEnvelope<{ note: CustomerNote; notes: CustomerNote[] }>>(
+    `/customers/${encodeURIComponent(customerId)}/notes`,
+    { author, note },
+    { signal, headers: { "Content-Type": "application/json" } }
+  );
+  return response.data.data;
+}
+
+export async function deleteCustomerNote(
+  customerId: string,
+  noteId: number,
+  signal?: AbortSignal
+): Promise<{ notes: CustomerNote[] }> {
+  const response = await http.delete<ApiEnvelope<{ notes: CustomerNote[] }>>(
+    `/customers/${encodeURIComponent(customerId)}/notes/${noteId}`,
+    { signal }
+  );
+  return response.data.data;
+}
+
+export async function addCustomerTag(
+  customerId: string,
+  tag: string,
+  signal?: AbortSignal
+): Promise<{ tag: CustomerTag; tags: CustomerTag[] }> {
+  const response = await http.post<ApiEnvelope<{ tag: CustomerTag; tags: CustomerTag[] }>>(
+    `/customers/${encodeURIComponent(customerId)}/tags`,
+    { tag },
+    { signal, headers: { "Content-Type": "application/json" } }
+  );
+  return response.data.data;
+}
+
+export async function deleteCustomerTag(
+  customerId: string,
+  tagId: number,
+  signal?: AbortSignal
+): Promise<{ tags: CustomerTag[] }> {
+  const response = await http.delete<ApiEnvelope<{ tags: CustomerTag[] }>>(
+    `/customers/${encodeURIComponent(customerId)}/tags/${tagId}`,
+    { signal }
+  );
+  return response.data.data;
 }
 
 export function fetchCustomerProfile(

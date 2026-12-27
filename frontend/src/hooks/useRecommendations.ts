@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   generateRecommendations,
@@ -20,6 +20,16 @@ import type {
   InsightRow,
 } from "@/types/recommendations";
 import { errorMessage } from "@/services/api";
+import { toDateFilterParams } from "@/services/filters";
+import type { FilterState } from "@/types/api";
+
+const EMPTY_FILTERS: FilterState = {
+  startDate: "",
+  endDate: "",
+  cityId: "",
+  category: "",
+  orderStatus: "completed",
+};
 
 interface RecommendationsState {
   data: RecommendationsData | null;
@@ -45,9 +55,9 @@ interface UseRecommendationsReturn {
   refreshPriorityAnalysis: () => void;
   refreshImpactAnalysis: () => void;
   generate: () => void;
-  updateStatus: (id: string, status: string) => void;
-  assign: (id: string, owner: string, targetDate?: string) => void;
-  addNote: (id: string, author: string, note: string) => void;
+  updateStatus: (id: string, status: string) => Promise<boolean>;
+  assign: (id: string, owner: string, targetDate?: string) => Promise<boolean>;
+  addNote: (id: string, author: string, note: string) => Promise<boolean>;
   getRecommendation: (id: string) => Promise<RecommendationDetail | null>;
 }
 
@@ -61,8 +71,14 @@ const DEFAULT_STATE: RecommendationsState = {
   error: null,
 };
 
-export function useRecommendations(): UseRecommendationsReturn {
+export function useRecommendations(filters: FilterState = EMPTY_FILTERS): UseRecommendationsReturn {
   const [state, setState] = useState<RecommendationsState>(DEFAULT_STATE);
+  const dateParams = useMemo(
+    () => toDateFilterParams(filters),
+    [filters.startDate, filters.endDate]
+  );
+  const dateKey = `${dateParams.start_date ?? ""}|${dateParams.end_date ?? ""}`;
+  const lastDateKey = useRef<string | null>(null);
   const mountedRef = useRef(true);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -78,14 +94,19 @@ export function useRecommendations(): UseRecommendationsReturn {
     if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-    setLoading(true);
+    if (lastDateKey.current !== dateKey) {
+      lastDateKey.current = dateKey;
+      setState({ ...DEFAULT_STATE, loading: true, error: null });
+    } else {
+      setLoading(true);
+    }
 
     Promise.all([
-      getRecommendations(undefined, controller.signal),
-      getRecommendationsSummary(undefined, controller.signal),
-      getPriorityAnalysis(undefined, controller.signal),
-      getImpactAnalysis(undefined, controller.signal),
-      getRecommendationsInsights(undefined, controller.signal),
+      getRecommendations({ ...dateParams, limit: 500 }, controller.signal),
+      getRecommendationsSummary(dateParams, controller.signal),
+      getPriorityAnalysis(dateParams, controller.signal),
+      getImpactAnalysis(dateParams, controller.signal),
+      getRecommendationsInsights(dateParams, controller.signal),
     ])
       .then(
         ([
@@ -111,7 +132,7 @@ export function useRecommendations(): UseRecommendationsReturn {
         if (!mountedRef.current || error.name === "AbortError") return;
         setError(errorMessage(error));
       });
-  }, [setLoading, setError]);
+  }, [setLoading, setError, dateParams, dateKey]);
 
   const refreshSummary = useCallback(() => {
     if (abortRef.current) abortRef.current.abort();
@@ -119,7 +140,7 @@ export function useRecommendations(): UseRecommendationsReturn {
     abortRef.current = controller;
     setLoading(true);
 
-    getRecommendationsSummary(undefined, controller.signal)
+    getRecommendationsSummary(dateParams, controller.signal)
       .then((summary) => {
         if (!mountedRef.current) return;
         setState((s) => ({ ...s, summary, loading: false, error: null }));
@@ -128,14 +149,14 @@ export function useRecommendations(): UseRecommendationsReturn {
         if (!mountedRef.current || error.name === "AbortError") return;
         setError(errorMessage(error));
       });
-  }, [setLoading, setError]);
+  }, [setLoading, setError, dateParams]);
 
   const refreshInsights = useCallback(() => {
     if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
     abortRef.current = controller;
 
-    getRecommendationsInsights(undefined, controller.signal)
+    getRecommendationsInsights(dateParams, controller.signal)
       .then((data: any) => {
         if (!mountedRef.current) return;
         setState((s) => ({
@@ -149,14 +170,14 @@ export function useRecommendations(): UseRecommendationsReturn {
         if (!mountedRef.current || error.name === "AbortError") return;
         setError(errorMessage(error));
       });
-  }, []);
+  }, [setError, dateParams]);
 
   const refreshPriorityAnalysis = useCallback(() => {
     if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
     abortRef.current = controller;
 
-    getPriorityAnalysis(undefined, controller.signal)
+    getPriorityAnalysis(dateParams, controller.signal)
       .then((data: any) => {
         if (!mountedRef.current) return;
         setState((s) => ({
@@ -170,14 +191,14 @@ export function useRecommendations(): UseRecommendationsReturn {
         if (!mountedRef.current || error.name === "AbortError") return;
         setError(errorMessage(error));
       });
-  }, []);
+  }, [setError, dateParams]);
 
   const refreshImpactAnalysis = useCallback(() => {
     if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
     abortRef.current = controller;
 
-    getImpactAnalysis(undefined, controller.signal)
+    getImpactAnalysis(dateParams, controller.signal)
       .then((data: any) => {
         if (!mountedRef.current) return;
         setState((s) => ({
@@ -191,7 +212,7 @@ export function useRecommendations(): UseRecommendationsReturn {
         if (!mountedRef.current || error.name === "AbortError") return;
         setError(errorMessage(error));
       });
-  }, []);
+  }, [setError, dateParams]);
 
   const generate = useCallback(() => {
     if (abortRef.current) abortRef.current.abort();
@@ -199,7 +220,7 @@ export function useRecommendations(): UseRecommendationsReturn {
     abortRef.current = controller;
     setLoading(true);
 
-    generateRecommendations(undefined, controller.signal)
+    generateRecommendations(dateParams, controller.signal)
       .then((data) => {
         if (!mountedRef.current) return;
         setState({
@@ -217,99 +238,87 @@ export function useRecommendations(): UseRecommendationsReturn {
         if (!mountedRef.current || error.name === "AbortError") return;
         setError(errorMessage(error));
       });
-  }, [setLoading, setError, refresh]);
+  }, [setLoading, setError, refresh, dateParams]);
 
   const updateStatus = useCallback(
-    (id: string, status: string) => {
-      if (abortRef.current) abortRef.current.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
-
-      updateRecommendationStatus(id, status, controller.signal)
-        .then((data) => {
-          if (!mountedRef.current) return;
-          const recommendation = (data as any).recommendation as RecommendationDetail;
-          setState((s) => {
-            const updatedData = s.data?.recommendations.map((r) =>
-              r.id === id ? { ...r, status: recommendation.status } : r
-            );
-            return {
-              ...s,
-              data: updatedData ? { recommendations: updatedData, summary: s.summary! } : s.data,
-              loading: false,
-              error: null,
-            };
-          });
-          refresh();
-        })
-        .catch((error) => {
-          if (!mountedRef.current || error.name === "AbortError") return;
-          setError(errorMessage(error));
+    async (id: string, status: string): Promise<boolean> => {
+      try {
+        const data = await updateRecommendationStatus(id, status);
+        if (!mountedRef.current) return true;
+        const recommendation = (data as any).recommendation as RecommendationDetail;
+        setState((s) => {
+          const updatedData = s.data?.recommendations.map((r) =>
+            r.id === id ? { ...r, status: recommendation.status } : r
+          );
+          return {
+            ...s,
+            data: updatedData ? { recommendations: updatedData, summary: s.summary! } : s.data,
+            loading: false,
+            error: null,
+          };
         });
+        refresh();
+        return true;
+      } catch (error) {
+        if (mountedRef.current) setError(errorMessage(error));
+        return false;
+      }
     },
     [setError, refresh],
   );
 
   const assign = useCallback(
-    (id: string, owner: string, targetDate?: string) => {
-      if (abortRef.current) abortRef.current.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
-
-      assignRecommendation(id, owner, targetDate, controller.signal)
-        .then((data) => {
-          if (!mountedRef.current) return;
-          const recommendation = (data as any).recommendation as RecommendationDetail;
-          setState((s) => {
-            const updatedData = s.data?.recommendations.map((r) =>
-              r.id === id ? { ...r, owner: recommendation.owner, target_completion_date: recommendation.target_completion_date } : r
-            );
-            return {
-              ...s,
-              data: updatedData ? { recommendations: updatedData, summary: s.summary! } : s.data,
-              loading: false,
-              error: null,
-            };
-          });
-          refresh();
-        })
-        .catch((error) => {
-          if (!mountedRef.current || error.name === "AbortError") return;
-          setError(errorMessage(error));
+    async (id: string, owner: string, targetDate?: string): Promise<boolean> => {
+      try {
+        const data = await assignRecommendation(id, owner, targetDate);
+        if (!mountedRef.current) return true;
+        const recommendation = (data as any).recommendation as RecommendationDetail;
+        setState((s) => {
+          const updatedData = s.data?.recommendations.map((r) =>
+            r.id === id ? { ...r, owner: recommendation.owner, target_completion_date: recommendation.target_completion_date } : r
+          );
+          return {
+            ...s,
+            data: updatedData ? { recommendations: updatedData, summary: s.summary! } : s.data,
+            loading: false,
+            error: null,
+          };
         });
+        refresh();
+        return true;
+      } catch (error) {
+        if (mountedRef.current) setError(errorMessage(error));
+        return false;
+      }
     },
     [setError, refresh],
   );
 
   const addNote = useCallback(
-    (id: string, author: string, note: string) => {
-      if (abortRef.current) abortRef.current.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
-
-      apiAddNote(id, author, note, controller.signal)
-        .then((d) => {
-          if (!mountedRef.current) return;
-          const noteData = (d as any).note as { id: number; author: string; note: string; created_at: string };
-          setState((s) => {
-            const currentNotes = (s.data as any)?.recommendations?.find((r: any) => r.id === id)?.notes ?? [];
-            const updatedData = s.data?.recommendations.map((r) =>
-              r.id === id
-                ? { ...r, notes: [...currentNotes, noteData] }
-                : r
-            );
-            return {
-              ...s,
-              data: updatedData ? { recommendations: updatedData, summary: s.summary! } : s.data,
-              loading: false,
-              error: null,
-            };
-          });
-        })
-        .catch((error) => {
-          if (!mountedRef.current || error.name === "AbortError") return;
-          setError(errorMessage(error));
+    async (id: string, author: string, note: string): Promise<boolean> => {
+      try {
+        const d = await apiAddNote(id, author, note);
+        if (!mountedRef.current) return true;
+        const noteData = (d as any).note as { id: number; author: string; note: string; created_at: string };
+        setState((s) => {
+          const currentNotes = (s.data as any)?.recommendations?.find((r: any) => r.id === id)?.notes ?? [];
+          const updatedData = s.data?.recommendations.map((r) =>
+            r.id === id
+              ? { ...r, notes: [...currentNotes, noteData] }
+              : r
+          );
+          return {
+            ...s,
+            data: updatedData ? { recommendations: updatedData, summary: s.summary! } : s.data,
+            loading: false,
+            error: null,
+          };
         });
+        return true;
+      } catch (error) {
+        if (mountedRef.current) setError(errorMessage(error));
+        return false;
+      }
     },
     [setError],
   );

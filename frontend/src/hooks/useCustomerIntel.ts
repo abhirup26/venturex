@@ -11,8 +11,8 @@ import {
   fetchCustomerSummary,
   fetchRecommendations,
   fetchRfm,
-  toCustomerParams,
 } from "@/services/customers";
+import { toFilterParams } from "@/services/filters";
 import type { DirectoryQuery } from "@/services/customers";
 import type { FilterState } from "@/types/api";
 import type {
@@ -64,9 +64,9 @@ export function useCustomerIntel(filters: FilterState) {
   useEffect(() => {
     const controller = new AbortController();
     const current = ++requestId.current;
-    const params = toCustomerParams(filters);
+    const params = toFilterParams(filters);
 
-    setState((previous) => ({ ...previous, loading: true, errors: {} }));
+    setState({ ...INITIAL, loading: true, errors: {} });
 
     const run = async () => {
       const results = await Promise.allSettled([
@@ -141,9 +141,11 @@ export function useCustomerDirectory(filters: FilterState, query: DirectoryQuery
     const controller = new AbortController();
     const current = ++requestId.current;
     setLoading(true);
+    setError(null);
+    setData(null);
 
     fetchCustomerDirectory(
-      toCustomerParams(filters),
+      toFilterParams(filters),
       { ...query, search: debouncedSearch },
       controller.signal
     )
@@ -174,7 +176,7 @@ export function useCustomerDirectory(filters: FilterState, query: DirectoryQuery
   const recoverDirectory = useCallback(() => setRecoveryTick((tick) => tick + 1), []);
   useErrorRecovery(error !== null, recoverDirectory);
 
-  return { data, loading, error };
+  return { data, loading, error, refresh: recoverDirectory };
 }
 
 export function useCustomerProfile(
@@ -184,6 +186,7 @@ export function useCustomerProfile(
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
+  const [refreshIndex, setRefreshIndex] = useState(0);
 
   useEffect(() => {
     if (!customerId) {
@@ -194,8 +197,9 @@ export function useCustomerProfile(
     const controller = new AbortController();
     setProfileLoading(true);
     setProfileError(null);
+    setProfile(null);
 
-    fetchCustomerProfile(customerId, toCustomerParams(filters), controller.signal)
+    fetchCustomerProfile(customerId, toFilterParams(filters), controller.signal)
       .then((result) => setProfile(result))
       .catch((reason: unknown) => {
         if (controller.signal.aborted) return;
@@ -206,7 +210,9 @@ export function useCustomerProfile(
       });
 
     return () => controller.abort();
-  }, [customerId, filters]);
+  }, [customerId, filters, refreshIndex]);
 
-  return { profile, profileLoading, profileError };
+  const refreshProfile = useCallback(() => setRefreshIndex((index) => index + 1), []);
+
+  return { profile, profileLoading, profileError, setProfile, refreshProfile };
 }

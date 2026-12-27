@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 interface TableControlsOptions<T> {
   rows: T[];
@@ -8,6 +8,8 @@ interface TableControlsOptions<T> {
   sorters: Record<string, (a: T, b: T) => number>;
   initialSort: string;
   initialPageSize?: number;
+  /** Optional controlled starting search, e.g. from a URL query parameter. */
+  initialQuery?: string;
 }
 
 /**
@@ -22,8 +24,9 @@ export function useTableControls<T>({
   sorters,
   initialSort,
   initialPageSize = 10,
+  initialQuery = "",
 }: TableControlsOptions<T>) {
-  const [query, setQueryState] = useState("");
+  const [query, setQueryState] = useState(initialQuery);
   const [sort, setSortState] = useState(initialSort);
   const [pageSize, setPageSizeState] = useState(initialPageSize);
   const [page, setPage] = useState(1);
@@ -32,6 +35,11 @@ export function useTableControls<T>({
     setQueryState(value);
     setPage(1);
   }, []);
+
+  useEffect(() => {
+    setQueryState(initialQuery);
+    setPage(1);
+  }, [initialQuery]);
 
   const setSort = useCallback((value: string) => {
     setSortState(value);

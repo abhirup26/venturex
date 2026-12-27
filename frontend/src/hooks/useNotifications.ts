@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { fetchKpis, fetchProfitability, toApiParams } from "@/services/dashboard";
+import { fetchKpis, fetchProfitability } from "@/services/dashboard";
+import { toFilterParams } from "@/services/filters";
 import type { FilterState } from "@/types/api";
 
 export interface Notice {
@@ -33,7 +34,7 @@ export function useNotifications(
     let active = true;
     setState((current) => ({ ...current, loading: true }));
 
-    const params = toApiParams(filters);
+    const params = toFilterParams(filters);
     Promise.allSettled([
       fetchKpis(params, controller.signal),
       fetchProfitability(params, controller.signal),

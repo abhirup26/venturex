@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   calculateScores,
@@ -20,6 +20,8 @@ import type {
   MarketOverviewData,
 } from "@/types/market";
 import { errorMessage } from "@/services/api";
+import type { FilterState } from "@/types/api";
+import { toFilterParams } from "@/services/filters";
 
 const DEFAULT_WEIGHTS: ScoreWeights = {
   demand_potential: 20,
@@ -50,11 +52,26 @@ interface UseMarketDataReturn {
   weights: ScoreWeights;
   recalc: () => void;
   recalcLoading: boolean;
-  importResult: { imported: number; skipped: number; duplicates: number; error: string | null } | null;
+  recalcSuccess: boolean;
+  importResult: {
+    imported: number;
+    skipped: number;
+    duplicates: number;
+    errors: string[];
+    error: string | null;
+  } | null;
   importData: (file: File, sourceName: string) => void;
 }
 
-export function useMarketData(): UseMarketDataReturn {
+const EMPTY_FILTERS: FilterState = {
+  startDate: "",
+  endDate: "",
+  cityId: "",
+  category: "",
+  orderStatus: "completed",
+};
+
+export function useMarketData(filters: FilterState = EMPTY_FILTERS): UseMarketDataReturn {
   const [data, setData] = useState<MarketDataState>({
     overview: null,
     opportunity: null,
@@ -67,25 +84,38 @@ export function useMarketData(): UseMarketDataReturn {
   });
   const [weights, setWeights] = useState<ScoreWeights>(DEFAULT_WEIGHTS);
   const [recalcLoading, setRecalcLoading] = useState(false);
+  const [recalcSuccess, setRecalcSuccess] = useState(false);
   const [importResult, setImportResult] = useState<{
     imported: number;
     skipped: number;
     duplicates: number;
+    errors: string[];
     error: string | null;
   } | null>(null);
 
   const mountedRef = useRef(true);
   const abortRef = useRef<AbortController | null>(null);
 
+  const params = useMemo(() => toFilterParams(filters), [filters]);
+
   const refresh = useCallback(() => {
     if (abortRef.current) abortRef.current.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-    setData((d) => ({ ...d, loading: true, error: null }));
+    setData({
+      overview: null,
+      opportunity: null,
+      competitors: null,
+      competitorAnalysis: null,
+      importedData: null,
+      expansionReport: null,
+      loading: true,
+      error: null,
+    });
 
     Promise.all([
-      getMarketOverview(undefined, controller.signal),
-      getCityOpportunity(undefined, controller.signal),
+      getMarketOverview(params, controller.signal),
+      getCityOpportunity(params, controller.signal),
       getCompetitors(undefined, controller.signal),
       getCompetitorAnalysis(undefined, controller.signal),
       getImportedData(undefined, controller.signal),
@@ -119,7 +149,7 @@ export function useMarketData(): UseMarketDataReturn {
           error: errorMessage(error),
         }));
       });
-  }, []);
+  }, [params]);
 
   const refreshReport = useCallback(
     (cityId: number) => {
@@ -137,7 +167,7 @@ export function useMarketData(): UseMarketDataReturn {
           setData((d) => ({ ...d, error: errorMessage(error) }));
         });
     },
-    [],
+    [params],
   );
 
   const recalc = useCallback(async () => {
@@ -145,25 +175,22 @@ export function useMarketData(): UseMarketDataReturn {
     const controller = new AbortController();
     abortRef.current = controller;
     setRecalcLoading(true);
+    setRecalcSuccess(false);
     setData((d) => ({ ...d, error: null }));
-    calculateScores(weights, undefined, controller.signal)
-      .then((opportunity) => {
-        if (!mountedRef.current) return;
-        setData((d) => ({
-          ...d,
-          opportunity,
-          recalcLoading: false,
-        }));
-      })
-      .catch((error) => {
-        if (!mountedRef.current || error.name === "AbortError") return;
-        setData((d) => ({
-          ...d,
-          error: errorMessage(error),
-          recalcLoading: false,
-        }));
-      });
-  }, [weights]);
+    try {
+      const opportunity = await calculateScores(weights, params, controller.signal);
+      if (!mountedRef.current) return;
+      setData((d) => ({ ...d, opportunity, error: null }));
+      setRecalcSuccess(true);
+    } catch (error: any) {
+      if (error?.name === "AbortError" || error?.name === "CanceledError" || error?.code === "ERR_CANCELED") return;
+      if (!mountedRef.current) return;
+      setRecalcSuccess(false);
+      setData((d) => ({ ...d, error: errorMessage(error) }));
+    } finally {
+      if (mountedRef.current) setRecalcLoading(false);
+    }
+  }, [weights, params]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -177,14 +204,21 @@ export function useMarketData(): UseMarketDataReturn {
   const importData = useCallback(
     async (file: File, sourceName: string) => {
       try {
-        await importMarketData(file, sourceName);
-        setImportResult({ imported: 1, skipped: 0, duplicates: 0, error: null });
+        const result = await importMarketData(file, sourceName);
+        setImportResult({
+          imported: result.imported,
+          skipped: result.skipped,
+          duplicates: result.duplicates,
+          errors: result.errors ?? [],
+          error: null,
+        });
         refresh();
       } catch (error) {
         setImportResult({
           imported: 0,
           skipped: 0,
           duplicates: 0,
+          errors: [],
           error: errorMessage(error),
         });
       }
@@ -200,6 +234,7 @@ export function useMarketData(): UseMarketDataReturn {
     weights,
     recalc,
     recalcLoading,
+    recalcSuccess,
     importResult,
     importData,
   };

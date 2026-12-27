@@ -8,8 +8,8 @@ import {
   fetchProductTop,
   fetchProductTrends,
   fetchProfitability,
-  toProductParams,
 } from "@/services/products";
+import { toFilterParams } from "@/services/filters";
 import type { FilterState } from "@/types/api";
 import type {
   ClassificationData,
@@ -54,9 +54,9 @@ export function useProductIntel(filters: FilterState) {
   useEffect(() => {
     const controller = new AbortController();
     const current = ++requestId.current;
-    const params = toProductParams(filters);
+    const params = toFilterParams(filters);
 
-    setState((previous) => ({ ...previous, loading: true, errors: {} }));
+    setState({ ...INITIAL, loading: true, errors: {} });
 
     const run = async () => {
       const results = await Promise.allSettled([

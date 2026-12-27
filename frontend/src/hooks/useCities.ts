@@ -10,30 +10,46 @@ interface CitiesState {
   error: string | null;
 }
 
+// Options are static reference data. One shared request serves every filter bar
+// on every page; a failed request is not cached so Retry/reload can fetch it.
+let cachedCities: CityOption[] | null = null;
+let pendingCities: Promise<CityOption[]> | null = null;
+
+function loadCities(): Promise<CityOption[]> {
+  if (cachedCities) return Promise.resolve(cachedCities);
+  if (!pendingCities) {
+    pendingCities = fetchCities()
+      .then((data) => {
+        const sorted = [...data.cities].sort((a, b) => a.name.localeCompare(b.name));
+        cachedCities = sorted;
+        return sorted;
+      })
+      .finally(() => {
+        pendingCities = null;
+      });
+  }
+  return pendingCities;
+}
+
 export function useCities(): CitiesState {
-  const [state, setState] = useState<CitiesState>({
-    cities: [],
-    loading: true,
+  const [state, setState] = useState<CitiesState>(() => ({
+    cities: cachedCities ?? [],
+    loading: cachedCities === null,
     error: null,
-  });
+  }));
 
   useEffect(() => {
     let active = true;
-
-    fetchCities()
-      .then((data) => {
-        if (!active) return;
-        setState({
-          cities: [...data.cities].sort((a, b) => a.name.localeCompare(b.name)),
-          loading: false,
-          error: null,
-        });
+    if (cachedCities) return;
+    loadCities()
+      .then((cities) => {
+        if (active) setState({ cities, loading: false, error: null });
       })
       .catch((error: unknown) => {
-        if (!active) return;
-        setState({ cities: [], loading: false, error: errorMessage(error) });
+        if (active) {
+          setState({ cities: [], loading: false, error: errorMessage(error) });
+        }
       });
-
     return () => {
       active = false;
     };

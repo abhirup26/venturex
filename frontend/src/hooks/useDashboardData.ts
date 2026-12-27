@@ -9,8 +9,8 @@ import {
   fetchKpis,
   fetchProfitability,
   fetchRevenueTrend,
-  toApiParams,
 } from "@/services/dashboard";
+import { toFilterParams } from "@/services/filters";
 import type {
   CategoriesData,
   CitiesData,
@@ -61,9 +61,9 @@ export function useDashboardData(filters: FilterState) {
   useEffect(() => {
     const controller = new AbortController();
     const currentRequest = ++requestId.current;
-    const params = toApiParams(filters);
+    const params = toFilterParams(filters);
 
-    setState((previous) => ({ ...previous, loading: true, errors: {} }));
+    setState({ ...INITIAL_STATE, loading: true, errors: {} });
 
     const run = async () => {
       const results = await Promise.allSettled([

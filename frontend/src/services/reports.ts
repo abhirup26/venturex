@@ -22,8 +22,8 @@ export async function fetchReportPreview(
 ): Promise<any> {
   const response = await http.post(
     '/reports/preview',
-    { report_type: reportType, format },
-    { params, signal, headers: { 'Content-Type': 'application/json' } }
+    null,
+    { params: { report_type: reportType, format, ...params }, signal }
   );
   return response.data;
 }
