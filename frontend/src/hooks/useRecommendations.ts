@@ -10,6 +10,7 @@ import {
   updateRecommendationStatus,
   assignRecommendation,
   addNote as apiAddNote,
+  getRecommendation as apiGetRecommendation,
 } from "@/services/recommendations";
 import type {
   RecommendationDetail,
@@ -326,7 +327,7 @@ export function useRecommendations(filters: FilterState = EMPTY_FILTERS): UseRec
   const getRecommendation = useCallback(
     async (id: string): Promise<RecommendationDetail | null> => {
       try {
-        return await getRecommendation(id);
+        return await apiGetRecommendation(id);
       } catch (error) {
         setError(errorMessage(error));
         return null;

@@ -1,35 +1,91 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
+import { Loader2 } from "lucide-react";
 import { createBrowserRouter, Navigate, RouterProvider, useLocation } from "react-router-dom";
 
 import { CustomerDirFiltersProvider } from "@/context/CustomerDirFilters";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { Layout } from "@/layouts/Layout";
-import { CustomersPage } from "@/pages/CustomersPage";
-import { ExpansionPage } from "@/pages/ExpansionPage";
-import { BusinessIntelligencePage } from "@/pages/BusinessIntelligencePage";
-import { DecisionIntelligencePage } from "@/pages/DecisionIntelligencePage";
-import { PredictiveIntelligencePage } from "@/pages/PredictiveIntelligencePage";
-import EnterpriseIntelligencePage from "@/pages/EnterpriseIntelligencePage";
-import { FinancialPage } from "@/pages/FinancialPage";
-import { MarketingPage } from "@/pages/MarketingPage";
-import { NotFoundPage } from "@/pages/NotFoundPage";
-import { AccessDeniedPage } from "@/pages/AccessDeniedPage";
-import { OverviewPage } from "@/pages/OverviewPage";
-import AIAssistantPage from "@/pages/AIAssistantPage";
-import AnomaliesPage from "@/pages/AnomaliesPage";
-import AuditLogsPage from "@/pages/AuditLogsPage";
-import BackupManagementPage from "@/pages/BackupManagementPage";
-import UserManagementPage from "@/pages/UserManagementPage";
-import LoginPage from "@/pages/LoginPage";
-import ProductCostsPage from "@/pages/ProductCostsPage";
-import SchedulerPage from "@/pages/SchedulerPage";
-import SystemStatusPage from "@/pages/SystemStatusPage";
-import { ProductsPage } from "@/pages/ProductsPage";
-import { RecommendationsPage } from "@/pages/RecommendationsPage";
-import { ReportsPage } from "@/pages/ReportsPage";
-import { RevenuePage } from "@/pages/RevenuePage";
-import { SettingsPage } from "@/pages/SettingsPage";
 import { canAccessPage } from "@/lib/permissions";
+
+// Route-level code splitting: each page is a separate chunk, loaded on demand.
+const OverviewPage = lazy(() =>
+  import("@/pages/OverviewPage").then((m) => ({ default: m.OverviewPage }))
+);
+const RevenuePage = lazy(() =>
+  import("@/pages/RevenuePage").then((m) => ({ default: m.RevenuePage }))
+);
+const CustomersPage = lazy(() =>
+  import("@/pages/CustomersPage").then((m) => ({ default: m.CustomersPage }))
+);
+const ProductsPage = lazy(() =>
+  import("@/pages/ProductsPage").then((m) => ({ default: m.ProductsPage }))
+);
+const MarketingPage = lazy(() =>
+  import("@/pages/MarketingPage").then((m) => ({ default: m.MarketingPage }))
+);
+const FinancialPage = lazy(() =>
+  import("@/pages/FinancialPage").then((m) => ({ default: m.FinancialPage }))
+);
+const BusinessIntelligencePage = lazy(() =>
+  import("@/pages/BusinessIntelligencePage").then((m) => ({
+    default: m.BusinessIntelligencePage,
+  }))
+);
+const DecisionIntelligencePage = lazy(() =>
+  import("@/pages/DecisionIntelligencePage").then((m) => ({
+    default: m.DecisionIntelligencePage,
+  }))
+);
+const PredictiveIntelligencePage = lazy(() =>
+  import("@/pages/PredictiveIntelligencePage").then((m) => ({
+    default: m.PredictiveIntelligencePage,
+  }))
+);
+const EnterpriseIntelligencePage = lazy(() => import("@/pages/EnterpriseIntelligencePage"));
+const ExpansionPage = lazy(() =>
+  import("@/pages/ExpansionPage").then((m) => ({ default: m.ExpansionPage }))
+);
+const RecommendationsPage = lazy(() =>
+  import("@/pages/RecommendationsPage").then((m) => ({ default: m.RecommendationsPage }))
+);
+const ReportsPage = lazy(() =>
+  import("@/pages/ReportsPage").then((m) => ({ default: m.ReportsPage }))
+);
+const SettingsPage = lazy(() =>
+  import("@/pages/SettingsPage").then((m) => ({ default: m.SettingsPage }))
+);
+const ProductCostsPage = lazy(() => import("@/pages/ProductCostsPage"));
+const SchedulerPage = lazy(() => import("@/pages/SchedulerPage"));
+const SystemStatusPage = lazy(() => import("@/pages/SystemStatusPage"));
+const AIAssistantPage = lazy(() => import("@/pages/AIAssistantPage"));
+const AnomaliesPage = lazy(() => import("@/pages/AnomaliesPage"));
+const AuditLogsPage = lazy(() => import("@/pages/AuditLogsPage"));
+const BackupManagementPage = lazy(() => import("@/pages/BackupManagementPage"));
+const UserManagementPage = lazy(() => import("@/pages/UserManagementPage"));
+const LoginPage = lazy(() => import("@/pages/LoginPage"));
+const NotFoundPage = lazy(() =>
+  import("@/pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage }))
+);
+const AccessDeniedPage = lazy(() =>
+  import("@/pages/AccessDeniedPage").then((m) => ({ default: m.AccessDeniedPage }))
+);
+
+function PageFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-[320px] flex-1 items-center justify-center"
+    >
+      <Loader2 size={22} className="animate-spin text-blue-600" aria-hidden="true" />
+      <span className="sr-only">Loading page…</span>
+    </div>
+  );
+}
+
+function page(node: ReactNode) {
+  return <Suspense fallback={<PageFallback />}>{node}</Suspense>;
+}
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -55,17 +111,17 @@ function RequirePageAccess({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   if (!user) return <Navigate to="/login" replace />;
-  if (!canAccessPage(user, location.pathname)) return <AccessDeniedPage />;
+  if (!canAccessPage(user, location.pathname)) return page(<AccessDeniedPage />);
   return <>{children}</>;
 }
 
 export const router = createBrowserRouter([
-  { path: "/login", element: <LoginPage /> },
+  { path: "/login", element: page(<LoginPage />) },
   {
     path: "/access-denied",
     element: (
       <RequireAuth>
-        <AccessDeniedPage />
+        {page(<AccessDeniedPage />)}
       </RequireAuth>
     ),
   },
@@ -79,37 +135,37 @@ export const router = createBrowserRouter([
       </RequireAuth>
     ),
     children: [
-      { index: true, element: <OverviewPage /> },
+      { index: true, element: page(<OverviewPage />) },
       { path: "overview", element: <Navigate to="/" replace /> },
-      { path: "revenue", element: <RevenuePage /> },
+      { path: "revenue", element: page(<RevenuePage />) },
       {
         path: "customers",
-        element: (
+        element: page(
           <CustomerDirFiltersProvider>
             <CustomersPage />
           </CustomerDirFiltersProvider>
         ),
       },
-      { path: "products", element: <ProductsPage /> },
-      { path: "marketing", element: <MarketingPage /> },
-      { path: "financial", element: <FinancialPage /> },
-      { path: "business-intelligence", element: <BusinessIntelligencePage /> },
-      { path: "decision-intelligence", element: <DecisionIntelligencePage /> },
-      { path: "predictive-intelligence", element: <PredictiveIntelligencePage /> },
-      { path: "enterprise-intelligence", element: <EnterpriseIntelligencePage /> },
-      { path: "expansion", element: <ExpansionPage /> },
-      { path: "recommendations", element: <RecommendationsPage /> },
-      { path: "reports", element: <ReportsPage /> },
-      { path: "settings", element: <SettingsPage /> },
-      { path: "product-costs", element: <ProductCostsPage /> },
-      { path: "scheduler", element: <SchedulerPage /> },
-      { path: "system-status", element: <SystemStatusPage /> },
-      { path: "ai-assistant", element: <AIAssistantPage /> },
-      { path: "anomalies", element: <AnomaliesPage /> },
-      { path: "audit-logs", element: <AuditLogsPage /> },
-      { path: "backups", element: <BackupManagementPage /> },
-      { path: "users", element: <UserManagementPage /> },
-      { path: "*", element: <NotFoundPage /> },
+      { path: "products", element: page(<ProductsPage />) },
+      { path: "marketing", element: page(<MarketingPage />) },
+      { path: "financial", element: page(<FinancialPage />) },
+      { path: "business-intelligence", element: page(<BusinessIntelligencePage />) },
+      { path: "decision-intelligence", element: page(<DecisionIntelligencePage />) },
+      { path: "predictive-intelligence", element: page(<PredictiveIntelligencePage />) },
+      { path: "enterprise-intelligence", element: page(<EnterpriseIntelligencePage />) },
+      { path: "expansion", element: page(<ExpansionPage />) },
+      { path: "recommendations", element: page(<RecommendationsPage />) },
+      { path: "reports", element: page(<ReportsPage />) },
+      { path: "settings", element: page(<SettingsPage />) },
+      { path: "product-costs", element: page(<ProductCostsPage />) },
+      { path: "scheduler", element: page(<SchedulerPage />) },
+      { path: "system-status", element: page(<SystemStatusPage />) },
+      { path: "ai-assistant", element: page(<AIAssistantPage />) },
+      { path: "anomalies", element: page(<AnomaliesPage />) },
+      { path: "audit-logs", element: page(<AuditLogsPage />) },
+      { path: "backups", element: page(<BackupManagementPage />) },
+      { path: "users", element: page(<UserManagementPage />) },
+      { path: "*", element: page(<NotFoundPage />) },
     ],
   },
 ]);

@@ -7,9 +7,7 @@ import { postScenario } from "@/services/finance";
 import { formatINR, formatNumber, formatPercent } from "@/utils/format";
 import { SlidersHorizontal } from "lucide-react";
 
-interface ScenarioSimulatorProps {}
-
-export function ScenarioSimulator(_props: ScenarioSimulatorProps) {
+export function ScenarioSimulator() {
   const [values, setValues] = useState<ScenarioBody>({
     selling_price_pct: 1.0,
     order_volume_pct: 1.0,
