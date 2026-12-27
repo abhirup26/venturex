@@ -36,6 +36,7 @@ from app.services.scope import (
     totals_from_scope,
 )
 from app.utils.dates import month_end, month_start
+from app.utils.sql_compat import sql_date
 
 UNKNOWN_EXPENSE_NOTE = (
     "Operating expenses are unavailable for this window, so net profit and net margin "
@@ -305,9 +306,9 @@ def _refunds(db: Session, filters: Filters) -> float:
     """
     stmt = select(func.coalesce(func.sum(Order.order_value), 0.0)).where(Order.is_return == 1)
     if filters.start_date:
-        stmt = stmt.where(func.date(Order.order_date) >= filters.start_date.isoformat())
+        stmt = stmt.where(sql_date(Order.order_date) >= filters.start_date.isoformat())
     if filters.end_date:
-        stmt = stmt.where(func.date(Order.order_date) <= filters.end_date.isoformat())
+        stmt = stmt.where(sql_date(Order.order_date) <= filters.end_date.isoformat())
     if filters.city_id is not None:
         stmt = stmt.where(Order.city_id == filters.city_id)
     if filters.category is not None:

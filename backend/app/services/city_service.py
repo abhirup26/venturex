@@ -10,6 +10,7 @@ from app.analytics.queries import city_totals, cogs_by_city
 from app.database.sa_models import City, Competitor, Customer, Delivery, Order
 from app.services.filters import Filters
 from app.services.scope import data_range, previous_period_filters, scope_subquery, totals_from_scope
+from app.utils.sql_compat import sql_date
 
 
 def _base_conditions(filters: Filters, start, end) -> List:
@@ -20,8 +21,8 @@ def _base_conditions(filters: Filters, start, end) -> List:
         from app.services.scope import category_order_ids
 
         conditions.append(Order.order_id.in_(category_order_ids(filters.category)))
-    conditions.append(func.date(Order.order_date) >= start.isoformat())
-    conditions.append(func.date(Order.order_date) <= end.isoformat())
+    conditions.append(sql_date(Order.order_date) >= start.isoformat())
+    conditions.append(sql_date(Order.order_date) <= end.isoformat())
     return conditions
 
 
@@ -112,7 +113,7 @@ def _cancellation_by_city(db: Session, start, end) -> Dict[int, Dict]:
             func.count(Order.id),
             func.coalesce(func.sum(case((Order.status == "cancelled", 1), else_=0)), 0),
         )
-        .where(func.date(Order.order_date) >= start.isoformat(), func.date(Order.order_date) <= end.isoformat())
+        .where(sql_date(Order.order_date) >= start.isoformat(), sql_date(Order.order_date) <= end.isoformat())
         .group_by(Order.city_id)
     ).all()
     return {

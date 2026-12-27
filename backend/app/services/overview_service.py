@@ -85,9 +85,24 @@ def kpis(db: Session, filters: Filters) -> Dict:
     discount = discount_spend_from_scope(db, scope)
     delivery = delivery_from_scope(db, scope)
 
+    status = filters.order_status
+    orders_label = (
+        "Completed orders"
+        if status == "completed"
+        else "Orders (all statuses)"
+        if status == "all"
+        else f"{status.title()} orders"
+    )
+    order_basis = (
+        "completed, non-returned orders"
+        if status == "completed"
+        else "all non-returned orders"
+        if status == "all"
+        else f"{status} orders, non-returned"
+    )
     metrics = [
         _kpi("total_revenue", "Net revenue", totals.revenue, "currency"),
-        _kpi("total_orders", "Completed orders", totals.orders, "number"),
+        _kpi("total_orders", orders_label, totals.orders, "number"),
         _kpi("avg_order_value", "Average order value", totals.avg_order_value, "currency"),
         _kpi("gross_profit", "Gross profit", financials["gross_profit"], "currency"),
         _kpi("gross_margin", "Gross margin", financials["gross_margin_pct"], "percent", "%"),
@@ -145,7 +160,7 @@ def kpis(db: Session, filters: Filters) -> Dict:
             "revenue_growth_pct": round(growth, 2) if growth is not None else None,
             "basis": basis,
         },
-        "order_basis": "completed, non-returned orders",
+        "order_basis": order_basis,
         "financial_definitions": {
             "gross_profit": "net revenue - COGS (order_item.line_cost)",
             "contribution_profit": "gross profit - delivery cost",

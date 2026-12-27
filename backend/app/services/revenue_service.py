@@ -36,6 +36,7 @@ from app.services.scope import (
     scope_subquery,
     totals_from_scope,
 )
+from app.utils.sql_compat import sql_date
 
 
 def summary(db: Session, filters: Filters) -> Dict:
@@ -163,7 +164,11 @@ def summary(db: Session, filters: Filters) -> Dict:
         },
         "gross_profit": financials["gross_profit"],
         "gross_margin_pct": financials["gross_margin_pct"],
-        "order_basis": "completed, non-returned orders; order_value is post-discount",
+        "order_basis": (
+            "completed, non-returned orders; order_value is post-discount"
+            if filters.order_status == "completed"
+            else f"{filters.order_status} orders, non-returned; order_value is post-discount"
+        ),
         "definitions": {
             "total_revenue": "SUM(orders.order_value) for completed, non-returned orders",
             "avg_order_value": "total revenue / completed orders",
@@ -797,9 +802,9 @@ def _returned_orders(db: Session, filters: Filters) -> Dict:
         func.count(Order.id), func.coalesce(func.sum(Order.order_value), 0.0)
     ).where(Order.is_return == 1)
     if filters.start_date:
-        stmt = stmt.where(func.date(Order.order_date) >= filters.start_date.isoformat())
+        stmt = stmt.where(sql_date(Order.order_date) >= filters.start_date.isoformat())
     if filters.end_date:
-        stmt = stmt.where(func.date(Order.order_date) <= filters.end_date.isoformat())
+        stmt = stmt.where(sql_date(Order.order_date) <= filters.end_date.isoformat())
     if filters.city_id is not None:
         stmt = stmt.where(Order.city_id == filters.city_id)
     if filters.category is not None:

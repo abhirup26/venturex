@@ -2,7 +2,7 @@
 
 from typing import Dict, List, Optional
 
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.analytics.customers import (
@@ -16,6 +16,7 @@ from app.api.deps import Pagination
 from app.database.sa_models import City, Customer, Order
 from app.services.filters import Filters
 from app.services.scope import data_range, scope_subquery, totals_from_scope
+from app.utils.sql_compat import sql_date
 
 
 def list_customers(
@@ -117,8 +118,8 @@ def summary(db: Session, filters: Filters) -> Dict:
     new_customers = int(
         db.execute(
             new_stmt.where(
-                func.date(Customer.signup_date) >= start.isoformat(),
-                func.date(Customer.signup_date) <= end.isoformat(),
+                sql_date(Customer.signup_date) >= start.isoformat(),
+                sql_date(Customer.signup_date) <= end.isoformat(),
             )
         ).scalar()
         or 0
@@ -170,7 +171,7 @@ def segments(db: Session, filters: Filters) -> Dict:
             func.count(per_customer.c.customer_id),
             func.coalesce(func.sum(per_customer.c.revenue), 0.0),
             func.coalesce(func.sum(per_customer.c.orders), 0),
-            func.coalesce(func.sum(per_customer.c.orders >= 2), 0),
+            func.coalesce(func.sum(case((per_customer.c.orders >= 2, 1), else_=0)), 0),
         )
         .join(City, City.id == Customer.city_id)
         .outerjoin(per_customer, per_customer.c.customer_id == Customer.customer_id)

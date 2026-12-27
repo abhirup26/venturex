@@ -411,7 +411,7 @@ def _discount_users(db: Session, scope, order_by, limit: int) -> List[Dict]:
         .select_from(scope)
         .join(DiscountUsage, DiscountUsage.order_id == scope.c.order_id)
         .join(Customer, Customer.customer_id == scope.c.customer_id)
-        .group_by(Customer.customer_id)
+        .group_by(Customer.customer_id, Customer.name)
         .order_by(*order_by)
         .limit(limit)
     ).all()
