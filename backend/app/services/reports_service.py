@@ -230,6 +230,7 @@ def generate_preview(
     category: Optional[str] = None,
     order_status: str = "completed",
     segment: Optional[str] = None,
+    custom_sections: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """Generate a report preview with sections and KPIs."""
     if format not in SUPPORTED_FORMATS:
@@ -266,6 +267,18 @@ def generate_preview(
         sections = _build_recommendations_sections(db, effective, filters, warnings)
     else:
         sections = []
+
+    if custom_sections is not None:
+        if not isinstance(custom_sections, list) or not all(isinstance(s, str) for s in custom_sections):
+            raise ValueError("custom_sections must be a list of section titles.")
+        if not custom_sections:
+            raise ValueError("Select at least one report section.")
+        available_titles = [section.get("title") for section in sections]
+        unknown = [title for title in custom_sections if title not in available_titles]
+        if unknown:
+            raise ValueError(f"Unknown report section(s): {', '.join(unknown)}")
+        selected = set(custom_sections)
+        sections = [section for section in sections if section.get("title") in selected]
 
     # Generate KPIs
     kpis = _build_kpis(report_type, db, effective, filters)
@@ -317,6 +330,7 @@ def generate_report(
     order_status: str = "completed",
     segment: Optional[str] = None,
     include_charts: bool = True,
+    custom_sections: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """Generate a report and return file info."""
     if format not in SUPPORTED_FORMATS:
@@ -335,7 +349,16 @@ def generate_report(
 
     # Generate preview content
     preview_data = generate_preview(
-        db, report_type, format, start_date, end_date, city_id, category, order_status, segment
+        db,
+        report_type,
+        format,
+        start_date,
+        end_date,
+        city_id,
+        category,
+        order_status,
+        segment,
+        custom_sections=custom_sections,
     )
 
     # Generate the file
@@ -1177,17 +1200,21 @@ def _build_executive_sections(
 
     # Market expansion section
     try:
-        cities_data = _get_city_opportunity_data(db, effective, filters)
+        city_data = _get_city_opportunity_data(db, effective, filters)
+        city_rows = city_data.get("cities", []) if isinstance(city_data, dict) else []
+        top_city = city_rows[0] if city_rows else None
+        top_score = top_city.get("opportunity_score") if top_city else None
         sections.append({
             "title": "Market Expansion Overview",
-            "content": f"Cities analyzed: {len(cities_data)}. Top opportunity: {cities_data[0]['city'] if cities_data else 'N/A'}",
+            "content": f"Cities analyzed: {len(city_rows)}. Top opportunity: {top_city['city'] if top_city else 'N/A'}",
             "rows": [
-                {"metric": "Cities Evaluated", "value": str(len(cities_data)), "notes": "With opportunity scores"},
-                {"metric": "Top City", "value": cities_data[0]['city'] if cities_data else "N/A", "notes": f"Score: {cities_data[0]['opportunity_score']:.2f}" if cities_data and cities_data[0].get('opportunity_score') else ""},
+                {"metric": "Cities Evaluated", "value": str(len(city_rows)), "notes": "With opportunity scores"},
+                {"metric": "Top City", "value": top_city['city'] if top_city else "N/A", "notes": f"Score: {top_score:.2f}" if top_score is not None else ""},
             ],
             "note": "City scores use user-defined weights; demo weights show potential, not verified market data.",
         })
     except Exception:
+        db.rollback()
         logger.exception("Report section 'Market Expansion Overview' could not be built")
         sections.append({
             "title": "Market Expansion Overview",
@@ -1211,6 +1238,7 @@ def _build_executive_sections(
             "note": "Recommendations are rule-based; see Business Recommendations module for details.",
         })
     except Exception:
+        db.rollback()
         logger.exception("Report section 'Key Business Recommendations' could not be built")
         sections.append({
             "title": "Key Business Recommendations",
@@ -1840,80 +1868,86 @@ def _build_market_expansion_sections(
     filters: Filters,
     warnings: List[str],
 ) -> List[Dict[str, Any]]:
-    """Build market expansion report sections."""
+    """Build market expansion report sections from real scoring and DB records."""
+    from sqlalchemy import select
+
+    from app.database.sa_models import City, Competitor, ImportedCompetitor, MarketResearch
+    from app.services import market_service
+
     sections = []
 
     try:
-        from app.services import city_service
-        # city_service.opportunities() does not exist; fall back to list_cities()
-        cities_list = city_service.list_cities(db, effective)
-        # Build a synthetic opportunity ranking from available city data
-        cities_data = {
-            'cities': [
-                {
-                    'city': str(c.get('name', c.get('city', 'Unknown'))),
-                    'city_code': str(c.get('code', 'DEMO')),
-                    'opportunity_score': round(float(c.get('revenue', 0)) / max(1, int(c.get('orders', 1))) * 10, 2),
-                    'population_estimate': int(c.get('population', 100000)),
-                    'existing_customers': int(c.get('customers', 0)),
-                    'estimated_profitability': round(float(c.get('profit_margin', 0)) * 100, 2),
-                    'data_confidence': 'DEMO',
-                }
-                for c in (cities_list if isinstance(cities_list, list) else [])
-            ]
-        }
+        cities_data = _get_city_opportunity_data(db, effective, filters)
+        cities = cities_data.get("cities", [])
 
-        # City opportunity ranking
         ranking_rows = []
-        for i, city in enumerate(cities_data.get('cities', []), 1):
+        for city in cities:
+            score = city.get("opportunity_score")
             ranking_rows.append({
-                "rank": str(i),
-                "city": city['city'],
-                "city_code": city['city_code'],
-                "opportunity_score": f"{city.get('opportunity_score', 0):.2f}" if city.get('opportunity_score') else "N/A",
+                "rank": str(city.get("rank", "")),
+                "city": city.get("city", "Unknown"),
+                "city_code": city.get("city_code", ""),
+                "opportunity_score": f"{score:.2f}" if score is not None else "N/A",
                 "population": f"{city.get('population_estimate', 0):,}",
-                "existing_customers": str(city.get('existing_customers', 0)),
-                "estimated_profitability": f"{city.get('estimated_profitability', 0):.2f}%" if city.get('estimated_profitability') else "N/A",
-                "data_confidence": city.get('data_confidence', 'DEMO'),
+                "existing_customers": str(city.get("existing_customers", 0)),
+                "data_confidence": city.get("data_confidence", "internal performance data only"),
             })
         sections.append({
             "title": "City Opportunity Ranking",
             "content": f"{len(ranking_rows)} cities ranked by opportunity score",
             "rows": ranking_rows,
-            "note": "Scores use user-defined weights with default demo weights. Not verified external research.",
+            "note": "Scores use default scoring weights and real order data. Not verified external research.",
         })
 
-        # Opportunity scores breakdown
         score_rows = []
-        for city in cities_data.get('cities', [])[:5]:
-            breakdown = city.get('score_breakdown', {})
+        for city in cities[:5]:
+            breakdown = city.get("score_breakdown", {})
+            def _fmt(key):
+                value = breakdown.get(key)
+                return f"{value:.2f}" if value is not None else "N/A"
             score_rows.append({
-                "city": city['city'],
-                "total_score": f"{city.get('opportunity_score', 0):.2f}" if city.get('opportunity_score') else "N/A",
-                "demand_potential": f"{breakdown.get('demand_potential', 0):.2f}" if breakdown.get('demand_potential') else "N/A",
-                "order_growth": f"{breakdown.get('order_growth', 0):.2f}" if breakdown.get('order_growth') else "N/A",
-                "revenue_potential": f"{breakdown.get('revenue_potential', 0):.2f}" if breakdown.get('revenue_potential') else "N/A",
-                "competition": f"{breakdown.get('competition_intensity', 0):.2f}" if breakdown.get('competition_intensity') else "N/A",
+                "city": city.get("city", "Unknown"),
+                "total_score": f"{city['opportunity_score']:.2f}" if city.get("opportunity_score") is not None else "N/A",
+                "demand_potential": _fmt("demand_potential"),
+                "order_growth": _fmt("order_growth"),
+                "revenue_potential": _fmt("revenue_potential"),
+                "competition": _fmt("competition_intensity"),
             })
         sections.append({
             "title": "Opportunity Scores Breakdown",
             "content": "Component scores for top 5 cities",
             "rows": score_rows,
-            "note": "Individual factor scores before weighting. Higher = better for demand/growth/revenue; lower = better for competition.",
+            "note": "Weighted factor contributions. Higher = better for demand/growth/revenue; competition is inverted.",
         })
 
-        # Competitive intelligence
         comp_rows = []
-        competitors = city_service.get_competitor_summary(db, effective)
-        for comp in competitors.get('competitors', [])[:10]:
+        competitors = db.execute(
+            select(Competitor, City.name).join(City, City.id == Competitor.city_id)
+            .order_by(Competitor.city_id, Competitor.name)
+        ).all()
+        for comp, city_name in competitors[:10]:
             comp_rows.append({
-                "city": comp.get('city', 'N/A'),
-                "competitor": comp['name'],
-                "market_share": f"{comp.get('estimated_market_share', 0):.2f}%" if comp.get('estimated_market_share') else "N/A",
-                "estimated_customers": str(comp.get('estimated_customers', 0)),
-                "estimated_revenue": f"₹{comp.get('estimated_revenue', 0):,.2f}",
-                "delivery_fee": f"₹{comp.get('delivery_fee', 0):,.2f}" if comp.get('delivery_fee') else "N/A",
-                "source": comp.get('source', 'UNKNOWN'),
+                "city": city_name,
+                "competitor": comp.name,
+                "market_share": f"{comp.estimated_market_share:.2f}%" if comp.estimated_market_share is not None else "N/A",
+                "estimated_customers": str(comp.estimated_customers or 0),
+                "estimated_revenue": f"₹{comp.estimated_revenue or 0:,.2f}",
+                "delivery_fee": f"₹{comp.delivery_fee:,.2f}" if comp.delivery_fee is not None else "N/A",
+                "source": "DEMO ESTIMATE",
+            })
+        imported = db.execute(
+            select(ImportedCompetitor, City.name).join(City, City.id == ImportedCompetitor.city_id)
+            .order_by(ImportedCompetitor.city_id, ImportedCompetitor.name)
+        ).all()
+        for comp, city_name in imported[:10]:
+            comp_rows.append({
+                "city": city_name,
+                "competitor": comp.name,
+                "market_share": f"{comp.estimated_market_share:.2f}%" if comp.estimated_market_share is not None else "N/A",
+                "estimated_customers": "N/A",
+                "estimated_revenue": "N/A",
+                "delivery_fee": comp.pricing_position or "N/A",
+                "source": comp.data_source or "USER_PROVIDED",
             })
         sections.append({
             "title": "Competitive Intelligence",
@@ -1922,17 +1956,20 @@ def _build_market_expansion_sections(
             "note": "Competitor figures are estimates, not verified market data. Source field indicates origin.",
         })
 
-        # External market research
         research_rows = []
-        for research in city_service.list_market_research(db).get('research', [])[:10]:
+        research_entries = db.execute(
+            select(MarketResearch, City.name).join(City, City.id == MarketResearch.city_id)
+            .order_by(MarketResearch.created_at.desc())
+        ).all()
+        for research, city_name in research_entries[:10]:
             research_rows.append({
-                "city": research.get('city', 'N/A'),
-                "source": research['source_name'],
-                "market_size": f"₹{research.get('estimated_market_size', 0):,.2f}" if research.get('estimated_market_size') else "N/A",
-                "population": str(research.get('population', 0)) if research.get('population') else "N/A",
-                "competitor_count": str(research.get('competitor_count', 0)) if research.get('competitor_count') else "N/A",
-                "confidence": research.get('confidence_level', 'N/A'),
-                "research_date": research.get('research_date', 'N/A'),
+                "city": city_name,
+                "source": research.source_name,
+                "market_size": f"₹{research.estimated_market_size:,.2f}" if research.estimated_market_size is not None else "N/A",
+                "population": str(research.population) if research.population is not None else "N/A",
+                "competitor_count": str(research.competitor_count) if research.competitor_count is not None else "N/A",
+                "confidence": research.confidence_level or "N/A",
+                "research_date": research.research_date or "N/A",
             })
         sections.append({
             "title": "External Market Research Sources",
@@ -1941,53 +1978,16 @@ def _build_market_expansion_sections(
             "note": "User-imported research data. VentureX does not verify external sources. All data user-provided.",
         })
 
-        # Data confidence
-        sections.append({
-            "title": "Data Confidence Assessment",
-            "content": "Assessment of data reliability for expansion decisions",
-            "rows": [
-                {"factor": "City Demographics", "confidence": "Medium", "notes": "Population estimates from demo data"},
-                {"factor": "Competitor Data", "confidence": "Low", "notes": "DEMO ESTIMATE unless user-imported"},
-                {"factor": "Existing Performance", "confidence": "High", "notes": "Actual QuickBite data in existing cities"},
-                {"factor": "Market Research", "confidence": "Variable", "notes": "Depends on user-imported source quality"},
-            ],
-            "note": "Confidential assessment for internal use. External claims require verification.",
-        })
-
-        # Expansion risks
-        sections.append({
-            "title": "Expansion Risks",
-            "content": "Key risks to consider before expansion",
-            "rows": [
-                {"risk": "Unverified market data", "severity": "High", "mitigation": "Import and verify external research"},
-                {"risk": "Competitor response", "severity": "Medium", "mitigation": "Analyze competitor density per city"},
-                {"risk": "Delivery infrastructure", "severity": "Medium", "mitigation": "Assess local logistics requirements"},
-                {"risk": "Demand overestimation", "severity": "Medium", "mitigation": "Start with pilot in lower-risk cities"},
-            ],
-            "note": "Risk assessment based on available data; not exhaustive.",
-        })
-
-        # Suggested research activities
-        sections.append({
-            "title": "Suggested Research Activities",
-            "content": "Recommended data gathering before expansion decisions",
-            "rows": [
-                {"activity": "Import competitor data", "priority": "High", "notes": "Use CSV/Excel import for competitor info"},
-                {"activity": "Gather population data", "priority": "High", "notes": "Census or local government sources"},
-                {"activity": "Survey local demand", "priority": "Medium", "notes": "Primary research in target cities"},
-                {"activity": "Assess delivery logistics", "priority": "Medium", "notes": "Infrastructure and cost analysis"},
-            ],
-            "note": "Research activities to improve data confidence for expansion decisions.",
-        })
-
     except Exception as e:
+        db.rollback()
         logger.exception("Market expansion report sections could not be generated")
         warnings.append(f"Market expansion data could not be generated: {str(e)}")
-        sections.append({
-            "title": "Market Expansion Overview",
-            "content": "Market expansion data not available for this period.",
-            "rows": [],
-        })
+        if not sections:
+            sections.append({
+                "title": "Market Expansion Overview",
+                "content": "Market expansion data not available for this period.",
+                "rows": [],
+            })
 
     return sections
 
@@ -1998,138 +1998,104 @@ def _build_recommendations_sections(
     filters: Filters,
     warnings: List[str],
 ) -> List[Dict[str, Any]]:
-    """Build business recommendations report sections."""
+    """Build business recommendations report sections from the rule engine."""
     sections = []
 
     try:
         from app.services import recommendation_service
 
         recs_data = recommendation_service.generate_recommendations(db, effective)
-        if isinstance(recs_data, dict):
-            recs_list = recs_data.get('recommendations', recs_data.get('recommendations_list', []))
-        elif isinstance(recs_data, list):
-            recs_list = recs_data
-        else:
-            recs_list = []
-        summary_data = recs_list
+        recs_list = [rec.model_dump() for rec in recs_data.recommendations]
+        summary_data = recs_data.summary.model_dump()
 
         critical = [r for r in recs_list if r.get('priority') == 'Critical']
         high = [r for r in recs_list if r.get('priority') == 'High']
 
-        critical_rows = []
-        for rec in critical[:5]:
-            critical_rows.append({
-                "id": rec['id'],
-                "title": rec['title'],
-                "category": rec['category'],
-                "description": rec['description'][:100] + "..." if len(rec.get('description', '')) > 100 else rec.get('description', ''),
-                "impact": f"{rec.get('impact', 0):.1f}" if rec.get('impact') else "N/A",
-                "urgency": f"{rec.get('urgency', 0):.1f}" if rec.get('urgency') else "N/A",
-                "confidence": f"{rec.get('confidence', 0):.1f}" if rec.get('confidence') else "N/A",
+        def _score_row(rec: Dict[str, Any]) -> Dict[str, Any]:
+            description = rec.get('description') or ''
+            confidence = rec.get('confidence') or 'N/A'
+            return {
+                "id": rec.get('id', ''),
+                "title": rec.get('title', ''),
+                "category": rec.get('category', ''),
+                "description": description[:100] + "..." if len(description) > 100 else description,
+                "impact": f"{(rec.get('impact_score') or 0):.1f}",
+                "urgency": f"{(rec.get('urgency_score') or 0):.1f}",
+                "confidence": confidence,
                 "status": rec.get('status', 'Pending'),
-            })
+            }
+
         sections.append({
             "title": "Critical Recommendations",
             "content": f"{len(critical)} critical priority recommendations",
-            "rows": critical_rows,
+            "rows": [_score_row(rec) for rec in critical[:5]],
             "note": "Critical priority recommendations require immediate management attention.",
         })
-
-        # High priority recommendations
-        high_rows = []
-        for rec in high[:5]:
-            high_rows.append({
-                "id": rec['id'],
-                "title": rec['title'],
-                "category": rec['category'],
-                "description": rec['description'][:100] + "..." if len(rec.get('description', '')) > 100 else rec.get('description', ''),
-                "impact": f"{rec.get('impact', 0):.1f}" if rec.get('impact') else "N/A",
-                "urgency": f"{rec.get('urgency', 0):.1f}" if rec.get('urgency') else "N/A",
-                "confidence": f"{rec.get('confidence', 0):.1f}" if rec.get('confidence') else "N/A",
-                "status": rec.get('status', 'Pending'),
-            })
         sections.append({
             "title": "High-Priority Recommendations",
             "content": f"{len(high)} high priority recommendations",
-            "rows": high_rows,
+            "rows": [_score_row(rec) for rec in high[:5]],
             "note": "High priority recommendations should be addressed in current planning cycle.",
         })
 
-        # Revenue opportunities
-        revenue_recs = [r for r in recs_list if 'revenue' in r.get('category', '').lower() or 'growth' in r.get('category', '').lower()]
-        revenue_rows = []
-        for rec in revenue_recs[:5]:
-            revenue_rows.append({
-                "id": rec['id'],
-                "title": rec['title'],
-                "estimated_impact": f"₹{rec.get('estimated_revenue_improvement', 0):,.2f}" if rec.get('estimated_revenue_improvement') else "N/A",
-                "confidence": rec.get('confidence_label', 'N/A'),
-                "financial_estimate": rec.get('financial_impact_estimate', 'N/A'),
-            })
+        revenue_recs = [r for r in recs_list if 'revenue' in (r.get('category') or '').lower() or 'growth' in (r.get('category') or '').lower()]
         sections.append({
             "title": "Revenue Opportunities",
             "content": f"{len(revenue_recs)} revenue-related recommendations",
-            "rows": revenue_rows,
+            "rows": [{
+                "id": rec.get('id', ''),
+                "title": rec.get('title', ''),
+                "estimated_impact": "See recommendation detail",
+                "confidence": rec.get('confidence', 'N/A'),
+                "financial_estimate": rec.get('business_impact') or 'N/A',
+            } for rec in revenue_recs[:5]],
             "note": "Revenue estimates are based on rule assumptions; see individual recommendation details.",
         })
 
-        # Customer retention actions
-        retention_recs = [r for r in recs_list if 'retention' in r.get('category', '').lower() or 'customer' in r.get('category', '').lower()]
-        retention_rows = []
-        for rec in retention_recs[:5]:
-            retention_rows.append({
-                "id": rec['id'],
-                "title": rec['title'],
-                "target_segment": rec.get('city_or_segment', 'All'),
-                "suggested_action": rec.get('suggested_action', 'N/A'),
-                "expected_outcome": rec.get('expected_outcome', 'N/A'),
-            })
+        retention_recs = [r for r in recs_list if 'retention' in (r.get('category') or '').lower() or 'customer' in (r.get('category') or '').lower()]
         sections.append({
             "title": "Customer Retention Actions",
             "content": f"{len(retention_recs)} customer-focused recommendations",
-            "rows": retention_rows,
+            "rows": [{
+                "id": rec.get('id', ''),
+                "title": rec.get('title', ''),
+                "target_segment": rec.get('city_or_segment') or 'All',
+                "suggested_action": rec.get('suggested_action') or 'N/A',
+                "expected_outcome": rec.get('expected_outcome') or 'N/A',
+            } for rec in retention_recs[:5]],
             "note": "Retention actions target specific customer segments or behaviors.",
         })
 
-        # Financial improvement
-        financial_recs = [r for r in recs_list if 'margin' in r.get('category', '').lower() or 'cost' in r.get('category', '').lower() or 'profit' in r.get('category', '').lower()]
-        financial_rows = []
-        for rec in financial_recs[:5]:
-            financial_rows.append({
-                "id": rec['id'],
-                "title": rec['title'],
-                "estimated_savings": f"₹{rec.get('estimated_cost_reduction', 0):,.2f}" if rec.get('estimated_cost_reduction') else "N/A",
-                "confidence": rec.get('confidence_label', 'N/A'),
-                "financial_estimate": rec.get('financial_impact_estimate', 'N/A'),
-            })
+        financial_recs = [r for r in recs_list if 'margin' in (r.get('category') or '').lower() or 'cost' in (r.get('category') or '').lower() or 'profit' in (r.get('category') or '').lower()]
         sections.append({
             "title": "Financial Improvement Opportunities",
             "content": f"{len(financial_recs)} financial recommendations",
-            "rows": financial_rows,
+            "rows": [{
+                "id": rec.get('id', ''),
+                "title": rec.get('title', ''),
+                "estimated_savings": "See recommendation detail",
+                "confidence": rec.get('confidence', 'N/A'),
+                "financial_estimate": rec.get('business_impact') or 'N/A',
+            } for rec in financial_recs[:5]],
             "note": "Cost estimates based on rule assumptions; verify with actual cost data.",
         })
 
-        # Market expansion opportunities
-        expansion_recs = [r for r in recs_list if 'expansion' in r.get('category', '').lower() or 'city' in r.get('category', '').lower()]
-        expansion_rows = []
-        for rec in expansion_recs[:5]:
-            expansion_rows.append({
-                "id": rec['id'],
-                "title": rec['title'],
-                "target_city_or_segment": rec.get('city_or_segment', 'N/A'),
-                "suggested_action": rec.get('suggested_action', 'N/A'),
-                "confidence": rec.get('confidence_label', 'N/A'),
-            })
+        expansion_recs = [r for r in recs_list if 'expansion' in (r.get('category') or '').lower() or 'city' in (r.get('category') or '').lower()]
         sections.append({
             "title": "Market Expansion Opportunities",
             "content": f"{len(expansion_recs)} expansion-related recommendations",
-            "rows": expansion_rows,
+            "rows": [{
+                "id": rec.get('id', ''),
+                "title": rec.get('title', ''),
+                "target_city_or_segment": rec.get('city_or_segment') or 'N/A',
+                "suggested_action": rec.get('suggested_action') or 'N/A',
+                "confidence": rec.get('confidence', 'N/A'),
+            } for rec in expansion_recs[:5]],
             "note": "Expansion recommendations based on city performance and opportunity data.",
         })
 
-        # Recommendation status
         status_rows = []
-        for status in ['Pending', 'Accepted', 'In Progress', 'Completed', 'Rejected']:
+        for status in ['Not Started', 'Pending', 'Accepted', 'In Progress', 'Completed', 'Rejected']:
             count = sum(1 for r in recs_list if r.get('status') == status)
             if count > 0:
                 status_rows.append({
@@ -2139,32 +2105,33 @@ def _build_recommendations_sections(
                 })
         sections.append({
             "title": "Recommendation Status Overview",
-            "content": f"Total: {len(recs_data)} recommendations across {len(status_rows)} statuses",
+            "content": f"Total: {len(recs_list)} recommendations across {len(status_rows)} statuses",
             "rows": status_rows,
             "note": "Status tracking for recommendation management.",
         })
 
-        # Impact and confidence scores
         score_rows = []
-        for rec in recs_data[:10]:
+        for rec in recs_list[:10]:
+            title = rec.get('title') or ''
             score_rows.append({
-                "id": rec['id'],
-                "title": rec['title'][:50] + "..." if len(rec.get('title', '')) > 50 else rec.get('title', ''),
-                "overall_score": f"{rec.get('overall_score', 0):.1f}" if rec.get('overall_score') else "N/A",
-                "impact": f"{rec.get('impact', 0):.1f}" if rec.get('impact') else "N/A",
-                "urgency": f"{rec.get('urgency', 0):.1f}" if rec.get('urgency') else "N/A",
-                "confidence": f"{rec.get('confidence', 0):.1f}" if rec.get('confidence') else "N/A",
-                "effort": f"{rec.get('effort', 0):.1f}" if rec.get('effort') else "N/A",
-                "confidence_label": rec.get('confidence_label', 'N/A'),
+                "id": rec.get('id', ''),
+                "title": title[:50] + "..." if len(title) > 50 else title,
+                "overall_score": f"{(rec.get('overall_score') or 0):.1f}",
+                "impact": f"{(rec.get('impact_score') or 0):.1f}",
+                "urgency": f"{(rec.get('urgency_score') or 0):.1f}",
+                "confidence": rec.get('confidence', 'N/A'),
+                "effort": f"{(rec.get('effort_score') or 0):.1f}",
+                "confidence_label": rec.get('confidence', 'N/A'),
             })
         sections.append({
             "title": "Impact and Confidence Scores",
-            "content": f"Top {len(score_rows)} recommendations by score",
+            "content": f"Top {len(score_rows)} recommendations by score. {summary_data.get('total_recommendations', 0)} total.",
             "rows": score_rows,
             "note": "Scores: Overall = (Impact*0.35 + Urgency*0.30 + Confidence*0.20 + (10-Effort)*0.15) * 10.",
         })
 
     except Exception as e:
+        db.rollback()
         logger.exception("Recommendations report sections could not be generated")
         warnings.append(f"Recommendations data could not be generated: {str(e)}")
         sections.append({
@@ -2247,7 +2214,7 @@ def _build_kpis(
     if report_type == 'recommendations':
         try:
             from app.services import recommendation_service
-            data = recommendation_service.get_recommendations_summary(db, effective)
+            data = recommendation_service.get_summary(db, effective).model_dump()
             kpis.extend([
                 {"label": "Total Recommendations", "value": data.get('total_recommendations', 0), "format": "number", "note": "Generated by rule engine"},
                 {"label": "High/Critical Priority", "value": data.get('high_and_critical_priority', 0), "format": "number", "note": "Require attention"},
@@ -2256,6 +2223,7 @@ def _build_kpis(
                 {"label": "Average Priority Score", "value": data.get('average_priority_score'), "format": "number", "note": "Scaled 0-100"},
             ])
         except Exception:
+            db.rollback()
             logger.exception("Recommendation KPIs could not be built for report type %r", report_type)
 
     return kpis
@@ -2289,25 +2257,22 @@ def _build_executive_summary(
 
 
 def _get_city_opportunity_data(db: Session, effective: Filters, filters: Filters) -> Dict[str, Any]:
-    """Get city opportunity data for reports."""
-    from app.services import city_service
-    try:
-        weights = _get_weights()
-        return city_service.opportunities(db, effective, weights)
-    except Exception:
-        logger.exception("City opportunity scores failed; falling back to basic city data")
-        # Fallback to basic city data - use city_service.list_cities
-        cities_data = city_service.list_cities(db, effective)
-        # Transform to have 'city' key instead of 'name'
-        cities = []
-        for c in cities_data.get('cities', []):
-            cities.append({
-                **c,
-                'city': c.get('name', ''),
-                'opportunity_score': None,
-                'data_confidence': 'DEMO',
-            })
-        return {"cities": cities, "total_cities": len(cities)}
+    """Get city opportunity data for reports from the real scoring service."""
+    from app.services import market_service
+
+    weights = _get_weights()
+    result = market_service.compute_scores(db, effective, weights)
+    cities = []
+    for row in result.scored_cities:
+        data = row.model_dump()
+        breakdown = data.get("score_breakdown") or {}
+        data["score_breakdown"] = {
+            key: breakdown.get(market_service.FACTOR_LABELS.get(key, key))
+            for key in market_service.DEFAULT_WEIGHTS
+            if breakdown.get(market_service.FACTOR_LABELS.get(key, key)) is not None
+        }
+        cities.append(data)
+    return {"cities": cities, "total_cities": len(cities), "weights": result.weights}
 
 
 def _get_weights() -> Dict[str, float]:
