@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   FileSpreadsheet,
   Download,
@@ -20,7 +21,7 @@ import {
 } from 'lucide-react';
 
 import { useReports } from '@/hooks/useReports';
-import { EmptyPanel, ErrorPanel } from '@/components/common/States';
+import { ErrorPanel } from '@/components/common/States';
 import { TableCard } from '@/components/common/DataTable';
 import { PageHeader } from '@/components/common/PageHeader';
 import { KpiCard } from '@/components/dashboard/KpiCard';
@@ -55,6 +56,12 @@ const FORMATS: { format: ReportFormat; label: string; icon: typeof File; extensi
 ];
 
 export function ReportsPage() {
+  const [searchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const initialTab: 'templates' | 'builder' | 'history' =
+    tabParam === 'builder' || tabParam === 'history' || tabParam === 'templates'
+      ? tabParam
+      : 'templates';
   const {
     templates,
     preview,
@@ -69,7 +76,7 @@ export function ReportsPage() {
     deleteReport: handleDelete,
   } = useReports();
 
-  const [activeTab, setActiveTab] = useState<'templates' | 'builder' | 'history'>('templates');
+  const [activeTab, setActiveTab] = useState<'templates' | 'builder' | 'history'>(initialTab);
   const [selectedType, setSelectedType] = useState<ReportType>('executive');
   const [selectedFormat, setSelectedFormat] = useState<ReportFormat>('pdf');
   const [startDate, setStartDate] = useState('');
@@ -77,7 +84,22 @@ export function ReportsPage() {
   const [cityFilter, setCityFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [segmentFilter, setSegmentFilter] = useState('');
-  const [historySearch, setHistorySearch] = useState('');
+  const [historySearch, setHistorySearch] = useState(() => searchParams.get('search') ?? '');
+  const [selectedSections, setSelectedSections] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (preview) {
+      setSelectedSections(preview.sections.map((section) => section.title));
+    }
+  }, [preview]);
+
+  const toggleSection = (title: string) => {
+    setSelectedSections((current) =>
+      current.includes(title)
+        ? current.filter((item) => item !== title)
+        : [...current, title]
+    );
+  };
 
   const handlePreview = () => {
     fetchPreview(selectedType, selectedFormat, {
@@ -100,6 +122,21 @@ export function ReportsPage() {
       category: categoryFilter || undefined,
       order_status: 'completed',
       segment: segmentFilter || undefined,
+    });
+  };
+
+  const handleBuilderPreview = () => {
+    fetchPreview(selectedType, selectedFormat, {
+      order_status: 'completed',
+    });
+  };
+
+  const handleBuilderGenerate = () => {
+    generate({
+      report_type: selectedType,
+      format: selectedFormat,
+      order_status: 'completed',
+      custom_sections: selectedSections,
     });
   };
 
@@ -134,6 +171,25 @@ export function ReportsPage() {
     note,
     suffix: '',
   });
+
+  const generatedReportPanel = generatedReport ? (
+    <div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+      <div className="flex items-center gap-2">
+        <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />
+        <span className="text-sm font-medium text-ink-900 dark:text-ink-50">Report Generated</span>
+      </div>
+      <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{generatedReport.message}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <span className="text-xs text-slate-500 dark:text-slate-400">
+          {generatedReport.filename} ({generatedReport.file_size_bytes} bytes)
+        </span>
+        <button type="button" onClick={() => handleDownload(generatedReport.report_id, generatedReport.filename)} className="btn-primary">
+          <Download size={14} />
+          Download
+        </button>
+      </div>
+    </div>
+  ) : null;
 
   return (
     <div className="space-y-6">
@@ -360,32 +416,100 @@ export function ReportsPage() {
             </div>
           )}
 
-          {/* Generated Report */}
-          {generatedReport && (
-            <div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 size={16} className="text-emerald-600" />
-                <span className="text-sm font-medium text-ink-900">Report Generated</span>
-              </div>
-              <p className="mt-1 text-xs text-slate-600">{generatedReport.message}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <span className="text-xs text-slate-500">
-                  {generatedReport.filename} ({generatedReport.file_size_bytes} bytes)
-                </span>
-                <button type="button" onClick={() => handleDownload(generatedReport.report_id, generatedReport.filename)} className="btn-primary">
-                  <Download size={14} />
-                  Download
-                </button>
-              </div>
-            </div>
-          )}
+          {generatedReportPanel}
         </div>
       )}
 
       {/* Builder Tab */}
       {activeTab === 'builder' && (
-        <div className="card p-5">
-          <EmptyPanel message="Custom report builder coming soon. Use the Standard Templates tab above to generate reports with custom filters." />
+        <div className="card space-y-5 p-5">
+          <div>
+            <h3 className="section-title">Custom report builder</h3>
+            <p className="section-subtitle">
+              Choose a report type and format, load a preview, then select the sections to include in the report.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-end gap-4">
+            <div className="w-[260px]">
+              <label htmlFor="builder-report-type" className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+                Report type
+              </label>
+              <select
+                id="builder-report-type"
+                value={selectedType}
+                onChange={(event) => setSelectedType(event.target.value as ReportType)}
+                className="select-field"
+              >
+                {REPORT_TYPES.map((rt) => (
+                  <option key={rt.type} value={rt.type}>{rt.label}</option>
+                ))}
+              </select>
+            </div>
+            <div className="w-[160px]">
+              <label htmlFor="builder-format" className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+                Format
+              </label>
+              <select
+                id="builder-format"
+                value={selectedFormat}
+                onChange={(event) => setSelectedFormat(event.target.value as ReportFormat)}
+                className="select-field"
+              >
+                {FORMATS.map((fmt) => (
+                  <option key={fmt.format} value={fmt.format}>{fmt.label}</option>
+                ))}
+              </select>
+            </div>
+            <button type="button" onClick={handleBuilderPreview} disabled={loading} className="btn-secondary">
+              {loading ? <Loader2 size={14} className="animate-spin" /> : <Eye size={14} />}
+              Preview
+            </button>
+          </div>
+
+          {preview && preview.sections.length > 0 && (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="text-sm font-semibold text-ink-900 dark:text-ink-50">Report sections</h4>
+                <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                  Sections ({selectedSections.length} of {preview.sections.length} selected)
+                </span>
+              </div>
+              <div className="space-y-2">
+                {preview.sections.map((section) => {
+                  const checked = selectedSections.includes(section.title);
+                  return (
+                    <div key={section.title} className="rounded-lg border border-line bg-canvas/60 p-3 dark:bg-white/[0.03]">
+                      <label className="flex items-start gap-2.5 text-sm font-medium text-ink-900 dark:text-ink-50">
+                        <input
+                          type="checkbox"
+                          aria-label={section.title}
+                          checked={checked}
+                          onChange={() => toggleSection(section.title)}
+                          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                        />
+                        <span>{section.title}</span>
+                      </label>
+                      {section.content && (
+                        <p className="mt-1 pl-6 text-xs text-slate-600 dark:text-slate-300">{section.content}</p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={handleBuilderGenerate}
+                disabled={loading || selectedSections.length === 0}
+                className="btn-primary"
+              >
+                {loading && !generatedReport ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                Generate Custom Report
+              </button>
+            </div>
+          )}
+
+          {generatedReportPanel}
         </div>
       )}
 
@@ -400,14 +524,19 @@ export function ReportsPage() {
         >
           {history.length > 0 && (
             <div className="space-y-3">
-              <input
-                type="search"
-                value={historySearch}
-                onChange={(event) => setHistorySearch(event.target.value)}
-                placeholder="Report name, type or ID"
-                aria-label="Search report history"
-                className="input-field max-w-sm"
-              />
+              <div className="flex flex-wrap items-center gap-3">
+                <input
+                  type="search"
+                  value={historySearch}
+                  onChange={(event) => setHistorySearch(event.target.value)}
+                  placeholder="Report name, type or ID"
+                  aria-label="Search report history"
+                  className="input-field max-w-sm"
+                />
+                <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                  {filteredHistory.length} of {history.length} reports match
+                </span>
+              </div>
               {filteredHistory.length === 0 ? (
                 <p className="rounded-lg border border-dashed border-line bg-canvas/60 p-4 text-sm text-slate-500">
                   No reports match this search.

@@ -6,6 +6,8 @@ import { ChartCard } from "@/components/charts/ChartCard";
 import { DataTable, TableCard } from "@/components/common/DataTable";
 import { EmptyPanel } from "@/components/common/States";
 
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
 interface MarketResearchImportProps {
   importedData: ImportedDataData | null;
   importResult: {
@@ -39,7 +41,12 @@ export function MarketResearchImport({
       name.endsWith(".csv") || name.endsWith(".xlsx") || name.endsWith(".xls");
     if (!allowed) {
       setFile(null);
-      setValidationError("Unsupported file type. Please upload a CSV or Excel file.");
+      setValidationError("Unsupported file type. Upload a .csv or .xlsx file.");
+      return;
+    }
+    if (f.size > MAX_UPLOAD_BYTES) {
+      setFile(null);
+      setValidationError("The file is too large. The maximum upload size is 10 MB.");
       return;
     }
     setValidationError(null);
@@ -58,11 +65,15 @@ export function MarketResearchImport({
   );
 
   const handleImport = useCallback(async () => {
-    if (!file) return;
+    const source = sourceName.trim();
+    if (!file || !source || importing || validationError) return;
     setImporting(true);
-    await onImport(file, sourceName);
-    setImporting(false);
-  }, [file, sourceName, onImport]);
+    try {
+      await onImport(file, source);
+    } finally {
+      setImporting(false);
+    }
+  }, [file, sourceName, onImport, importing, validationError]);
 
   const marketRows = importedData?.market_research ?? [];
   const compRows = importedData?.imported_competitors ?? [];
@@ -236,10 +247,18 @@ export function MarketResearchImport({
         </div>
       )}
       {importResult?.error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
           <AlertCircle size={13} className="inline mr-1" />
           {importResult.error}
         </div>
+      )}
+
+      {importResult && !importResult.error && importResult.errors && importResult.errors.length > 0 && (
+        <ul className="space-y-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
+          {importResult.errors.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
       )}
 
       {importResult && !importResult.error && importResult.imported > 0 && (
@@ -304,8 +323,12 @@ export function MarketResearchImport({
                 <span className="text-xs text-slate-600 truncate">{file.name}</span>
                 <button
                   type="button"
-                  onClick={() => setFile(null)}
-                  className="ml-auto text-xs text-slate-400 hover:text-slate-600"
+                  aria-label="Remove selected file"
+                  onClick={() => {
+                    setFile(null);
+                    setValidationError(null);
+                  }}
+                  className="ml-auto rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-white/5"
                 >
                   <X size={13} />
                 </button>
@@ -313,10 +336,12 @@ export function MarketResearchImport({
             )}
 
             <div className="flex flex-col gap-2">
-              <label className="flex items-center justify-between text-xs text-slate-600" htmlFor="source-name">
-                <span>Source name</span>
+              <div className="flex items-center justify-between">
+                <label htmlFor="source-name" className="text-xs text-slate-600 dark:text-slate-300">
+                  Source name
+                </label>
                 <span className="text-2xs text-slate-400">Tags imported records</span>
-              </label>
+              </div>
               <input
                 id="source-name"
                 type="text"
@@ -330,7 +355,7 @@ export function MarketResearchImport({
             <button
               type="button"
               onClick={handleImport}
-              disabled={!file || importing || Boolean(validationError)}
+              disabled={!file || importing || Boolean(validationError) || !sourceName.trim()}
               className="btn-primary w-full"
             >
               {importing ? (
