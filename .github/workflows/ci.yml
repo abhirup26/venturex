@@ -12,7 +12,8 @@ jobs:
         with:
           python-version: "3.11"
 
-      - run: cd backend && python -m pip install -r requirements.lock
+      - run: cd backend && python -m pip install -r requirements.lock 
+      - run: cd backend && python -m app.database.init_db init
       - run: cd backend && python -m pytest -q -p no:warnings
 
   frontend:
