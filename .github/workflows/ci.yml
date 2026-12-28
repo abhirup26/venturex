@@ -1,23 +1,30 @@
 name: CI
+
 on: [push, pull_request]
+
 jobs:
   backend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run:  cd backend && python -m pip install -r requirements.lock
-      - run: cd venturex/backend && python -m pytest -q -p no:warnings
+
+      - run: cd backend && python -m pip install -r requirements.lock
+      - run: cd backend && python -m pytest -q -p no:warnings
+
   frontend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: cd venturex/frontend && npm ci
-      - run: cd venturex/frontend && npm run typecheck
-      - run: cd venturex/frontend && npm run test
-      - run: cd venturex/frontend && npm run build
+
+      - run: cd frontend && npm ci
+      - run: cd frontend && npm run typecheck
+      - run: cd frontend && npm run test
+      - run: cd frontend && npm run build
