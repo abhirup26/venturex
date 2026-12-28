@@ -46,61 +46,108 @@ def upload_data(
     file: UploadFile = File(...),
     dataset: str = Query(..., description="Dataset to ingest: " + ", ".join(DATASETS)),
 ):
-    """Validate and ingest a CSV/Excel dataset into the analytics engine."""
+    """Validate an upload, then commit it to the analytics tables.
+
+    The file is read twice from the same bytes: once for validation and once
+    for writing, so the rows that were checked are the rows that are written.
+    Invalid rows are counted and reported, never silently dropped.
+    """
+    import logging
+
+    from app.datasets.processing import persist_upload, process_upload
+
+    logger = logging.getLogger("app.data_import")
+
     session = SessionLocal()
     try:
-        frame, fmt = _parse_upload(file)
-        if frame.empty:
-            raise HTTPException(status_code=400, detail="The uploaded file has no data rows.")
+        contents = file.file.read() if hasattr(file.file, "read") else b""
+        if not contents:
+            raise HTTPException(status_code=400, detail="The uploaded file is empty.")
+        filename = file.filename or "upload.csv"
+
         spec = DATASETS.get(dataset)
         if spec is None:
             raise HTTPException(
                 status_code=400,
                 detail=f"Unknown dataset '{dataset}'. Supported: {', '.join(DATASETS)}.",
             )
-        schema = detect_schema(frame.columns, spec)
-        if not schema["complete"]:
-            return envelope(
-                {
-                    "status": "rejected",
-                    "dataset": dataset,
-                    "table": spec.table,
-                    "filename": file.filename,
-                    "detected_columns": schema["detected_columns"],
-                    "column_mapping": schema["mapping"],
-                    "unknown_columns_ignored": schema["unknown_columns"],
-                    "missing_required_columns": schema["missing_required_columns"],
-                    "rows": {"rows_read": int(len(frame))},
-                    "limitations": [
-                        "Nothing was written to the database. Add the missing required columns and upload again."
-                    ],
-                },
-                meta={"http_status": 400},
+        try:
+            result = process_upload(filename, contents, dataset)
+        except IngestionError as exc:
+            if exc.code == "missing_columns":
+                # Missing required columns: nothing is written, and the
+                # response keeps the old shape the UI already reads.
+                frame, _ = _read_table(filename, contents)
+                assert DATASETS[dataset] is not None
+                schema = detect_schema(frame.columns, DATASETS[dataset])
+                return envelope(
+                    {
+                        "status": "rejected",
+                        "dataset": dataset,
+                        "table": DATASETS[dataset].table,
+                        "filename": filename,
+                        "detected_columns": schema["detected_columns"],
+                        "column_mapping": schema["mapping"],
+                        "unknown_columns_ignored": schema["unknown_columns"],
+                        "missing_required_columns": schema["missing_required_columns"],
+                        "rows": {"rows_read": int(len(frame)), "rows_accepted": 0, "rows_rejected": int(len(frame))},
+                        "limitations": [
+                            "Nothing was written to the database. Add the missing required columns and upload again."
+                        ],
+                    },
+                    meta={"http_status": 400},
+                )
+            raise
+        if not result.preview:
+            return _error(
+                IngestionError(
+                    "No valid rows were found in the file.",
+                    code="no_valid_rows",
+                    details={"rows_total": result.rows_total},
+                ),
+                422,
             )
-            return _rejected(schema, dataset, file.filename, len(frame), 400)
 
-        report = ingest_dataset(session, dataset, frame)
+        report = persist_upload(filename, contents, result, session)
+        session.commit()
         return envelope(
             {
                 "status": "ingested",
-                "filename": file.filename,
-                "dataset": report["dataset"],
-                "table": report["table"],
-                "detected_columns": report["detected_columns"],
-                "column_mapping": report["column_mapping"],
-                "unknown_columns_ignored": report["unknown_columns_ignored"],
-                "rows": report["rows"],
+                "filename": filename,
+                "dataset": result.dataset,
+                "table": result.table,
+                "category": result.category,
+                "format": result.format,
+                "bytes": result.bytes,
+                "sha256": result.sha256,
+                "quality": {
+                    "score": result.quality.get("score"),
+                    "grade": result.quality.get("grade"),
+                    "components": result.quality.get("components"),
+                },
+                "rows": {
+                    "rows_read": result.rows_total,
+                    "rows_valid": result.rows_valid,
+                    "rows_invalid": result.rows_invalid,
+                    "rows_duplicate": result.rows_duplicate,
+                    "rejected": report["rows"].get("rejected_rows_detail", [])[:50],
+                },
+                "detected_columns": result.schema["detected_columns"],
+                "column_mapping": result.schema["mapping"],
+                "unknown_columns_ignored": result.schema["unknown_columns"],
+                "missing_required_columns": result.schema["missing_required_columns"],
                 "inserted": report["inserted"],
                 "skipped": report["skipped"],
-                "notes": report["notes"],
-                "assumptions": report["assumptions"],
-                "limitations": report["limitations"],
+                "notes": report.get("notes", []),
+                "assumptions": report.get("assumptions", []),
+                "limitations": report.get("limitations", []),
                 "message": (
-                    f"{report['inserted']} row(s) written to {report['table']}; "
-                    f"{report['skipped']} skipped as duplicates or unmatched references."
+                    f"{result.rows_valid} valid row(s) checked; "
+                    f"{report['inserted']} written to {result.table}; "
+                    f"{result.rows_invalid} invalid and {result.rows_duplicate} duplicate row(s) reported."
                 ),
             },
-            meta={"dataset": dataset, "file_format": fmt},
+            meta={"dataset": result.dataset, "file_format": result.format},
         )
     except IngestionError as exc:
         status = 422 if exc.code in {"missing_columns", "no_valid_rows", "unknown_reference", "schema_mismatch"} else 400
@@ -108,9 +155,8 @@ def upload_data(
     except HTTPException:
         raise
     except Exception as exc:  # noqa: BLE001 - log and return a safe message
-        from app.core.logging_config import get_logger
-
-        get_logger("data_import").exception("Dataset upload failed")
+        session.rollback()
+        logger.exception("Dataset upload failed")
         return _error(IngestionError("The dataset could not be imported.", code="import_failed"), 500)
     finally:
         session.close()

@@ -36,6 +36,7 @@ from app.database.sa_models import (
     Discount,
     DiscountUsage,
     Expense,
+    ImportedCompetitor,
     Order,
     OrderItem,
     Payment,
@@ -162,14 +163,19 @@ DATASETS: Dict[str, DatasetSpec] = {
     "competitors": DatasetSpec(
         key="competitors",
         table="imported_competitor",
-        description="Competitor records supplied by the user. These are stored separately from the seeded demo estimates.",
+        description=(
+            "Competitor records supplied by the user. These are stored in a "
+            "separate table from the seeded demo estimates so the two can "
+            "never be confused."
+        ),
         columns=(
-            ColumnSpec("competitor_id", True, "id", aliases=("competitor id", "competitorid", "id")),
             ColumnSpec("city_id", True, "id", aliases=("city", "city id", "cityid")),
             ColumnSpec("name", True, "text", aliases=("competitor", "competitor_name", "brand")),
+            ColumnSpec("pricing_position", False, "text", aliases=("position", "pricing")),
+            ColumnSpec("customer_rating", False, "number", aliases=("rating", "customer_rating")),
+            ColumnSpec("product_range", False, "text", aliases=("range", "products")),
+            ColumnSpec("delivery_coverage", False, "text", aliases=("coverage", "delivery")),
             ColumnSpec("estimated_market_share", False, "number", aliases=("market_share", "share")),
-            ColumnSpec("estimated_customers", False, "int", aliases=("customers", "estimated_customers")),
-            ColumnSpec("estimated_revenue", False, "number", aliases=("revenue", "estimated_revenue")),
         ),
     ),
 }
@@ -362,6 +368,8 @@ def build_cleaned_rows(
                 "duplicates_removed": 0}
     notes: List[str] = []
     rows: List[Dict[str, Any]] = []
+    rejected_rows: List[Dict[str, Any]] = []
+    duplicate_rows: List[Dict[str, Any]] = []
     seen: set = set()
 
     # Precompute normalized raw columns for speed and clarity.
@@ -428,6 +436,13 @@ def build_cleaned_rows(
 
         if fatal:
             counters["rejected_for_invalid_value"] += 1
+            rejected_rows.append(
+                {
+                    "row": position + 2,
+                    "fields": invalid_fields,
+                    "message": "Invalid value in: " + ", ".join(invalid_fields),
+                }
+            )
             continue
         missing_required = [c.name for c in spec.columns if c.required and record.get(c.name) in (None, "")]
         if missing_required:
@@ -435,11 +450,26 @@ def build_cleaned_rows(
             notes.append(
                 f"Row {position + 2} rejected: missing required column(s) {', '.join(missing_required)}."
             )
+            rejected_rows.append(
+                {
+                    "row": position + 2,
+                    "fields": missing_required,
+                    "message": "Missing required value in: " + ", ".join(missing_required),
+                }
+            )
             continue
 
         key = tuple(str(record.get(c.name)) for c in spec.columns if c.kind == "id")
         if key in seen:
             counters["duplicates_removed"] += 1
+            duplicate_rows.append(
+                {
+                    "row": position + 2,
+                    "fields": [],
+                    "message": "Duplicate business key; the first row was kept.",
+                    "duplicate": True,
+                }
+            )
             continue
         seen.add(key)
         record["_row_number"] = position + 2
@@ -448,6 +478,8 @@ def build_cleaned_rows(
 
     if counters["rows_rejected"] == 0:
         counters["rows_rejected"] = counters["rows_read"] - counters["rows_accepted"]
+    counters["rejected_rows_detail"] = rejected_rows[:500]
+    counters["duplicate_rows_detail"] = duplicate_rows[:500]
     return rows, counters, notes
 
 
@@ -698,6 +730,70 @@ def ingest_expenses(db: Session, rows: Sequence[Mapping[str, Any]]) -> Dict[str,
     return {"inserted": inserted, "skipped_existing": skipped}
 
 
+def ingest_competitors(
+    db: Session,
+    rows: Sequence[Mapping[str, Any]],
+    *,
+    source_dataset_id: Optional[int] = None,
+    source_version: Optional[str] = None,
+) -> Dict[str, int]:
+    """Insert user-supplied competitor rows into the imported table.
+
+    These rows are separate from the seeded ``competitor`` estimates. A row
+    with a city id that does not exist is rejected as an unknown reference, so
+    the file never creates a broken link.
+    """
+    inserted = skipped = 0
+    for row in rows:
+        name = str(row.get("name") or "").strip()
+        city_pk = _resolve_city_id(db, row["city_id"])
+        existing = db.execute(
+            select(ImportedCompetitor).where(
+                ImportedCompetitor.name == name,
+                ImportedCompetitor.city_id == city_pk,
+            )
+        ).scalar_one_or_none()
+        if existing is not None:
+            skipped += 1
+            continue
+        db.add(
+            ImportedCompetitor(
+                city_id=city_pk,
+                name=name or "Unnamed competitor",
+                pricing_position=_clean_text(row.get("pricing_position")),
+                customer_rating=_optional_number(row.get("customer_rating")),
+                product_range=_clean_text(row.get("product_range")),
+                delivery_coverage=_clean_text(row.get("delivery_coverage")),
+                estimated_market_share=_optional_number(row.get("estimated_market_share")),
+                data_source="USER_PROVIDED",
+                source_dataset_id=source_dataset_id,
+                source_version=source_version,
+                created_at=_now().isoformat(),
+            )
+        )
+        inserted += 1
+    db.commit()
+    return {"inserted": inserted, "skipped_existing": skipped}
+
+
+def _optional_number(value: Any) -> Optional[float]:
+    """Return a float or None. A non-numeric value is reported as invalid."""
+    if value is None:
+        return None
+    text = str(value).strip()
+    if text == "":
+        return None
+    try:
+        number = float(text.replace(",", "").replace("₹", ""))
+    except ValueError as exc:
+        raise IngestionError(
+            f"Expected a number but got '{value}'.",
+            code="invalid_value",
+            details={"field": "number", "value": value},
+        ) from exc
+    return number
+
+
 def ingest_cities(db: Session, rows: Sequence[Mapping[str, Any]]) -> Dict[str, int]:
     inserted = skipped = 0
     for row in rows:
@@ -731,6 +827,7 @@ INGESTERS = {
     "payments": ingest_payments,
     "expenses": ingest_expenses,
     "cities": ingest_cities,
+    "competitors": ingest_competitors,
 }
 
 
@@ -738,7 +835,14 @@ def _now() -> datetime:
     return datetime.utcnow().replace(microsecond=0)
 
 
-def ingest_dataset(db: Session, dataset: str, df: pd.DataFrame) -> Dict[str, Any]:
+def ingest_dataset(
+    db: Session,
+    dataset: str,
+    df: pd.DataFrame,
+    *,
+    source_dataset_id: Optional[int] = None,
+    source_version: Optional[str] = None,
+) -> Dict[str, Any]:
     """Validate and ingest one dataset into the real analytics tables.
 
     Returns an import report. Raises IngestionError for unsupported datasets
@@ -768,9 +872,18 @@ def ingest_dataset(db: Session, dataset: str, df: pd.DataFrame) -> Dict[str, Any
             details=counters,
         )
 
-    ingest = INGESTERS[dataset](db, rows)
+    if dataset == "competitors":
+        ingest = ingest_competitors(
+            db,
+            rows,
+            source_dataset_id=source_dataset_id,
+            source_version=source_version,
+        )
+    else:
+        ingest = INGESTERS[dataset](db, rows)
     return {
         "dataset": spec.key,
+        "rejected_rows_detail": counters.get("rejected_rows_detail", []),
         "table": spec.table,
         "file_format": schema["format_detected"],
         "detected_columns": schema["detected_columns"],

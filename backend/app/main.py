@@ -53,6 +53,7 @@ from app.routes import (
     feedback,
     customers,
     data,
+    datasets,
     expansion,
     financial,
     marketing,
@@ -612,6 +613,7 @@ app.include_router(decision_intelligence.router, prefix="/api")
 app.include_router(enterprise.router, prefix="/api")
 app.include_router(feedback.router, prefix="/api")
 app.include_router(ml.router, prefix="/api")
+app.include_router(datasets.router, prefix="/api")
 
 
 # -------------------------------------------------------------------- health

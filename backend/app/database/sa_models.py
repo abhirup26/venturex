@@ -11,7 +11,7 @@ includes a time component), so they are mapped as ``String`` and compared with
 SQLite's ``date()`` function.
 """
 
-from sqlalchemy import Column, Float, Index, Integer, String, UniqueConstraint
+from sqlalchemy import Column, Float, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase
 
 
@@ -257,7 +257,141 @@ class ImportedCompetitor(Base):
     delivery_coverage = Column(String, nullable=True)
     estimated_market_share = Column(Float, nullable=True)
     data_source = Column(String, nullable=False, default="USER_PROVIDED")
+    source_dataset_id = Column(Integer, nullable=True)
+    source_version = Column(String, nullable=True)
     last_updated = Column(String, nullable=True)
+    created_at = Column(String, nullable=False)
+
+
+class Dataset(Base):
+    """A user-owned dataset record.
+
+    Phase 1 stores the registry in PostgreSQL/SQLite. Raw files stay in object
+    storage when configured and in the local raw folder otherwise. Every row
+    belongs to one organisation, so a user can only read their own datasets.
+    """
+
+    __tablename__ = "datasets"
+    __table_args__ = (
+        UniqueConstraint("org_id", "name", name="uq_datasets_org_name"),
+        Index("ix_datasets_org_id", "org_id"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    org_id = Column(Integer, nullable=False)
+    name = Column(String, nullable=False)
+    category = Column(String, nullable=False)
+    data_type = Column(String, nullable=False, default="csv")
+    format = Column(String, nullable=False, default="csv")
+    storage_key = Column(String, nullable=True)
+    source_dataset_id = Column(Integer, nullable=True)
+    source_version = Column(String, nullable=True)
+    source_name = Column(String, nullable=True)
+    licence = Column(String, nullable=True)
+    source_url = Column(String, nullable=True)
+    owner_type = Column(String, nullable=False, default="customer")
+    status = Column(String, nullable=False, default="uploaded")
+    created_by = Column(Integer, nullable=True)
+    created_at = Column(String, nullable=False)
+    updated_at = Column(String, nullable=True)
+
+
+class DatasetVersion(Base):
+    """One immutable upload version of a dataset."""
+
+    __tablename__ = "dataset_versions"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "version", name="uq_dataset_versions"),
+        Index("ix_dataset_versions_dataset", "dataset_id"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    dataset_id = Column(Integer, nullable=False)
+    version = Column(String, nullable=False)
+    status = Column(String, nullable=False, default="processing")
+    row_count = Column(Integer, nullable=True)
+    column_count = Column(Integer, nullable=True)
+    file_name = Column(String, nullable=True)
+    checksum = Column(String, nullable=True)
+    created_by = Column(Integer, nullable=True)
+    created_at = Column(String, nullable=False)
+
+
+class DatasetSchema(Base):
+    """Detected column mapping for one dataset version."""
+
+    __tablename__ = "dataset_schemas"
+    __table_args__ = (
+        Index("ix_dataset_schemas_version", "dataset_version_id"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    dataset_version_id = Column(Integer, nullable=False)
+    column_index = Column(Integer, nullable=False)
+    source_column = Column(String, nullable=False)
+    mapped_to = Column(String, nullable=True)
+    data_type = Column(String, nullable=True)
+    null_count = Column(Integer, nullable=True)
+    distinct_count = Column(Integer, nullable=True)
+    is_required = Column(Integer, nullable=False, default=0)
+    sample_values = Column(Text, nullable=True)
+
+
+class ProcessingJob(Base):
+    """A saved import attempt, including failures, for retry and history."""
+
+    __tablename__ = "processing_jobs"
+    __table_args__ = (
+        Index("ix_processing_jobs_dataset", "dataset_id"),
+        Index("ix_processing_jobs_status", "status"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    dataset_id = Column(Integer, nullable=True)
+    dataset_version_id = Column(Integer, nullable=True)
+    job_type = Column(String, nullable=False)
+    status = Column(String, nullable=False, default="queued")
+    requested_by = Column(Integer, nullable=True)
+    started_at = Column(String, nullable=True)
+    finished_at = Column(String, nullable=True)
+    error = Column(Text, nullable=True)
+    result = Column(Text, nullable=True)
+    created_at = Column(String, nullable=False)
+
+
+class DataQualityReport(Base):
+    """Score and summary for one dataset version or upload attempt."""
+
+    __tablename__ = "data_quality_reports"
+    __table_args__ = (
+        Index("ix_data_quality_reports_dataset", "dataset_id"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    dataset_id = Column(Integer, nullable=True)
+    dataset_version_id = Column(Integer, nullable=True)
+    status = Column(String, nullable=False, default="completed")
+    score = Column(Integer, nullable=True)
+    summary = Column(Text, nullable=True)
+    created_at = Column(String, nullable=False)
+
+
+class ProcessingError(Base):
+    """One rejected row or invalid value from a processing job."""
+
+    __tablename__ = "processing_errors"
+    __table_args__ = (
+        Index("ix_processing_errors_version", "dataset_version_id"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    dataset_version_id = Column(Integer, nullable=True)
+    processing_job_id = Column(Integer, nullable=True)
+    row_number = Column(Integer, nullable=True)
+    column_name = Column(String, nullable=True)
+    error_code = Column(String, nullable=True)
+    message = Column(Text, nullable=True)
+    raw_value = Column(Text, nullable=True)
     created_at = Column(String, nullable=False)
 
 

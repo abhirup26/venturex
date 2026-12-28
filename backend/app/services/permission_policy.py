@@ -40,6 +40,7 @@ PERMISSIONS: Dict[str, FrozenSet[str]] = {
     "product_costs.write": MANAGER_ROLES,
     "product_costs.delete": ADMIN_ROLES,
     "market_data.upload": ANALYST_ROLES,
+    "data.import": ANALYST_ROLES,
     "ai.use": ALL_ROLES,
     "scheduler.manage": ADMIN_ROLES,
     "backup.manage": ADMIN_ROLES,

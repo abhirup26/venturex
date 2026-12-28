@@ -49,6 +49,7 @@ const ExpansionPage = lazy(() =>
 const RecommendationsPage = lazy(() =>
   import("@/pages/RecommendationsPage").then((m) => ({ default: m.RecommendationsPage }))
 );
+const DataIntelligencePage = lazy(() => import("@/pages/DataIntelligencePage"));
 const ReportsPage = lazy(() =>
   import("@/pages/ReportsPage").then((m) => ({ default: m.ReportsPage }))
 );
@@ -156,6 +157,7 @@ const router = createBrowserRouter([
       { path: "enterprise-intelligence", element: page(<EnterpriseIntelligencePage />) },
       { path: "expansion", element: page(<ExpansionPage />) },
       { path: "recommendations", element: page(<RecommendationsPage />) },
+      { path: "data-intelligence", element: page(<DataIntelligencePage />) },
       { path: "reports", element: page(<ReportsPage />) },
       { path: "settings", element: page(<SettingsPage />) },
       { path: "product-costs", element: page(<ProductCostsPage />) },

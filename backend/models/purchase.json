@@ -91,7 +91,7 @@
     "orders_prev_30": 0.023833035637690018,
     "purchase_trend": 0.038622210755272154
   },
-  "trained_at": "2026-12-27T14:03:40+00:00",
+  "trained_at": "2026-12-28T10:23:22+00:00",
   "data_limitations": [
     "Labels depend on a fixed historical cutoff.",
     "Only 12 months of synthetic demo data are available."
@@ -99,6 +99,6 @@
   "quality_gate": "passed",
   "quality_reason": null,
   "status": "ready",
-  "cutoff_date": "2026-11-27",
-  "max_date": "2026-12-27"
+  "cutoff_date": "2026-11-28",
+  "max_date": "2026-12-28"
 }

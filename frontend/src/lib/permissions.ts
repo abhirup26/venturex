@@ -153,6 +153,7 @@ export const ADMIN_ONLY_READ_PAGES: readonly string[] = [
 export const ANALYST_ONLY_PAGES: readonly string[] = [
   "/ai-assistant",
   "/anomalies",
+  "/data-intelligence",
 ];
 
 export function isAdminOnlyPage(pathname: string): boolean {

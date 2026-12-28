@@ -66,6 +66,12 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Business Recommendations",
     icon: Lightbulb,
   },
+  {
+    path: "/data-intelligence",
+    label: "Data Intelligence",
+    icon: Database,
+    roles: ANALYST_ROLES,
+  },
   { path: "/reports", label: "Reports & Export", icon: FileSpreadsheet },
   { path: "/settings", label: "Settings", icon: Settings, roles: MANAGER_ROLES },
   {

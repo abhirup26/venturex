@@ -91,7 +91,7 @@
     "orders_prev_30": -0.022117409271715162,
     "purchase_trend": -0.012588174859763853
   },
-  "trained_at": "2026-12-27T14:03:40+00:00",
+  "trained_at": "2026-12-28T10:23:22+00:00",
   "data_limitations": [
     "Labels depend on a fixed historical cutoff.",
     "Only 12 months of synthetic demo data are available."
@@ -100,6 +100,6 @@
   "quality_reason": null,
   "status": "ready",
   "churn_definition": "A customer is labelled churned when they have no completed, non-returned order in the 90 days after the feature cutoff date. Features use only orders on or before the cutoff.",
-  "cutoff_date": "2026-09-28",
-  "max_date": "2026-12-27"
+  "cutoff_date": "2026-09-29",
+  "max_date": "2026-12-28"
 }
