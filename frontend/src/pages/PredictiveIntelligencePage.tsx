@@ -50,14 +50,26 @@ export function PredictiveIntelligencePage() {
     setLoading(true);
     setErrors({});
     const run = async () => {
-      const results = await Promise.allSettled([
-        fetchSalesForecast({ ...params, horizon }),
-        fetchChurn({ ...params, limit: 25 }),
-        fetchDemand({ ...params, horizon }),
-        fetchPurchase({ ...params, limit: 25 }),
-        fetchModels(),
-        fetchPredictiveRecommendations(),
-      ]);
+      // Run the calls one after another. On a small server (free plan: 0.1 CPU,
+      // 512 MB) six parallel ML calls at once can exhaust memory and restart
+      // the service. Sequential calls also reuse the models trained by the
+      // first request.
+      const requests: Array<() => Promise<unknown>> = [
+        () => fetchSalesForecast({ ...params, horizon }),
+        () => fetchChurn({ ...params, limit: 25 }),
+        () => fetchDemand({ ...params, horizon }),
+        () => fetchPurchase({ ...params, limit: 25 }),
+        () => fetchModels(),
+        () => fetchPredictiveRecommendations(),
+      ];
+      const results: PromiseSettledResult<any>[] = [];
+      for (const request of requests) {
+        try {
+          results.push({ status: "fulfilled", value: await request() });
+        } catch (reason) {
+          results.push({ status: "rejected", reason });
+        }
+      }
       const keys = ["sales", "churn", "demand", "purchase", "models", "recommendations"] as const;
       const errs: Record<string, string> = {};
       results.forEach((result, i) => {

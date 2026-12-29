@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import gc
+import threading
 import time
 from typing import Any, Dict
 
@@ -12,6 +14,12 @@ from app.ml.sales_forecast import predict_sales, train_sales
 
 
 MODEL_NAMES = ["sales_forecast", "churn", "purchase", "demand"]
+
+# One training run at a time per process. Several ML endpoints are often
+# requested together (the predictive page sends six at once). Without this
+# lock every request trains every missing model, which doubles memory use and
+# can kill a small (512 MB) container.
+_ENSURE_LOCK = threading.Lock()
 
 _PREDICTION_CACHE: dict[str, tuple[float, Any]] = {}
 _CACHE_TTL_SECONDS = 300
@@ -40,7 +48,7 @@ def clear_prediction_cache() -> None:
     prediction_cache.clear_all()
 
 
-def ensure_models(db: Session) -> None:
+def _train_missing_models(db: Session) -> None:
     for name in MODEL_NAMES:
         meta = load_metadata(name)
         if meta is None:
@@ -52,18 +60,32 @@ def ensure_models(db: Session) -> None:
                 train_purchase(db)
             elif name == "demand":
                 train_demand(db)
+    # Release the temporary training frames before the next request runs.
+    gc.collect()
+
+
+def ensure_models(db: Session) -> None:
+    if all(load_metadata(name) is not None for name in MODEL_NAMES):
+        return
+    with _ENSURE_LOCK:
+        # Another request may have finished the training while we waited.
+        if all(load_metadata(name) is not None for name in MODEL_NAMES):
+            return
+        _train_missing_models(db)
 
 
 def retrain_all(db: Session) -> Dict[str, Any]:
-    clear_prediction_cache()
-    from app.ml.model_store import clear_cache
+    with _ENSURE_LOCK:
+        clear_prediction_cache()
+        from app.ml.model_store import clear_cache
 
-    clear_cache()
-    results = {}
-    results["sales_forecast"] = train_sales(db)
-    results["churn"] = train_churn(db)
-    results["purchase"] = train_purchase(db)
-    results["demand"] = train_demand(db)
+        clear_cache()
+        results = {}
+        results["sales_forecast"] = train_sales(db)
+        results["churn"] = train_churn(db)
+        results["purchase"] = train_purchase(db)
+        results["demand"] = train_demand(db)
+        gc.collect()
     return results
 
 
