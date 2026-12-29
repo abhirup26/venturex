@@ -96,6 +96,15 @@ class Settings(BaseSettings):
     bootstrap_admin_email: str = ""
     bootstrap_admin_password: str = ""
 
+    # One-time administrator recovery. When the username and a PBKDF2 password
+    # hash with its salt are all set, startup sets that password on the account
+    # (or creates it as super admin when it does not exist yet). Only a hash is
+    # stored in the environment, never the plain password. Remove these values
+    # after the password has been recovered.
+    recovery_admin_username: str = ""
+    recovery_admin_password_hash: str = ""
+    recovery_admin_password_salt: str = ""
+
     # Maximum size of a database restore upload.
     max_restore_bytes: int = 100 * 1024 * 1024
 

@@ -281,6 +281,61 @@ def confirm_password_reset(db: Session, token: str, new_password: str) -> bool:
     return True
 
 
+def recover_admin_password(db: Session, username: str, password_hash: str, password_salt: str) -> str:
+    """Set a known password hash on an account for a locked-out administrator.
+
+    The caller supplies an already hashed password, never a plain password.
+    An existing account keeps its id, role and profile; only its password is
+    replaced and its sessions are revoked. When the username does not exist a
+    new super admin is created. Returns ``created``, ``updated`` or
+    ``unchanged``, or raises ``ValueError`` for a malformed hash.
+    """
+    username = (username or "").strip()
+    password_hash = (password_hash or "").strip()
+    password_salt = (password_salt or "").strip()
+    if not username or not password_hash or not password_salt:
+        raise ValueError("Recovery username, password hash and salt are all required.")
+    if not password_hash.startswith(_HASH_PREFIX):
+        raise ValueError("Recovery password hash must use the PBKDF2-SHA256 format.")
+    try:
+        _prefix, iterations_text, digest = password_hash.split("$", 2)
+        iterations = int(iterations_text)
+    except ValueError as exc:
+        raise ValueError("Recovery password hash has an invalid format.") from exc
+    if iterations < PBKDF2_ITERATIONS:
+        raise ValueError("Recovery password hash work factor is too low.")
+    if len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest.lower()):
+        raise ValueError("Recovery password hash digest is invalid.")
+
+    user = db.execute(select(User).where(User.username == username)).scalar_one_or_none()
+    if user is None:
+        email = f"{username}@venturex.local"
+        conflict = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
+        if conflict is not None:
+            email = f"{username}.recovery@venturex.local"
+        user = User(
+            username=username,
+            email=email,
+            password_hash=password_hash,
+            password_salt=password_salt,
+            role="super_admin",
+            is_active=1,
+            created_at=_now().isoformat(),
+        )
+        db.add(user)
+        db.commit()
+        return "created"
+
+    if user.password_hash == password_hash and user.password_salt == password_salt and user.is_active:
+        return "unchanged"
+    user.password_hash = password_hash
+    user.password_salt = password_salt
+    user.is_active = 1
+    db.commit()
+    revoke_all_sessions(db, user.id)
+    return "updated"
+
+
 def require_role(user: User, allowed: set[str]) -> None:
     if user.role not in allowed:
         raise PermissionError("Insufficient role.")

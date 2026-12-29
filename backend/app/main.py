@@ -189,6 +189,29 @@ async def lifespan(app: FastAPI):
             "No bootstrap admin credentials are configured. "
             "Set VENTUREX_BOOTSTRAP_ADMIN_USERNAME and VENTUREX_BOOTSTRAP_ADMIN_PASSWORD to create the first admin."
         )
+    # One-time lockout recovery from an environment-supplied password hash.
+    if (
+        settings.recovery_admin_username.strip()
+        and settings.recovery_admin_password_hash.strip()
+        and settings.recovery_admin_password_salt.strip()
+    ):
+        try:
+            from app.services.auth_service import recover_admin_password
+            with _Session(engine) as _db:
+                recovery_result = recover_admin_password(
+                    _db,
+                    settings.recovery_admin_username,
+                    settings.recovery_admin_password_hash,
+                    settings.recovery_admin_password_salt,
+                )
+            logger.warning(
+                "Administrator recovery finished (%s) for username=%s. "
+                "Remove the VENTUREX_RECOVERY_ADMIN_* variables now.",
+                recovery_result,
+                settings.recovery_admin_username.strip(),
+            )
+        except Exception:
+            logger.exception("Administrator recovery failed")
     scheduler_task = None
     if settings.scheduler_enabled or settings.backup_schedule_enabled:
         scheduler_task = asyncio.create_task(_scheduler_loop())
