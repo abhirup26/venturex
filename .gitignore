@@ -27,11 +27,14 @@ backend/reports/*
 test-results/
 
 # Node / frontend
-node_modules/
-frontend/dist/
 dist/
+node_modules/
 .vite/
 *.local
+# The built frontend is committed so the Render trial can serve the site from
+# the same origin as the API without a Node build step.
+!frontend/dist/
+!frontend/dist/**
 
 # Archives and logs
 *.zip

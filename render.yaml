@@ -1,0 +1,55 @@
+# Render trial blueprint for VentureX.
+#
+# One free Python web service serves the built React site (frontend/dist,
+# committed in git) and the FastAPI API from the same origin. One free Postgres
+# database holds all business data. No domain is needed; Render gives a
+# https://<name>.onrender.com URL.
+#
+# Trial limits (Render Free): the web service sleeps after 15 idle minutes and
+# wakes in about 1 minute, the free Postgres expires 30 days after creation,
+# and local files (reports, backups, ML model files) are lost on restart.
+databases:
+  - name: venturex-trial-db
+    plan: free
+    region: singapore
+    databaseName: venturex
+    user: venturex
+
+services:
+  - type: web
+    name: venturex-trial
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r backend/requirements.lock
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --timeout-graceful-shutdown 20
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: VENTUREX_DATABASE_URL
+        fromDatabase:
+          name: venturex-trial-db
+          property: connectionString
+      - key: VENTUREX_APP_ENV
+        value: production
+      - key: VENTUREX_ENFORCE_AUTH
+        value: "true"
+      - key: VENTUREX_COOKIE_SECURE
+        value: "true"
+      - key: VENTUREX_COOKIE_SECRET
+        generateValue: true
+      - key: VENTUREX_SERVE_FRONTEND
+        value: "true"
+      - key: VENTUREX_BOOTSTRAP_ADMIN_USERNAME
+        value: admin
+      # Set this in the Render dashboard when you apply the blueprint (12+ characters).
+      - key: VENTUREX_BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      # The request is same-origin, so CORS is not needed, but allow this trial.
+      - key: VENTUREX_AUTH_RATE_LIMIT_MAX_REQUESTS
+        value: "100"
+      - key: VENTUREX_SCHEDULER_ENABLED
+        value: "false"
+      - key: VENTUREX_BACKUP_SCHEDULE_ENABLED
+        value: "false"

@@ -28,11 +28,12 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Any, Dict, List
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -667,3 +668,40 @@ def ready() -> Dict[str, Any]:
     if error:
         return JSONResponse(status_code=503, content={"success": False, "status": "not_ready", "message": error})
     return {"success": True, "status": "ready", "database": "connected"}
+
+
+# ------------------------------------------------------- built frontend (trial)
+
+
+def _mount_frontend() -> None:
+    """Serve the built React site from the API origin when enabled.
+
+    One origin keeps the HttpOnly SameSite=Lax session cookie working on hosts
+    such as Render, where two separate services are cross-site.
+    """
+    if not settings.serve_frontend:
+        return
+    dist = (
+        Path(settings.frontend_dist).expanduser()
+        if settings.frontend_dist
+        else Path(__file__).resolve().parents[2] / "frontend" / "dist"
+    ).resolve()
+    index = dist / "index.html"
+    if not index.is_file():
+        logger.warning("VENTUREX_SERVE_FRONTEND is on but no build was found at %s", dist)
+        return
+    assets = dist / "assets"
+    if assets.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets)), name="frontend-assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_frontend(full_path: str):
+        if full_path == "api" or full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not Found")
+        candidate = (dist / full_path).resolve()
+        if candidate.is_file() and (candidate == dist or dist in candidate.parents):
+            return FileResponse(candidate)
+        return FileResponse(index)
+
+
+_mount_frontend()

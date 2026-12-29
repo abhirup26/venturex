@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 from typing import List
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
@@ -37,6 +38,21 @@ class Settings(BaseSettings):
 
     # SQLAlchemy URL. Defaults to the Part 2 database file.
     database_url: str = "sqlite:///" + str(DEFAULT_DB_PATH)
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value):
+        """Rewrite provider URLs that SQLAlchemy 2 does not accept.
+
+        Render and some other hosts hand out ``postgres://`` URLs. SQLAlchemy 2
+        only accepts ``postgresql://`` (with psycopg2).
+        """
+        if isinstance(value, str):
+            if value.startswith("postgres://"):
+                return "postgresql://" + value[len("postgres://"):]
+            if value.startswith("postgresql+psycopg://"):
+                return "postgresql+psycopg2://" + value[len("postgresql+psycopg://"):]
+        return value
     # Folder for generated report files. The test suite points this at a temp folder.
     reports_dir: str = str(BACKEND_ROOT / "reports")
     db_echo: bool = False
@@ -133,6 +149,10 @@ class Settings(BaseSettings):
                 continue
         return networks
 
+    # Render trial: serve the built React site from the same origin as the API.
+    serve_frontend: bool = False
+    frontend_dist: str = ""
+
     @property
     def is_production(self) -> bool:
         return self.app_env.strip().lower() == "production"
@@ -199,7 +219,13 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> List[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        origins = [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        # Render sets RENDER_EXTERNAL_URL to the service's public HTTPS URL. Add
+        # it so same-origin CSRF checks work on the free trial URL.
+        external = os.environ.get("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+        if external and external not in origins:
+            origins.append(external)
+        return origins
 
     @property
     def sqlite_file_path(self) -> Path:
