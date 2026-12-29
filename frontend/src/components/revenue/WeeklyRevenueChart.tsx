@@ -41,7 +41,7 @@ export function WeeklyRevenueChart({
   return (
     <ChartCard
       title="Weekly revenue trend"
-      subtitle="Monday-start weeks; paler bars are partial weeks at the edges of the window"
+      subtitle="Sunday-start weeks; paler bars are partial weeks at the edges of the window"
       footer={
         data
           ? "Weeks are calendar weeks. A partial first or last week naturally carries fewer days of trade."

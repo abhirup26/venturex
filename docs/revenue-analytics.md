@@ -45,7 +45,7 @@ and warns when it is not `completed`.
 | Revenue per customer | `total revenue / COUNT(DISTINCT customer_id)` |
 | Revenue per city | `total revenue / COUNT(DISTINCT city_id)` |
 | Highest month | month with the largest `SUM(order_value)`; `null` when all months are zero |
-| Weekly revenue | grouped by `date(order_date, 'weekday 0', '-6 days')` (Monday start); partial edge weeks are flagged |
+| Weekly revenue | grouped by `date(order_date, '-' || strftime('%w', order_date) || ' days')` (Sunday start); partial edge weeks are flagged |
 | MoM growth | `(month revenue − previous calendar month revenue) / previous month revenue × 100`; `null` when previous month revenue is 0 or missing |
 | YoY growth | same formula against the same month one year earlier; `null` when that month is missing or zero |
 | Weekday | grouped by `strftime('%w', order_date)`, mapped Monday-first |

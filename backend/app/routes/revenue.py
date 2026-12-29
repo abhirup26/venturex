@@ -63,7 +63,7 @@ def get_monthly(
     "/weekly",
     summary="Weekly revenue",
     description=(
-        "Revenue, orders and AOV per Monday-start week, with strongest and weakest weeks. "
+        "Revenue, orders and AOV per Sunday-start week, with strongest and weakest weeks. "
         "The first and last week of a window are flagged when they are partial."
     ),
 )

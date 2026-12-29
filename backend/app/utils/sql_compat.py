@@ -59,13 +59,21 @@ class SqlWeekStart(FunctionElement):
 @compiles(SqlWeekStart, "sqlite")
 def _sql_week_start_sqlite(element, compiler, **kw):
     expr = list(element.clauses)[0]
-    return f"date({compiler.process(expr, **kw)}, 'weekday 0', '-6 days')"
+    formatted = compiler.process(expr, **kw)
+    # strftime('%w') is 0 for Sunday .. 6 for Saturday, so subtracting it moves
+    # the date back to the Sunday that starts its week.
+    return f"date({formatted}, '-' || strftime('%w', {formatted}) || ' days')"
 
 
 @compiles(SqlWeekStart)
 def _sql_week_start_default(element, compiler, **kw):
     expr = list(element.clauses)[0]
-    return f"to_char(date_trunc('week', CAST({compiler.process(expr, **kw)} AS TIMESTAMP)), 'YYYY-MM-DD')"
+    # PostgreSQL date_trunc('week') returns the Monday of the week. Shift one
+    # day forward before truncating, then one day back, to get the Sunday.
+    return (
+        f"to_char(date_trunc('week', CAST({compiler.process(expr, **kw)} AS TIMESTAMP) "
+        "+ interval '1 day') - interval '1 day', 'YYYY-MM-DD')"
+    )
 
 
 def sql_week_start(expr):

@@ -6,7 +6,7 @@ All aggregations are built on the Part 3 order scope, so revenue always means
 
 Definitions
 -----------
-* Weekly bucket   — Monday-start week containing the order date.
+* Weekly bucket   — Sunday-start week containing the order date.
 * MoM growth      — (current month revenue - previous month revenue) /
                     previous month revenue * 100; ``null`` when the previous
                     month has no revenue or no data in the dataset.
@@ -97,7 +97,9 @@ def weekly(db: Session, filters: Filters) -> Dict:
     }
 
     weeks: List[Dict] = []
-    cursor = start - timedelta(days=start.weekday())
+    # Python weekday(): Monday = 0 .. Sunday = 6. Move back to the Sunday that
+    # starts the week of ``start`` (Sunday stays on itself, Monday goes back 1).
+    cursor = start - timedelta(days=(start.weekday() + 1) % 7)
     while cursor <= end:
         key = cursor.isoformat()
         week_end = cursor + timedelta(days=6)
@@ -126,7 +128,7 @@ def weekly(db: Session, filters: Filters) -> Dict:
         "totals": {"revenue": round(total_revenue, 2), "orders": total_orders},
         "strongest_week": strongest,
         "weakest_week": weakest,
-        "note": "Weeks start on Monday. The first and last week can be partial because the "
+        "note": "Weeks start on Sunday. The first and last week can be partial because the "
         "window does not align with week boundaries.",
     }
 

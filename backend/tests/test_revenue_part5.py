@@ -82,29 +82,120 @@ def test_revenue_basis_distinguishes_discounts_and_returns(client, sqlite_db):
     assert basis["net_revenue"] + basis["discounts"] == basis["gross_sales"]
 
 
-def test_weekly_totals_reconcile_and_are_monday_start(client, sqlite_db):
+def test_weekly_totals_reconcile_and_are_sunday_start(client, sqlite_db):
     summary = client.get("/api/revenue/summary").json()["data"]
     data = client.get("/api/revenue/weekly").json()["data"]
+    weeks = data["weeks"]
 
-    assert len(data["weeks"]) == 53
     assert data["totals"]["revenue"] == summary["total_revenue"]
     assert data["totals"]["orders"] == summary["total_orders"]
+    assert data["totals"]["revenue"] == _completed_revenue(sqlite_db)
 
-    # The seed spans the 12 months up to "today", so derive the expected first
-    # Monday from the data instead of hardcoding a calendar date.
-    first_order = date.fromisoformat(
-        str(scalar(sqlite_db, "SELECT MIN(substr(order_date, 1, 10)) FROM orders"))
+    # The seed spans the 12 months up to "today", so derive the whole expected
+    # series from the API period window instead of hardcoding a week count or a
+    # calendar date. A window seeded on a Saturday spans 54 Sunday-start weeks;
+    # other seed days span 53.
+    period_start = date.fromisoformat(data["period"]["start"])
+    period_end = date.fromisoformat(data["period"]["end"])
+    expected_first_sunday = period_start - timedelta(
+        days=(period_start.weekday() + 1) % 7
     )
-    expected_first_monday = first_order - timedelta(days=first_order.weekday())
-    assert data["weeks"][0]["week_start"] == expected_first_monday.isoformat()
+    expected_count = ((period_end - expected_first_sunday).days // 7) + 1
+
+    assert expected_first_sunday <= period_start
+    assert expected_first_sunday + timedelta(days=7 * (expected_count - 1)) <= period_end
+    assert len(weeks) == expected_count
+
+    assert weeks[0]["week_start"] == expected_first_sunday.isoformat()
     assert all(
-        date.fromisoformat(week["week_start"]).weekday() == 0
-        for week in data["weeks"]
+        date.fromisoformat(week["week_start"]).weekday() == 6 for week in weeks
     )
-    assert data["weeks"][0]["partial_week"] is True
+    assert all(
+        week["week_end"]
+        == (date.fromisoformat(week["week_start"]) + timedelta(days=6)).isoformat()
+        for week in weeks
+    )
+    assert all(
+        date.fromisoformat(week["week_start"])
+        == expected_first_sunday + timedelta(days=7 * index)
+        for index, week in enumerate(weeks)
+    )
+    assert all(
+        week["partial_week"]
+        is (
+            date.fromisoformat(week["week_start"]) < period_start
+            or date.fromisoformat(week["week_end"]) > period_end
+        )
+        for week in weeks
+    )
+
+    # The series must start on or before the period start and the last week must
+    # cover the period end.
+    assert date.fromisoformat(weeks[0]["week_start"]) <= period_start
+    last_week = weeks[-1]
+    assert date.fromisoformat(last_week["week_start"]) <= period_end
+    assert date.fromisoformat(last_week["week_end"]) >= period_end
+
     assert data["strongest_week"]["revenue"] == max(
-        week["revenue"] for week in data["weeks"]
+        week["revenue"] for week in weeks
     )
+
+
+def test_weekly_saturday_start_window_spans_54_sunday_weeks(client, sqlite_db):
+    # Fixed window so the result does not depend on today's date: a Saturday
+    # start (2026-01-03) over 366 days reaches Sunday 2027-01-03.
+    params = "start_date=2026-01-03&end_date=2027-01-03"
+    data = client.get(f"/api/revenue/weekly?{params}").json()["data"]
+    weeks = data["weeks"]
+
+    assert data["period"] == {"start": "2026-01-03", "end": "2027-01-03"}
+
+    period_start = date.fromisoformat(data["period"]["start"])
+    period_end = date.fromisoformat(data["period"]["end"])
+    assert period_start.weekday() == 5  # Saturday
+
+    expected_first_sunday = period_start - timedelta(
+        days=(period_start.weekday() + 1) % 7
+    )
+    expected_count = ((period_end - expected_first_sunday).days // 7) + 1
+    assert expected_first_sunday == date(2025, 12, 28)
+    assert expected_count == 54
+
+    assert len(weeks) == expected_count
+    assert all(
+        date.fromisoformat(week["week_start"]).weekday() == 6 for week in weeks
+    )
+    assert all(
+        date.fromisoformat(week["week_start"])
+        == expected_first_sunday + timedelta(days=7 * index)
+        for index, week in enumerate(weeks)
+    )
+
+    # First week starts before the window; the last week starts on the end date
+    # and runs past it; every week in between is a full week inside the window.
+    assert weeks[0]["partial_week"] is True
+    assert weeks[-1]["week_start"] == period_end.isoformat()
+    assert date.fromisoformat(weeks[-1]["week_end"]) >= period_end
+    assert weeks[-1]["partial_week"] is True
+    assert all(week["partial_week"] is False for week in weeks[1:-1])
+
+    window = (period_start.isoformat(), period_end.isoformat())
+    expected_revenue = _completed_revenue(
+        sqlite_db,
+        "AND substr(order_date, 1, 10) BETWEEN ? AND ?",
+        window,
+    )
+    expected_orders = int(
+        scalar(
+            sqlite_db,
+            "SELECT COUNT(*) FROM orders WHERE status = 'completed' AND is_return = 0 "
+            "AND substr(order_date, 1, 10) BETWEEN ? AND ?",
+            window,
+        )
+    )
+    assert data["totals"]["revenue"] == expected_revenue
+    assert data["totals"]["orders"] == expected_orders
+    assert round(sum(week["revenue"] for week in weeks), 2) == expected_revenue
 
 
 def test_growth_mom_and_yoy_are_null_when_comparison_missing(client, sqlite_db):

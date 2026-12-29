@@ -96,8 +96,7 @@ exist are unchanged. The upload size limit is `DEFAULT_MAX_FILE_BYTES`
   limits, XLSX reading, dataset lifecycle, failed and all-invalid imports,
   idempotent re-upload, competitor source tracking, org scoping, quality
   storage, job records).
-- Full backend suite: 511 passed, 1 pre-existing failure
-  (`tests/test_revenue_part5.py::test_weekly_totals_reconcile_and_are_monday_start`,
-  a date-dependent week-count assertion present before Phase 1).
+- Full backend suite: all tests pass (the weekly revenue endpoint now uses
+  Sunday-start weeks, so the date-dependent extra week is gone).
 - Frontend: `tsc --noEmit` and `npm run build` pass. The new page was not
   opened in a browser during this session.
