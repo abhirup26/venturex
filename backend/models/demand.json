@@ -5,22 +5,22 @@
   "version": "4.1",
   "row_count": 22692,
   "metrics": {
-    "mae": 0.9100883782589484,
-    "rmse": 1.2642639014658739
+    "mae": 0.7721007722537077,
+    "rmse": 1.0036065138222043
   },
   "baseline_mae": 0.5863769530751144,
   "quality_gate": "failed",
   "quality_reason": "Model did not beat the training-mean baseline",
   "feature_importance": {
-    "product_code": 0.37120441102870577,
-    "day_of_week": 0.10531342224623565,
-    "month": 0.02718507046874295,
-    "time_index": 0.28346345306067916,
-    "lag_1": 0.03927933518143747,
-    "lag_7": 0.04109576499964377,
-    "rolling_7": 0.13245854301455542
+    "product_code": 0.32597773383657325,
+    "day_of_week": 0.10075917123645395,
+    "month": 0.016687952475322287,
+    "time_index": 0.32899739909915326,
+    "lag_1": 0.04364551157702306,
+    "lag_7": 0.03903323461909911,
+    "rolling_7": 0.1448989971563752
   },
-  "trained_at": "2026-12-28T10:23:24+00:00",
+  "trained_at": "2026-12-29T21:32:30+00:00",
   "data_limitations": [
     "Demand is sparse for many products.",
     "The trained model did not beat the zero baseline."
