@@ -57,7 +57,16 @@ def train_demand(db):
     train_mask = df["day"] <= cutoff_day
     X_train, y_train = X[train_mask], y[train_mask]
     X_test, y_test = X[~train_mask], y[~train_mask]
-    model = RandomForestRegressor(n_estimators=200, random_state=42, n_jobs=-1)
+    # Keep the model small: on the 512 MB free Render instance an unlimited
+    # 200-tree forest was 93 MB on disk and pushed RSS close to the limit.
+    # A single job also avoids copying the training data across workers.
+    model = RandomForestRegressor(
+        n_estimators=100,
+        max_depth=12,
+        min_samples_leaf=5,
+        random_state=42,
+        n_jobs=1,
+    )
     model.fit(X_train, y_train)
     pred = model.predict(X_test)
     metrics = {
