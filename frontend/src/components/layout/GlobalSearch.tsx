@@ -125,7 +125,7 @@ export function GlobalSearch() {
       )}
 
       {open && trimmed.length >= 2 && (
-        <div className="absolute left-0 top-full z-50 mt-2 w-full overflow-hidden rounded-xl border border-line bg-surface shadow-pop sm:left-auto sm:right-0 sm:w-[420px] dark:border-white/10 dark:bg-[#111a2b]">
+        <div className="absolute left-0 top-full z-50 mt-2 w-full overflow-hidden rounded-xl border border-line bg-surface shadow-pop sm:left-auto sm:right-0 sm:w-[420px]">
           <div className="max-h-[65vh] overflow-y-auto">
             {loading && (
               <div className="flex items-center gap-2 px-4 py-5 text-xs text-slate-500 dark:text-slate-400">

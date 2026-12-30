@@ -35,7 +35,7 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
   useClickOutside(profileRef, () => setProfileOpen(false), profileOpen);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur dark:border-white/10 dark:bg-[#0d1424]/95">
+    <header className="sticky top-0 z-20 border-b border-line bg-[color:var(--vx-surface)]/95 backdrop-blur">
       <div className="relative flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6 lg:px-8">
         <button
           type="button"
@@ -47,10 +47,10 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
         </button>
 
         <div className="min-w-0 flex-1">
-          <p className="text-2xs font-medium uppercase tracking-[0.1em] text-slate-400">
+          <p className="text-2xs font-medium uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
             VentureX{collapsed ? "" : " / Workspace"}
           </p>
-          <h1 className="truncate text-[17px] font-semibold tracking-tight text-ink-900 dark:text-ink-50">
+          <h1 className="truncate text-[17px] font-semibold tracking-tight text-ink-900">
             {titleForPath(pathname)}
           </h1>
         </div>
@@ -72,7 +72,7 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
               aria-expanded={notificationsOpen}
             >
               <Bell size={18} />
-              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-blue-600" />
+              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#6366f1] ring-2 ring-[color:var(--vx-surface)]" />
             </button>
             {notificationsOpen && <NotificationsPopover />}
           </div>
@@ -84,11 +84,11 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
                 setProfileOpen((open) => !open);
                 setNotificationsOpen(false);
               }}
-              className="flex items-center gap-2 rounded-lg border border-line bg-surface py-1 pl-1 pr-2 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/5"
+              className="flex items-center gap-2 rounded-[10px] border border-line bg-surface py-1 pl-1 pr-2 transition-colors hover:border-blue-300/70 hover:bg-slate-50 dark:hover:border-blue-500/40 dark:hover:bg-white/[0.04]"
               aria-label="Open user menu"
               aria-expanded={profileOpen}
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-600 text-2xs font-semibold text-white">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 text-2xs font-semibold text-white">
                 {initials}
               </span>
               <span className="hidden text-left sm:block">
@@ -107,7 +107,7 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
       </div>
 
       {!isRevenuePage && !isCustomerPage && !isSettingsPage && (
-        <div className="border-t border-line/70 bg-surface/60 px-4 py-2.5 sm:px-6 lg:px-8 dark:border-white/10 dark:bg-[#0d1424]/60">
+        <div className="border-t border-line/70 bg-[color:var(--vx-surface)]/60 px-4 py-2.5 sm:px-6 lg:px-8">
           <FilterBar />
         </div>
       )}

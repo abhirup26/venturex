@@ -17,7 +17,7 @@ export function ThemeSwitcher({ className = "" }: { className?: string }) {
 
   return (
     <div
-      className={`flex items-center gap-0.5 rounded-lg border border-line bg-[var(--vx-surface)] p-0.5 ${className}`}
+      className={`flex items-center gap-0.5 rounded-[10px] border border-line bg-[var(--vx-surface)] p-0.5 ${className}`}
       role="group"
       aria-label="Color theme"
     >
@@ -27,10 +27,10 @@ export function ThemeSwitcher({ className = "" }: { className?: string }) {
         aria-pressed={theme === "light"}
         aria-label="Use light theme"
         title="Light theme"
-        className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
+        className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
           theme === "light"
             ? "bg-blue-600 text-white shadow-sm"
-            : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5"
+            : "text-slate-500 hover:bg-slate-100 hover:text-ink-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-100"
         }`}
       >
         <Sun size={15} strokeWidth={2} />
@@ -41,10 +41,10 @@ export function ThemeSwitcher({ className = "" }: { className?: string }) {
         aria-pressed={theme === "dark"}
         aria-label="Use dark theme"
         title="Dark theme"
-        className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
+        className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
           theme === "dark"
             ? "bg-blue-600 text-white shadow-sm"
-            : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5"
+            : "text-slate-500 hover:bg-slate-100 hover:text-ink-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-100"
         }`}
       >
         <Moon size={15} strokeWidth={2} />

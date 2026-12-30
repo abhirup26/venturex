@@ -2,23 +2,96 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------------------------------------------------------------------------
+   VentureX design tokens
+   One token set drives both themes. ThemeContext toggles the `dark` class on
+   <html>; every semantic colour below flips inside `.dark`. Components should
+   use the semantic classes (card, surface, ink, line, primary) instead of
+   hard-coded colours.
+   --------------------------------------------------------------------------- */
 @layer base {
   :root {
-    --vx-canvas: theme("colors.canvas.DEFAULT");
-    --vx-surface: theme("colors.surface.DEFAULT");
-    --vx-elevated: theme("colors.elevated.DEFAULT");
-    --vx-line: theme("colors.line.DEFAULT");
-    --vx-ink: theme("colors.ink.900");
-    --vx-ink-soft: theme("colors.slate.500");
+    /* Surfaces */
+    --vx-canvas: #f5f7fb;
+    --vx-surface: #ffffff;
+    --vx-elevated: #ffffff;
+    --vx-sidebar: #101827;
+    --vx-sidebar-line: rgba(255, 255, 255, 0.08);
+    --vx-input-bg: #ffffff;
+    --vx-line: #e5eaf1;
+
+    /* Text */
+    --vx-ink: #172033;
+    --vx-ink-2: #334155;
+    --vx-ink-soft: #64748b;
+
+    /* Brand */
+    --vx-primary: #6366f1;
+    --vx-primary-hover: #4f46e5;
+    --vx-on-primary: #ffffff;
+    --vx-primary-soft: rgba(99, 102, 241, 0.1);
+    --vx-secondary-accent: #a5b4fc;
+
+    /* Indigo scale (blue-* utilities) */
+    --vx-blue-50: 238 242 255;
+    --vx-blue-100: 224 231 255;
+    --vx-blue-200: 199 210 254;
+    --vx-blue-300: 197 204 253;
+    --vx-blue-400: 165 180 252;
+    --vx-blue-500: 99 102 241;
+    --vx-blue-600: 99 102 241;
+    --vx-blue-700: 79 70 229;
+    --vx-blue-800: 67 56 202;
+    --vx-blue-900: 55 48 163;
+
+    /* Status */
+    --vx-success: 22 163 74;
+    --vx-warning: 245 158 11;
+    --vx-danger: 220 38 38;
+
+    /* Elevation */
+    --vx-shadow-card: 0 1px 2px rgba(23, 32, 51, 0.04), 0 1px 3px rgba(23, 32, 51, 0.05);
+    --vx-shadow-pop: 0 12px 32px -10px rgba(23, 32, 51, 0.18), 0 2px 8px rgba(23, 32, 51, 0.06);
+    --vx-focus-ring: rgba(99, 102, 241, 0.35);
   }
 
   .dark {
-    --vx-canvas: theme("colors.canvas.dark");
-    --vx-surface: theme("colors.surface.dark");
-    --vx-elevated: theme("colors.elevated.dark");
-    --vx-line: theme("colors.line.dark");
-    --vx-ink: theme("colors.slate.100");
-    --vx-ink-soft: theme("colors.slate.400");
+    --vx-canvas: #0b1120;
+    --vx-surface: #111c2e;
+    --vx-elevated: #19263a;
+    --vx-sidebar: #0c1424;
+    --vx-sidebar-line: rgba(255, 255, 255, 0.07);
+    --vx-input-bg: #0e192b;
+    --vx-line: #253449;
+
+    --vx-ink: #f1f5f9;
+    --vx-ink-2: #cbd5e1;
+    --vx-ink-soft: #94a3b8;
+
+    --vx-primary: #818cf8;
+    --vx-primary-hover: #a5b4fc;
+    --vx-on-primary: #0b1120;
+    --vx-primary-soft: rgba(129, 140, 248, 0.14);
+    --vx-secondary-accent: #a5b4fc;
+
+    --vx-blue-50: 30 37 65;
+    --vx-blue-100: 38 46 82;
+    --vx-blue-200: 55 62 112;
+    --vx-blue-300: 120 130 190;
+    --vx-blue-400: 129 140 248;
+    --vx-blue-500: 129 140 248;
+    --vx-blue-600: 99 102 241;
+    --vx-blue-700: 129 140 248;
+    --vx-blue-800: 148 163 184;
+    --vx-blue-900: 199 210 254;
+
+    --vx-success: 74 222 128;
+    --vx-warning: 251 191 36;
+    --vx-danger: 248 113 113;
+
+    --vx-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.2);
+    --vx-shadow-pop: 0 16px 40px -12px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.25);
+    --vx-focus-ring: rgba(129, 140, 248, 0.4);
   }
 
   *,
@@ -37,16 +110,12 @@
       Roboto, "Helvetica Neue", Arial, sans-serif;
     font-size: 0.9375rem;
     line-height: 1.5;
-    background-color: theme("colors.canvas");
-    color: theme("colors.ink.900");
+    background-color: var(--vx-canvas);
+    color: var(--vx-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-  }
-
-  .dark body {
-    background-color: theme("colors.canvas.dark");
-    color: theme("colors.ink.50.dark");
+    font-feature-settings: "cv11", "ss01";
   }
 
   img,
@@ -86,21 +155,17 @@
   h5,
   h6 {
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
   }
 
   :focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px theme("colors.canvas"), 0 0 0 4px theme("colors.blue.500");
+    box-shadow: 0 0 0 2px var(--vx-canvas), 0 0 0 4px var(--vx-primary);
     border-radius: 8px;
   }
 
-  .dark :focus-visible {
-    box-shadow: 0 0 0 2px theme("colors.canvas.dark"), 0 0 0 4px theme("colors.blue.400");
-  }
-
   ::selection {
-    background: rgba(37, 99, 235, 0.18);
+    background: rgba(99, 102, 241, 0.22);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -118,10 +183,10 @@
 @layer components {
   /* ---------- surfaces ---------- */
   .card {
-    border-radius: theme("borderRadius.xl");
+    border-radius: 14px;
     border: 1px solid var(--vx-line);
     background-color: var(--vx-surface);
-    box-shadow: theme("boxShadow.card");
+    box-shadow: var(--vx-shadow-card);
   }
 
   /* Theme-aware surface. Use this instead of bg-surface in components that
@@ -132,10 +197,11 @@
 
   .surface-elevated {
     background-color: var(--vx-elevated);
+    box-shadow: var(--vx-shadow-card);
   }
 
   .card-flat {
-    border-radius: theme("borderRadius.xl");
+    border-radius: 14px;
     border: 1px solid var(--vx-line);
     background-color: var(--vx-surface);
   }
@@ -148,135 +214,296 @@
     content: "";
     position: absolute;
     inset: 0 0 auto 0;
-    height: 2px;
-    background: linear-gradient(90deg, theme("colors.blue.500"), rgba(37, 99, 235, 0));
+    height: 3px;
+    background: linear-gradient(90deg, var(--vx-primary), var(--vx-secondary-accent), transparent);
     opacity: 0;
     transition: opacity 200ms ease;
+  }
+
+  .kpi-card:hover {
+    border-color: rgba(99, 102, 241, 0.35);
+    box-shadow: 0 6px 20px -12px rgba(79, 70, 229, 0.35);
   }
 
   .kpi-card:hover::before {
     opacity: 1;
   }
 
-  .kpi-card:hover {
-    border-color: rgba(37, 99, 235, 0.25);
-  }
-
-  .dark .kpi-card:hover {
-    border-color: rgba(96, 165, 250, 0.35);
-  }
-
   /* ---------- typography ---------- */
   .section-title {
-    @apply text-[15px] font-semibold tracking-tight text-ink-900 dark:text-ink-50;
+    @apply text-[15px] font-semibold tracking-tight;
+    color: var(--vx-ink);
   }
 
   .section-subtitle {
-    @apply mt-0.5 text-xs text-slate-500 dark:text-slate-400;
+    @apply mt-0.5 text-xs;
+    color: var(--vx-ink-soft);
   }
 
   .page-title {
-    @apply text-xl font-semibold tracking-tight text-ink-900 sm:text-2xl dark:text-ink-50;
+    @apply text-xl font-semibold tracking-tight sm:text-2xl;
+    color: var(--vx-ink);
   }
 
   .page-lede {
-    @apply mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400;
+    @apply mt-1 max-w-2xl text-sm;
+    color: var(--vx-ink-soft);
+  }
+
+  .eyebrow {
+    @apply text-2xs font-semibold uppercase tracking-[0.12em];
+    color: var(--vx-ink-soft);
   }
 
   /* ---------- forms ---------- */
   .input-field {
-    height: theme("height.9");
+    height: 2.25rem;
     width: 100%;
-    border-radius: theme("borderRadius.lg");
+    border-radius: 10px;
     border: 1px solid var(--vx-line);
-    background-color: var(--vx-surface);
-    padding-left: theme("padding.3");
-    padding-right: theme("padding.3");
-    font-size: theme("fontSize.sm");
-    line-height: theme("lineHeight.5");
+    background-color: var(--vx-input-bg);
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
     color: var(--vx-ink);
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
   }
 
   .input-field::placeholder {
-    color: theme("colors.slate.400");
+    color: var(--vx-ink-soft);
+    opacity: 0.8;
+  }
+
+  .input-field:hover:not(:disabled) {
+    border-color: rgba(99, 102, 241, 0.45);
   }
 
   .input-field:focus {
-    border-color: theme("colors.blue.500");
+    border-color: var(--vx-primary);
     outline: none;
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    box-shadow: 0 0 0 3px var(--vx-focus-ring);
+  }
+
+  .input-field:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
   }
 
   .select-field {
-    @apply input-field cursor-pointer appearance-none bg-[url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%2364748b%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.23%207.21a.75.75%200%20011.06.02L10%2011.17l3.71-3.94a.75.75%200%20111.08%201.04l-4.25%204.5a.75.75%200%2001-1.08%200l-4.25-4.5a.75.75%200%2001.02-1.06z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E")] bg-[length:14px] bg-[right_0.6rem_center] bg-no-repeat pr-8 dark:bg-none dark:after:content-[''] dark:bg-[url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%2394a3b8%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.23%207.21a.75.75%200%20011.06.02L10%2011.17l3.71-3.94a.75.75%200%20111.08%201.04l-4.25%204.5a.75.75%200%2001-1.08%200l-4.25-4.5a.75.75%200%2001.02-1.06z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E")];
+    @apply input-field cursor-pointer appearance-none bg-[url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%2364748b%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.23%207.21a.75.75%200%20011.06.02L10%2011.17l3.71-3.94a.75.75%200%20111.08%201.04l-4.25%204.5a.75.75%200%2001-1.08%200l-4.25-4.5a.75.75%200%2001.02-1.06z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E")] bg-[length:14px] bg-[right_0.6rem_center] bg-no-repeat pr-8;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .dark .select-field {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%2394a3b8%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.23%207.21a.75.75%200%20011.06.02L10%2011.17l3.71-3.94a.75.75%200%20111.08%201.04l-4.25%204.5a.75.75%200%2001-1.08%200l-4.25-4.5a.75.75%200%2001.02-1.06z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E");
   }
 
   /* ---------- buttons ---------- */
   .btn {
-    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium
-      transition-colors duration-150 focus-visible:outline-none;
+    @apply inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-3.5 text-[13px] font-medium
+      transition-all duration-150 focus-visible:outline-none disabled:cursor-not-allowed;
   }
 
   .btn-primary {
-    @apply btn bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800;
+    @apply btn;
+    background-color: var(--vx-primary);
+    color: var(--vx-on-primary);
+    box-shadow: 0 1px 2px rgba(79, 70, 229, 0.25);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--vx-primary-hover);
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(0.5px);
   }
 
   .btn-secondary {
-    @apply btn border border-line bg-[var(--vx-surface)] text-ink-700 hover:bg-slate-50 dark:text-ink-200 dark:hover:bg-white/5;
+    @apply btn;
+    border: 1px solid var(--vx-line);
+    background-color: var(--vx-surface);
+    color: var(--vx-ink);
   }
 
-  .btn-ghost {
-    @apply btn text-slate-500 hover:bg-slate-100 hover:text-ink-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-100;
+  .btn-secondary:hover:not(:disabled) {
+    border-color: rgba(99, 102, 241, 0.4);
+    background-color: var(--vx-primary-soft);
+    color: var(--vx-primary);
   }
 
+  .btn-ghost,
   .btn-quiet {
-    @apply btn text-slate-500 hover:bg-slate-100 hover:text-ink-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-100;
+    @apply btn;
+    color: var(--vx-ink-soft);
+  }
+
+  .btn-ghost:hover:not(:disabled),
+  .btn-quiet:hover:not(:disabled) {
+    background-color: var(--vx-primary-soft);
+    color: var(--vx-primary);
   }
 
   .btn-danger {
-    @apply btn bg-red-600 text-white hover:bg-red-700 active:bg-red-800;
+    @apply btn text-white;
+    background-color: #dc2626;
   }
 
-  /* ---------- navigation ---------- */
+  .btn-danger:hover:not(:disabled) {
+    background-color: #b91c1c;
+  }
+
+  /* ---------- navigation (dark sidebar in both themes) ---------- */
   .sidebar-link {
-    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium text-slate-500
-      transition-colors duration-150 hover:bg-slate-100 hover:text-ink-900
-      dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white;
+    @apply flex items-center gap-3 rounded-[10px] px-3 py-2 text-[13px] font-medium transition-colors duration-150;
+    color: #94a3b8;
+  }
+
+  .sidebar-link:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #f1f5f9;
   }
 
   .sidebar-link-active {
-    @apply bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-white;
+    background-color: rgba(99, 102, 241, 0.22);
+    color: #ffffff;
+  }
+
+  .sidebar-link-active:hover {
+    background-color: rgba(99, 102, 241, 0.28);
+    color: #ffffff;
   }
 
   /* ---------- data display ---------- */
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-[var(--vx-surface)] px-2.5 py-1 text-xs font-medium text-ink-700 dark:text-ink-200;
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium;
+    border-color: var(--vx-line);
+    background-color: var(--vx-surface);
+    color: var(--vx-ink-2);
   }
 
   .badge {
     @apply inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide;
   }
 
-  .demo-label {
-    @apply text-2xs font-semibold uppercase tracking-[0.08em] text-amber-500 dark:text-amber-400;
+  .badge-success {
+    background-color: rgba(22, 163, 74, 0.12);
+    color: #15803d;
   }
 
+  .badge-warning {
+    background-color: rgba(245, 158, 11, 0.14);
+    color: #b45309;
+  }
+
+  .badge-danger {
+    background-color: rgba(220, 38, 38, 0.12);
+    color: #b91c1c;
+  }
+
+  .badge-info {
+    background-color: var(--vx-primary-soft);
+    color: var(--vx-primary);
+  }
+
+  .badge-neutral {
+    background-color: var(--vx-canvas);
+    color: var(--vx-ink-soft);
+  }
+
+  .dark .badge-success {
+    color: rgb(var(--vx-success));
+  }
+
+  .dark .badge-warning {
+    color: rgb(var(--vx-warning));
+  }
+
+  .dark .badge-danger {
+    color: rgb(var(--vx-danger));
+  }
+
+  .demo-label {
+    @apply text-2xs font-semibold uppercase tracking-[0.08em] text-amber-400;
+  }
+
+  /* ---------- loading skeleton ---------- */
   .skeleton {
-    @apply animate-pulse rounded-md bg-slate-200/70 dark:bg-white/5;
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    background-color: rgba(100, 116, 139, 0.12);
+  }
+
+  .dark .skeleton {
+    background-color: rgba(148, 163, 184, 0.09);
+  }
+
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.55),
+      transparent
+    );
+    animation: vx-shimmer 1.6s ease-in-out infinite;
+  }
+
+  .dark .skeleton::after {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.07),
+      transparent
+    );
+  }
+
+  @keyframes vx-shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+      animation: none;
+      display: none;
+    }
+  }
+
+  /* ---------- tables ---------- */
+  .table-shell {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--vx-line);
   }
 
   .table-header {
-    @apply border-b border-line pb-2.5 text-left text-2xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400;
+    @apply border-b px-3 py-2.5 text-left text-2xs font-semibold uppercase tracking-wider;
+    border-color: var(--vx-line);
+    color: var(--vx-ink-soft);
+    background-color: var(--vx-canvas);
   }
 
   .table-cell {
-    @apply border-b border-line/70 px-2 py-2.5 text-sm text-ink-700 dark:text-ink-300;
+    @apply border-b px-3 py-2.5 text-[13px] align-middle;
+    border-color: color-mix(in srgb, var(--vx-line) 70%, transparent);
+    color: var(--vx-ink-2);
+  }
+
+  tbody tr:last-child .table-cell {
+    border-bottom: 0;
   }
 
   /* ---------- misc ---------- */
   .divider {
-    @apply divide-y divide-line/70 dark:divide-white/5;
+    border-color: var(--vx-line);
   }
 }
 
@@ -289,23 +516,23 @@
 
 /* Charts should follow the active theme for axes, grid lines and labels. */
 .recharts-default-tooltip {
-  border-radius: 8px !important;
-  border: 1px solid theme("colors.line.DEFAULT") !important;
-  box-shadow: theme("boxShadow.pop") !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--vx-line) !important;
+  background-color: var(--vx-surface) !important;
+  color: var(--vx-ink) !important;
+  box-shadow: var(--vx-shadow-pop) !important;
   font-size: 12px !important;
+  padding: 8px 10px !important;
+}
+
+.recharts-cartesian-axis-tick text {
+  fill: var(--vx-ink-soft);
 }
 
 /* ---------------------------------------------------------------------------
-   Dark-mode compatibility fallback for older panels that still use light-only
-   utility classes (Reports, Customers, System Status, Scheduler, Settings,
-   Enterprise Intelligence, etc.). Market Research, Finance and Detailed
-   Revenue no longer depend on this block: they use explicit `dark:` classes
-   and `useChartTheme()` chart colours.
-
-   `:where(.dark)` keeps selector specificity at (0,1,0), so an explicit
-   `dark:` utility (compiled as `.dark .dark\:...`, specificity 0,2,0) always
-   wins. These rules only fill in where a component has no dark variant yet.
-   Remove a rule once no component uses the light-only class any more.
+   Dark-mode compatibility layer for older panels that still use light-only
+   utility classes. `:where(.dark)` keeps specificity low, so an explicit
+   `dark:` utility always wins. New and updated components use CSS variables.
    --------------------------------------------------------------------------- */
 :where(.dark) .bg-white {
   background-color: var(--vx-surface);
@@ -316,7 +543,7 @@
 }
 
 :where(.dark) .bg-slate-50 {
-  background-color: theme("colors.canvas.dark");
+  background-color: var(--vx-canvas);
 }
 
 :where(.dark) .bg-slate-50\/60,
@@ -340,35 +567,35 @@
 
 :where(.dark) .border-slate-100,
 :where(.dark) .border-slate-200 {
-  border-color: rgba(148, 163, 184, 0.16);
+  border-color: var(--vx-line);
 }
 
 :where(.dark) .border-slate-300 {
-  border-color: rgba(148, 163, 184, 0.24);
+  border-color: #33465f;
 }
 
 :where(.dark) .text-slate-900,
 :where(.dark) .text-slate-800,
 :where(.dark) .text-ink-900,
 :where(.dark) .text-ink-800 {
-  color: theme("colors.slate.100");
+  color: var(--vx-ink);
 }
 
 :where(.dark) .text-slate-700,
 :where(.dark) .text-ink-700 {
-  color: theme("colors.slate.300");
+  color: var(--vx-ink-2);
 }
 
 :where(.dark) .text-slate-600,
 :where(.dark) .text-slate-500 {
-  color: theme("colors.slate.400");
+  color: var(--vx-ink-soft);
 }
 
 /* Status tones on legacy components: keep pastel backgrounds subtle on dark. */
 :where(.dark) .bg-emerald-50,
 :where(.dark) .bg-emerald-50\/40,
 :where(.dark) .bg-emerald-50\/60 {
-  background-color: rgba(16, 185, 129, 0.12);
+  background-color: rgba(34, 197, 94, 0.12);
 }
 
 :where(.dark) .bg-red-50,
@@ -386,31 +613,31 @@
 :where(.dark) .bg-blue-50,
 :where(.dark) .bg-blue-50\/40,
 :where(.dark) .bg-blue-50\/60 {
-  background-color: rgba(59, 130, 246, 0.14);
+  background-color: rgba(99, 102, 241, 0.16);
 }
 
 :where(.dark) .text-emerald-700,
 :where(.dark) .text-emerald-800 {
-  color: theme("colors.emerald.400");
+  color: #4ade80;
 }
 
 :where(.dark) .text-red-700,
 :where(.dark) .text-red-800 {
-  color: theme("colors.red.400");
+  color: #f87171;
 }
 
 :where(.dark) .text-amber-700,
 :where(.dark) .text-amber-800 {
-  color: theme("colors.amber.400");
+  color: #fbbf24;
 }
 
 :where(.dark) .text-blue-700 {
-  color: theme("colors.blue.400");
+  color: #a5b4fc;
 }
 
 :where(.dark) .border-emerald-100,
 :where(.dark) .border-emerald-200 {
-  border-color: rgba(16, 185, 129, 0.28);
+  border-color: rgba(34, 197, 94, 0.28);
 }
 
 :where(.dark) .border-amber-200 {
@@ -423,5 +650,5 @@
 
 :where(.dark) .border-blue-100,
 :where(.dark) .border-blue-200 {
-  border-color: rgba(59, 130, 246, 0.28);
+  border-color: rgba(99, 102, 241, 0.28);
 }

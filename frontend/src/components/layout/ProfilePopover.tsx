@@ -15,7 +15,7 @@ export function ProfilePopover({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-xl border border-line bg-surface p-2 shadow-pop dark:border-white/10 dark:bg-[#111a2b] max-sm:right-4 max-sm:mt-1">
+    <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-xl border border-line bg-surface p-2 shadow-pop max-sm:right-4 max-sm:mt-1">
       <div className="rounded-lg bg-canvas px-3 py-2.5">
         <p className="text-sm font-semibold text-ink-900">{user?.username ?? "VentureX user"}</p>
         <p className="text-xs capitalize text-slate-500">{role}</p>
@@ -24,7 +24,7 @@ export function ProfilePopover({ onClose }: { onClose: () => void }) {
         <Link
           to="/"
           onClick={onClose}
-          className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-ink-700 hover:bg-slate-50"
+          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-700 transition-colors hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-white/5 dark:hover:text-slate-100"
         >
           <LayoutDashboard size={15} className="text-slate-400" />
           Overview

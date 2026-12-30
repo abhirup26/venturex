@@ -91,7 +91,7 @@
     "orders_prev_30": -0.022117409271715162,
     "purchase_trend": -0.012588174859763853
   },
-  "trained_at": "2026-12-28T10:23:22+00:00",
+  "trained_at": "2026-12-29T21:32:28+00:00",
   "data_limitations": [
     "Labels depend on a fixed historical cutoff.",
     "Only 12 months of synthetic demo data are available."

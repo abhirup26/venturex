@@ -11,21 +11,20 @@ import {
 
 const TONE_STYLES: Record<ToastTone, string> = {
   success:
-    "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-100",
-  error:
-    "border-red-200 bg-red-50 text-red-900 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-100",
+    "border-emerald-200/80 bg-[color:var(--vx-surface)] text-ink-900 dark:border-emerald-500/30",
+  error: "border-red-200/80 bg-[color:var(--vx-surface)] text-ink-900 dark:border-red-500/30",
   warning:
-    "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-100",
-  info: "border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-100",
+    "border-amber-200/80 bg-[color:var(--vx-surface)] text-ink-900 dark:border-amber-500/30",
+  info: "border-blue-200/80 bg-[color:var(--vx-surface)] text-ink-900 dark:border-blue-500/30",
 };
 
 function ToastIcon({ tone }: { tone: ToastTone }) {
   if (tone === "success")
-    return <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />;
-  if (tone === "error") return <XCircle size={16} className="text-red-600 dark:text-red-400" />;
+    return <CheckCircle2 size={17} className="text-emerald-600 dark:text-emerald-400" />;
+  if (tone === "error") return <XCircle size={17} className="text-red-600 dark:text-red-400" />;
   if (tone === "warning")
-    return <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400" />;
-  return <Info size={16} className="text-blue-600 dark:text-blue-400" />;
+    return <AlertTriangle size={17} className="text-amber-600 dark:text-amber-400" />;
+  return <Info size={17} className="text-blue-600 dark:text-blue-400" />;
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -77,7 +76,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold leading-snug">{item.title}</p>
               {item.message && (
-                <p className="mt-0.5 break-words text-xs leading-relaxed opacity-80">
+                <p className="mt-0.5 break-words text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                   {item.message}
                 </p>
               )}
@@ -85,7 +84,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => dismiss(item.id)}
-              className="rounded p-0.5 opacity-60 hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10"
+              className="rounded-md p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-ink-900 dark:hover:bg-white/10"
               aria-label="Dismiss notification"
             >
               <X size={13} />

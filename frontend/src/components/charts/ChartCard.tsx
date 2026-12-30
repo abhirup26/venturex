@@ -14,6 +14,7 @@ interface ChartCardProps {
   headerExtra?: ReactNode;
 }
 
+/** Consistent chart container: header, loading note, error state and footer. */
 export function ChartCard({
   title,
   subtitle,
@@ -35,8 +36,8 @@ export function ChartCard({
         <div className="flex shrink-0 items-center gap-2">
           {headerExtra}
           {loading && (
-            <span className="flex items-center gap-1 text-2xs text-slate-400 dark:text-slate-500">
-              <RefreshCw size={12} className="animate-spin" />
+            <span className="flex items-center gap-1.5 rounded-full bg-blue-50 px-2 py-1 text-2xs font-medium text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
+              <RefreshCw size={11} className="animate-spin" />
               Loading
             </span>
           )}
@@ -51,7 +52,7 @@ export function ChartCard({
         {children}
       </div>
       {footer && (
-        <p className="mt-3 border-t border-line/70 pt-2.5 text-2xs leading-relaxed text-slate-400 dark:border-white/5 dark:text-slate-500">
+        <p className="mt-3 border-t border-line pt-3 text-2xs leading-relaxed text-slate-400 dark:text-slate-500">
           {footer}
         </p>
       )}

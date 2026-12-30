@@ -34,15 +34,16 @@ export function DataTable<T>({
   maskRows = false,
 }: DataTableProps<T>) {
   return (
-    <div className="overflow-x-auto">
+    <div className="table-shell">
       <table className="w-full border-collapse" style={{ minWidth }}>
         <thead>
           <tr>
             {columns.map((column) => (
               <th
                 key={column.key}
+                scope="col"
                 className={[
-                  "table-header px-2",
+                  "table-header whitespace-nowrap",
                   column.align === "right" ? "text-right" : "text-left",
                 ].join(" ")}
               >
@@ -72,11 +73,12 @@ export function DataTable<T>({
                 }
                 tabIndex={interactive ? 0 : undefined}
                 className={[
+                  "transition-colors",
                   interactive ? "cursor-pointer" : "",
                   isActive
-                    ? "bg-blue-50/70"
+                    ? "bg-blue-50/70 dark:bg-blue-500/10"
                     : interactive
-                      ? "hover:bg-slate-50/70"
+                      ? "hover:bg-slate-50/80 dark:hover:bg-white/[0.03]"
                       : "",
                 ].join(" ")}
               >
@@ -84,7 +86,7 @@ export function DataTable<T>({
                   <td
                     key={column.key}
                     className={[
-                      "table-cell px-2",
+                      "table-cell",
                       column.align === "right" ? "text-right tabular-nums" : "",
                       column.cellClassName ?? "",
                     ].join(" ")}
@@ -137,7 +139,7 @@ export function TableCard({
   return (
     <section className="card min-w-0 p-5">
       <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h3 className="section-title">{title}</h3>
           {subtitle && <p className="section-subtitle">{subtitle}</p>}
         </div>
@@ -151,20 +153,18 @@ export function TableCard({
         </div>
       </header>
 
-      {toolbar && <div className="flex flex-wrap items-center gap-2">{toolbar}</div>}
+      {toolbar && <div className="mb-3 flex flex-wrap items-center gap-2">{toolbar}</div>}
 
       {error && isEmpty ? (
-        <div className="mt-4">
-          <ErrorPanel message={error} onRetry={onRetry} compact />
-        </div>
+        <ErrorPanel message={error} onRetry={onRetry} compact />
       ) : isEmpty ? (
         <EmptyPanel message={emptyMessage} />
       ) : (
-        <div className="mt-3">{children}</div>
+        <div>{children}</div>
       )}
 
       {footnote && (
-        <p className="mt-3 text-2xs leading-relaxed text-slate-400">
+        <p className="mt-3 text-2xs leading-relaxed text-slate-400 dark:text-slate-500">
           {loading ? "Refreshing… · " : ""}
           {footnote}
         </p>
@@ -203,7 +203,7 @@ export function SearchField({ id, label, value, onChange, placeholder }: SearchF
         <button
           type="button"
           onClick={() => onChange("")}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-ink-900 dark:hover:bg-white/5"
           aria-label={`Clear ${label.toLowerCase()}`}
         >
           <X size={13} />
@@ -275,8 +275,8 @@ export function Pagination({
   const to = Math.min(page * pageSize, total);
 
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line/70 pt-2.5">
-      <p className="text-2xs text-slate-400">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+      <p className="text-2xs text-slate-400 dark:text-slate-500">
         {loading
           ? "Refreshing…"
           : `Showing ${formatNumber(from)}–${formatNumber(to)} of ${formatNumber(total)}`}
@@ -286,22 +286,22 @@ export function Pagination({
           type="button"
           onClick={() => onPage(Math.max(1, page - 1))}
           disabled={page <= 1}
-          className="btn-ghost h-8 px-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-ghost h-8 w-8 px-0 disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Previous page"
         >
-          <ChevronLeft size={14} />
+          <ChevronLeft size={15} />
         </button>
-        <span className="text-xs tabular-nums text-slate-500">
+        <span className="min-w-[84px] text-center text-xs tabular-nums text-slate-500 dark:text-slate-400">
           Page {page} of {pageCount}
         </span>
         <button
           type="button"
           onClick={() => onPage(Math.min(pageCount, page + 1))}
           disabled={page >= pageCount}
-          className="btn-ghost h-8 px-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-ghost h-8 w-8 px-0 disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Next page"
         >
-          <ChevronRight size={14} />
+          <ChevronRight size={15} />
         </button>
       </div>
     </div>

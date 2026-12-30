@@ -52,24 +52,24 @@ export default function LoginPage() {
   return (
     <div className="relative flex min-h-screen bg-canvas dark:bg-canvas-dark">
       {/* Decorative brand panel: hidden on small screens so login stays simple. */}
-      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-slate-950 p-12 text-white lg:flex dark:bg-[#070c16]">
+      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-[#101827] p-12 text-white lg:flex">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-40"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 20% 10%, rgba(37, 99, 235, 0.35), transparent 45%), radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.18), transparent 40%)",
+              "radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.38), transparent 48%), radial-gradient(circle at 85% 88%, rgba(165, 180, 252, 0.16), transparent 42%)",
           }}
         />
         <div className="relative flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600 text-white shadow-lg shadow-blue-900/40">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6366f1] text-white shadow-lg shadow-indigo-950/40">
             <ChartNoAxesCombined size={21} strokeWidth={2.2} />
           </span>
           <span className="text-lg font-semibold tracking-tight">VentureX</span>
         </div>
 
         <div className="relative max-w-md">
-          <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-blue-300">
+          <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[#a5b4fc]">
             Business Growth &amp; Market Intelligence
           </p>
           <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight">

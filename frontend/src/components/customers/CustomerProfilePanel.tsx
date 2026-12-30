@@ -169,8 +169,8 @@ export function CustomerProfilePanel({
         onClick={onClose}
         aria-label="Close profile"
       />
-      <aside className="relative h-full w-full max-w-[560px] overflow-y-auto bg-white shadow-xl dark:border-x dark:border-white/10 dark:bg-[#111a2b]">
-        <header className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-line bg-white px-5 py-4 dark:border-white/10 dark:bg-[#111a2b]">
+      <aside className="relative h-full w-full max-w-[560px] overflow-y-auto border-l border-line bg-surface shadow-pop">
+        <header className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-line bg-surface px-5 py-4">
           <div className="min-w-0">
             <p className="text-2xs font-medium uppercase tracking-[0.1em] text-slate-400">
               Customer profile

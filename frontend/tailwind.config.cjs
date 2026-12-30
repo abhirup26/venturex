@@ -1,4 +1,11 @@
 /** @type {import('tailwindcss').Config} */
+const blueScale = Object.fromEntries(
+  [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((shade) => [
+    shade,
+    `rgb(var(--vx-blue-${shade}) / <alpha-value>)`,
+  ])
+);
+
 module.exports = {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   darkMode: "class",
@@ -18,47 +25,43 @@ module.exports = {
           900: "#101d33",
           950: "#0b1729",
         },
+        // Semantic ink scale. The main text colour flips with the theme through
+        // the CSS variables in index.css, so text-ink-900 works in both modes.
         ink: {
-          900: "#0f172a",
-          800: "#1e293b",
-          700: "#334155",
-          600: "#475569",
-          500: "#64748b",
-          400: "#94a3b8",
-          300: "#cbd5e1",
-          200: "#e2e8f0",
-          50: { DEFAULT: "#f8fafc", dark: "#0b1220" },
+          900: "var(--vx-ink)",
+          800: "var(--vx-ink)",
+          700: "var(--vx-ink-2)",
+          600: "var(--vx-ink-2)",
+          500: "var(--vx-ink-soft)",
+          400: "var(--vx-ink-soft)",
+          300: "var(--vx-ink-soft)",
+          200: "var(--vx-line)",
+          50: "var(--vx-ink)",
         },
-        // Semantic surfaces. Light values sit on an off-white canvas; dark
-        // values sit on a deep charcoal-navy canvas with elevated panels.
+        // Semantic surfaces driven by CSS variables (see index.css).
         canvas: {
-          DEFAULT: "#f4f6fa",
-          dark: "#0a0f1c",
+          DEFAULT: "var(--vx-canvas)",
+          dark: "var(--vx-canvas)",
         },
         surface: {
-          DEFAULT: "#ffffff",
-          dark: "#111a2b",
+          DEFAULT: "var(--vx-surface)",
+          dark: "var(--vx-surface)",
         },
         elevated: {
-          DEFAULT: "#ffffff",
-          dark: "#16203a",
+          DEFAULT: "var(--vx-elevated)",
+          dark: "var(--vx-elevated)",
         },
         line: {
-          DEFAULT: "#e5e9f2",
-          dark: "rgba(148, 163, 184, 0.14)",
+          DEFAULT: "var(--vx-line)",
+          dark: "var(--vx-line)",
         },
-        blue: {
-          50: "#eff6ff",
-          100: "#dbeafe",
-          200: "#bfdbfe",
-          300: "#93c5fd",
-          400: "#60a5fa",
-          500: "#3b82f6",
-          600: "#2563eb",
-          700: "#1d4ed8",
-          800: "#1e40af",
-          900: "#1e3a8a",
-        },
+        success: "rgb(var(--vx-success) / <alpha-value>)",
+        warning: "rgb(var(--vx-warning) / <alpha-value>)",
+        danger: "rgb(var(--vx-danger) / <alpha-value>)",
+        // Existing components use the blue scale for primary accents. It is
+        // mapped to the indigo palette through CSS variables so light and dark
+        // modes can use different primary shades without touching each page.
+        blue: blueScale,
       },
       fontFamily: {
         sans: [
@@ -75,9 +78,13 @@ module.exports = {
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
       },
       boxShadow: {
-        card: "0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06)",
-        pop: "0 12px 32px -8px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.06)",
-        inset: "inset 0 1px 2px rgba(15, 23, 42, 0.06)",
+        card: "var(--vx-shadow-card)",
+        pop: "var(--vx-shadow-pop)",
+        inset: "inset 0 1px 2px rgba(23, 32, 51, 0.06)",
+      },
+      borderRadius: {
+        xl: "14px",
+        "2xl": "18px",
       },
       fontSize: {
         "2xs": ["0.625rem", { lineHeight: "1rem" }],

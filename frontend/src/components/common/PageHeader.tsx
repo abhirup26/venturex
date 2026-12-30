@@ -14,7 +14,7 @@ interface PageHeaderProps {
   actions?: ReactNode;
 }
 
-/** Title block, live-data badge and partial-data banner used by the Part 7 pages. */
+/** Shared page title block: status badge, reporting period, actions and retry. */
 export function PageHeader({
   title,
   description,
@@ -24,32 +24,24 @@ export function PageHeader({
   onRetry,
   actions,
 }: PageHeaderProps) {
+  const tone =
+    errorCount > 0 ? "badge-warning" : loading ? "badge-neutral" : "badge-success";
+
   return (
     <>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-semibold tracking-tight text-ink-900 dark:text-ink-50 sm:text-2xl">
-              {title}
-            </h2>
-            <span
-              className={[
-                "badge",
-                errorCount > 0
-                  ? "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
-                  : loading
-                    ? "bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400"
-                    : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
-              ].join(" ")}
-            >
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="page-title">{title}</h2>
+            <span className={`badge ${tone}`}>
               <span className="h-1.5 w-1.5 rounded-full bg-current" />
               {errorCount > 0 ? "Partial data" : loading ? "Refreshing" : "Live API"}
             </span>
           </div>
-          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+          <p className="mt-1.5 max-w-3xl text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
             {description}
           </p>
-          <p data-visual-mask="period" className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+          <p data-visual-mask="period" className="mt-1.5 text-xs text-slate-400 dark:text-slate-500">
             {period
               ? `Reporting period: ${formatDateRange(period.start, period.end)} · `
               : loading
@@ -74,13 +66,15 @@ export function PageHeader({
       </div>
 
       {errorCount > 0 && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
-          {errorCount} section{errorCount === 1 ? "" : "s"} could not be loaded. Sections
-          that succeeded are still shown.{" "}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300">
+          <span>
+            {errorCount} section{errorCount === 1 ? "" : "s"} could not be loaded. Sections
+            that succeeded are still shown.
+          </span>
           <button
             type="button"
             onClick={onRetry}
-            className="font-medium underline decoration-amber-400 underline-offset-2"
+            className="font-semibold underline decoration-amber-400 underline-offset-2"
           >
             Retry
           </button>

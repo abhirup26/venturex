@@ -25,15 +25,19 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
+
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    cancelRef.current?.focus();
 
     const handler = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !loading) onCancel();
       if (event.key === "Tab" && dialogRef.current) {
         const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
         );
         if (focusable.length === 0) return;
         const first = focusable[0];
@@ -49,7 +53,10 @@ export function ConfirmDialog({
     };
 
     window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    return () => {
+      window.removeEventListener("keydown", handler);
+      previouslyFocused?.focus?.();
+    };
   }, [open, loading, onCancel]);
 
   if (!open) return null;
@@ -59,60 +66,67 @@ export function ConfirmDialog({
       className="fixed inset-0 z-[90] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-labelledby="confirm-dialog-title"
+      aria-describedby="confirm-dialog-message"
     >
       <button
         type="button"
         tabIndex={-1}
-        className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm dark:bg-black/65"
+        className="absolute inset-0 bg-slate-950/55 backdrop-blur-[2px]"
         onClick={() => !loading && onCancel()}
         aria-label="Close confirmation dialog"
       />
       <div
         ref={dialogRef}
-        className="relative w-full max-w-md rounded-xl border border-line bg-surface p-5 shadow-pop dark:border-white/10 dark:bg-[#111a2b]"
+        className="relative w-full max-w-md rounded-2xl border border-line bg-surface p-5 shadow-pop"
       >
         <button
           type="button"
           onClick={onCancel}
           disabled={loading}
           aria-label="Close dialog"
-          className="absolute right-3 top-3 rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-ink-900 disabled:opacity-50 dark:hover:bg-white/5 dark:hover:text-ink-100"
+          className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-ink-900 disabled:opacity-50 dark:hover:bg-white/5"
         >
           <X size={16} />
         </button>
         <div className="flex items-start gap-3">
           <span
             className={[
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
+              "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
               tone === "danger"
                 ? "bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400"
                 : "bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400",
             ].join(" ")}
           >
-            <AlertTriangle size={17} />
+            <AlertTriangle size={18} />
           </span>
           <div className="min-w-0 pr-6">
-            <h2 className="text-sm font-semibold text-ink-900 dark:text-ink-100">{title}</h2>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            <h2 id="confirm-dialog-title" className="text-sm font-semibold text-ink-900">
+              {title}
+            </h2>
+            <p
+              id="confirm-dialog-message"
+              className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400"
+            >
               {message}
             </p>
           </div>
         </div>
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onCancel} disabled={loading} className="btn-secondary disabled:opacity-60">
+          <button
+            ref={cancelRef}
+            type="button"
+            onClick={onCancel}
+            disabled={loading}
+            className="btn-secondary disabled:opacity-60"
+          >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={[
-              "btn text-white disabled:opacity-60",
-              tone === "danger"
-                ? "bg-red-600 hover:bg-red-700 active:bg-red-800"
-                : "bg-blue-600 hover:bg-blue-700 active:bg-blue-800",
-            ].join(" ")}
+            className={tone === "danger" ? "btn-danger disabled:opacity-60" : "btn-primary disabled:opacity-60"}
           >
             {loading && <Loader2 size={14} className="animate-spin" />}
             {confirmLabel}
