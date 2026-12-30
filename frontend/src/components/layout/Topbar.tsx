@@ -19,9 +19,20 @@ interface TopbarProps {
 
 export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
   const { pathname } = useLocation();
-  const isRevenuePage = pathname.startsWith("/revenue");
-  const isCustomerPage = pathname.startsWith("/customers");
-  const isSettingsPage = pathname.startsWith("/settings");
+  // Only show the global filter bar on pages whose data actually uses these
+  // filters. Admin and utility pages do not read them, so showing the controls
+  // there would look broken.
+  const FILTER_ROUTES = [
+    "/",
+    "/products",
+    "/marketing",
+    "/financial",
+    "/business-intelligence",
+    "/decision-intelligence",
+    "/predictive-intelligence",
+    "/enterprise-intelligence",
+  ];
+  const showFilters = FILTER_ROUTES.includes(pathname);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const { user } = useAuth();
@@ -106,7 +117,7 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
         </div>
       </div>
 
-      {!isRevenuePage && !isCustomerPage && !isSettingsPage && (
+      {showFilters && (
         <div className="border-t border-line/70 bg-[color:var(--vx-surface)]/60 px-4 py-2.5 sm:px-6 lg:px-8">
           <FilterBar />
         </div>

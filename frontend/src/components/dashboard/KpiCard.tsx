@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { useAnimatedNumber } from "@/hooks/useAnimatedNumber";
 import type { Kpi } from "@/types/api";
 import { formatDelta, formatINR, formatKpiValue } from "@/utils/format";
 
@@ -25,7 +26,14 @@ function UnitLabel({ format }: { format: string }) {
 }
 
 export function KpiCard({ kpi, icon: Icon, hint, trend, maskValue = false }: KpiCardProps) {
-  const value = formatKpiValue(kpi);
+  const numericTarget =
+    kpi.available && typeof kpi.value === "number" && Number.isFinite(kpi.value)
+      ? kpi.value
+      : null;
+  const animated = useAnimatedNumber(numericTarget);
+  const value = formatKpiValue(
+    animated !== null && numericTarget !== null ? { ...kpi, value: animated } : kpi
+  );
   const delta = trend?.value ?? null;
   const isPositive = delta !== null && delta > 0;
   const isNegative = delta !== null && delta < 0;

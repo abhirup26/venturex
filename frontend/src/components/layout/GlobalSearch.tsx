@@ -89,7 +89,10 @@ export function GlobalSearch() {
   };
 
   return (
-    <div ref={containerRef} className="relative order-last w-full sm:order-none sm:w-72">
+    <div
+      ref={containerRef}
+      className="relative order-last w-full transition-[width] duration-200 ease-out sm:order-none sm:w-56 sm:focus-within:w-80 lg:w-64 lg:focus-within:w-96"
+    >
       <Search
         size={15}
         className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"

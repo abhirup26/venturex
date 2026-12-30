@@ -67,7 +67,9 @@ export function Layout() {
       <div className={`flex min-h-screen flex-col transition-[padding] duration-200 ${asideWidth}`}>
         <Topbar onOpenMenu={() => setMobileOpen(true)} collapsed={collapsed} />
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <Outlet />
+          <div key={pathname} className="page-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

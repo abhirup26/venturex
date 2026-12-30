@@ -32,6 +32,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import SQLAlchemyError
@@ -266,6 +267,9 @@ app = FastAPI(
     redoc_url=None if settings.is_production else "/redoc",
     openapi_url=None if settings.is_production else "/openapi.json",
 )
+
+# Compress JSON and bundled frontend assets above 1 KB.
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 app.add_middleware(
     CORSMiddleware,
@@ -713,9 +717,22 @@ def _mount_frontend() -> None:
     if not index.is_file():
         logger.warning("VENTUREX_SERVE_FRONTEND is on but no build was found at %s", dist)
         return
+    class _CachedStaticFiles(StaticFiles):
+        """Serve Vite hashed assets with a one-year immutable cache header."""
+
+        async def get_response(self, *args, **kwargs):
+            response = await super().get_response(*args, **kwargs)
+            if response.status_code == 200:
+                response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+            return response
+
     assets = dist / "assets"
     if assets.is_dir():
-        app.mount("/assets", StaticFiles(directory=str(assets)), name="frontend-assets")
+        app.mount(
+            "/assets",
+            _CachedStaticFiles(directory=str(assets)),
+            name="frontend-assets",
+        )
 
     @app.get("/{full_path:path}", include_in_schema=False)
     def serve_frontend(full_path: str):
@@ -723,8 +740,11 @@ def _mount_frontend() -> None:
             raise HTTPException(status_code=404, detail="Not Found")
         candidate = (dist / full_path).resolve()
         if candidate.is_file() and (candidate == dist or dist in candidate.parents):
-            return FileResponse(candidate)
-        return FileResponse(index)
+            # Public files such as the favicon can be cached briefly; the SPA
+            # shell must always be revalidated so new deploys load at once.
+            headers = {"Cache-Control": "public, max-age=3600"}
+            return FileResponse(candidate, headers=headers)
+        return FileResponse(index, headers={"Cache-Control": "no-cache"})
 
 
 _mount_frontend()

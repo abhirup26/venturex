@@ -40,6 +40,7 @@ class City(Base):
 
 class Customer(Base):
     __tablename__ = "customer"
+    __table_args__ = (Index("ix_customer_city_id", "city_id"),)
 
     id = Column(Integer, primary_key=True)
     customer_id = Column(String, unique=True, nullable=False)
@@ -59,6 +60,7 @@ class Customer(Base):
 
 class Product(Base):
     __tablename__ = "product"
+    __table_args__ = (Index("ix_product_category", "category"),)
 
     id = Column(Integer, primary_key=True)
     product_id = Column(String, unique=True, nullable=False)
@@ -91,6 +93,12 @@ class Discount(Base):
 
 class Order(Base):
     __tablename__ = "orders"
+    __table_args__ = (
+        Index("ix_orders_order_date", "order_date"),
+        Index("ix_orders_status", "status"),
+        Index("ix_orders_city_id", "city_id"),
+        Index("ix_orders_customer_id", "customer_id"),
+    )
 
     id = Column(Integer, primary_key=True)
     order_id = Column(String, unique=True, nullable=False)
@@ -106,6 +114,10 @@ class Order(Base):
 
 class OrderItem(Base):
     __tablename__ = "order_item"
+    __table_args__ = (
+        Index("ix_order_item_order_id", "order_id"),
+        Index("ix_order_item_product_id", "product_id"),
+    )
 
     id = Column(Integer, primary_key=True)
     order_id = Column(String, nullable=False)
@@ -157,6 +169,7 @@ class Delivery(Base):
 
 class Expense(Base):
     __tablename__ = "expense"
+    __table_args__ = (Index("ix_expense_date", "expense_date"),)
 
     id = Column(Integer, primary_key=True)
     expense_id = Column(String, unique=True, nullable=False)

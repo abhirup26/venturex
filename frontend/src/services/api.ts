@@ -16,7 +16,8 @@ export const API_BASE_URL = configured
 
 export const http = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 20000,
+  // Long enough for a slow analytics query or a waking free-plan instance.
+  timeout: 35000,
   // Send the HttpOnly session cookie with every request.
   withCredentials: true,
   headers: { Accept: "application/json" },
@@ -55,8 +56,10 @@ http.interceptors.request.use((config) => {
 // on every backend save, and the browser can load the page before the API port
 // is open). Without a retry, one such blip leaves every card stuck in an error
 // state until the page is reloaded by hand.
-const MAX_ATTEMPTS = 3;
-const RETRY_DELAY_MS = [400, 1200];
+// Four attempts with growing delays cover a short gateway restart and the
+// first seconds of a sleeping instance waking up.
+const MAX_ATTEMPTS = 4;
+const RETRY_DELAY_MS = [600, 1800, 4000];
 const RETRYABLE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 // Statuses a proxy/gateway itself produces when it cannot reach the API.
 const GATEWAY_STATUSES = new Set([502, 503, 504]);
