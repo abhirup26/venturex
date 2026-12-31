@@ -529,6 +529,96 @@
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Login intro (the animated landing scene shown before the sign-in form).
+   It is a fixed dark stage in both themes, matching the VentureX brand scene.
+   --------------------------------------------------------------------------- */
+.login-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #eef5ff;
+  background: radial-gradient(circle at 50% 45%, #143459, #040c1a 70%) fixed;
+  transition: opacity 400ms ease;
+}
+
+.login-intro-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.login-intro.is-named .login-intro-canvas,
+.login-intro.is-leaving .login-intro-canvas {
+  opacity: 0.6;
+}
+
+.login-intro-brand {
+  position: relative;
+  z-index: 1;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  padding-left: 0.14em;
+  white-space: nowrap;
+  line-height: 1.3;
+  font-size: min(10vw, 100px);
+  text-shadow: 0 0 40px rgba(0, 217, 255, 0.53);
+  opacity: 0;
+  transform: scale(0.85);
+  filter: blur(10px);
+  pointer-events: none;
+  transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.7, 0, 0.2, 1),
+    filter 0.7s ease;
+}
+
+.login-intro.is-named .login-intro-brand {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+.login-intro.is-leaving .login-intro-brand {
+  opacity: 0;
+  transform: translateY(-32vh) scale(0.32);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.login-intro.is-leaving .login-intro-canvas {
+  opacity: 0.25;
+  transition: opacity 0.5s ease;
+}
+
+.login-intro-skip {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  z-index: 2;
+  padding: 10px 20px;
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #eef5ff;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.login-intro-skip:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.login-intro.is-leaving .login-intro-skip {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Recharts keeps an inactive tooltip in the DOM with inline visibility:hidden.
    On narrow screens its measured width can extend past the viewport and create
    page-level horizontal scroll. Hide inactive tooltips; active ones stay visible. */

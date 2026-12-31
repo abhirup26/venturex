@@ -37,6 +37,7 @@ function renderWithAuth(entry: string | { pathname: string; state?: unknown }, r
 describe("authentication flow", () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.setItem("venturex_intro_seen", "1");
     document.cookie = "venturex_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
     postJsonMock.mockReset();
     errorMessageMock.mockClear();
@@ -78,6 +79,24 @@ describe("authentication flow", () => {
     expect(stored.username).toBe("admin");
     expect(stored.role).toBe("super_admin");
     expect(stored.permissions).toEqual({ "analytics.write": true });
+  });
+
+  it("shows the intro first, then the sign-in form after Skip intro", async () => {
+    sessionStorage.removeItem("venturex_intro_seen");
+
+    renderWithAuth(
+      "/login",
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+      </Routes>
+    );
+
+    const skip = await screen.findByRole("button", { name: "Skip intro" });
+    expect(screen.queryByLabelText("Username")).toBeNull();
+    fireEvent.click(skip);
+
+    expect(await screen.findByLabelText("Username")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
   });
 
   it("shows the backend error when login fails", async () => {

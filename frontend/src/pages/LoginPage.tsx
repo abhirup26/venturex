@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ChartNoAxesCombined, Loader2, LogIn, ShieldCheck } from "lucide-react";
 
 import { errorMessage, postJson } from "@/services/api";
 import { useAuth } from "@/context/auth-context";
 import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
+import { LoginIntro } from "@/components/auth/LoginIntro";
+import { markIntroSeen, shouldShowIntro } from "@/lib/intro";
 import type { UserItem } from "@/types/auth";
 
 interface LoginResponse {
@@ -19,11 +21,21 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // Play the intro once per session, before the sign-in form.
+  const [showIntro, setShowIntro] = useState(() => shouldShowIntro());
+  const finishIntro = useCallback(() => {
+    markIntroSeen();
+    setShowIntro(false);
+  }, []);
 
   const from = (location.state as { from?: string } | null)?.from || "/";
 
   if (user) {
     return <Navigate to={from} replace />;
+  }
+
+  if (showIntro) {
+    return <LoginIntro onDone={finishIntro} />;
   }
 
   async function submit(event: React.FormEvent) {
@@ -50,7 +62,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen bg-canvas dark:bg-canvas-dark">
+    <div className="page-enter relative flex min-h-screen bg-canvas dark:bg-canvas-dark">
       {/* Decorative brand panel: hidden on small screens so login stays simple. */}
       <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-[#101827] p-12 text-white lg:flex">
         <div
