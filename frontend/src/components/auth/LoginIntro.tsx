@@ -260,9 +260,9 @@ interface LoginIntroProps {
 }
 
 /**
- * Cinematic intro shown before the sign-in form on the first visit in a
- * session. It uses a local canvas animation, so it needs no network access and
- * fits the app Content-Security-Policy. "Skip intro" reveals the form at once.
+ * Cinematic intro shown before the sign-in form on every visit. It uses a local
+ * canvas animation, so it needs no network access and fits the app
+ * Content-Security-Policy. "Skip intro" reveals the form at once.
  */
 export function LoginIntro({ onDone }: LoginIntroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);

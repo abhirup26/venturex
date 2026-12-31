@@ -37,7 +37,6 @@ function renderWithAuth(entry: string | { pathname: string; state?: unknown }, r
 describe("authentication flow", () => {
   beforeEach(() => {
     localStorage.clear();
-    sessionStorage.setItem("venturex_intro_seen", "1");
     document.cookie = "venturex_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
     postJsonMock.mockReset();
     errorMessageMock.mockClear();
@@ -65,6 +64,7 @@ describe("authentication flow", () => {
       </Routes>
     );
 
+    fireEvent.click(await screen.findByRole("button", { name: "Skip intro" }));
     fireEvent.change(await screen.findByLabelText("Username"), { target: { value: "admin" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "admin123" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
@@ -81,9 +81,7 @@ describe("authentication flow", () => {
     expect(stored.permissions).toEqual({ "analytics.write": true });
   });
 
-  it("shows the intro first, then the sign-in form after Skip intro", async () => {
-    sessionStorage.removeItem("venturex_intro_seen");
-
+  it("plays the intro first on every visit, then shows the sign-in form after Skip intro", async () => {
     renderWithAuth(
       "/login",
       <Routes>
@@ -109,6 +107,7 @@ describe("authentication flow", () => {
       </Routes>
     );
 
+    fireEvent.click(await screen.findByRole("button", { name: "Skip intro" }));
     fireEvent.change(await screen.findByLabelText("Username"), { target: { value: "admin" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "wrong" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
