@@ -58,7 +58,7 @@ class Settings(BaseSettings):
     db_echo: bool = False
     sqlite_timeout_seconds: int = 15
 
-    cors_origins: str = "http://localhost:5173,http://localhost:5173,http://localhost:4173,http://127.0.0.1:5173"
+    cors_origins: str = "http://localhost:5173,http://localhost:4173,http://127.0.0.1:5173"
     api_prefix: str = "/api"
     ml_retrain_api_key: str = ""
     enforce_auth: bool = True

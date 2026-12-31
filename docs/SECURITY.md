@@ -6,15 +6,15 @@ This page summarizes the implemented controls and the known residual risk for op
 
 - Passwords are hashed with PBKDF2-HMAC and per-user salts. Password comparison uses constant-time checks.
 - Sessions use random tokens stored hashed in the database, sent in an HttpOnly, SameSite=Lax cookie (`Secure` in production/TLS).
-- TLS 1.2 and 1.3 with HSTS, HTTP-to-HTTPS redirect, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy and Permissions-Policy headers.
+- TLS 1.2 and 1.3 with HSTS, HTTP-to-HTTPS redirect, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy and Permissions-Policy headers. The nginx frontend sets CSP for the React site. When the backend serves the built frontend directly (single-service trial), the backend sets the same CSP for HTML responses.
 - Logout revokes the session. Password change and password reset revoke all existing sessions for that user. Expired and revoked sessions are rejected.
 - Failed logins are rate limited, logged and counted in metrics.
 
 ## Authorization
 
-- Roles: `viewer`, `analyst`, `manager`, `admin`, `super_admin`.
+- Roles: `viewer`, `analyst`, `business_manager`, `admin`, `super_admin`.
 - Backend permission checks are authoritative on every route. Frontend controls hide or disable actions that the API forbids.
-- Viewers cannot change business data. Analysts cannot access admin-only functions. Only super admins can manage protected super-admin accounts; an admin cannot demote or delete the last active super admin.
+- Viewers cannot change business data. Analysts cannot access admin-only functions. Only super admins can manage protected super-admin accounts, and the last active super admin cannot be demoted or deleted.
 
 ## Request protection
 

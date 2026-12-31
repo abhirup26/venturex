@@ -280,6 +280,22 @@ def change_role(user_id: int, payload: RoleChangeRequest, request: Request, db: 
             code="forbidden",
             status_code=403,
         )
+    # Never demote the last active super admin: no account would remain that
+    # can manage super-admin protections.
+    if user.role == "super_admin" and payload.role != "super_admin":
+        other_super_admins = db.execute(
+            select(User).where(
+                User.role == "super_admin",
+                User.id != user.id,
+                User.is_active == 1,
+            )
+        ).scalars().all()
+        if not other_super_admins:
+            raise AppError(
+                "The last active super admin cannot be demoted.",
+                code="forbidden",
+                status_code=403,
+            )
     old_role = user.role
     user.role = payload.role
     db.commit()
@@ -302,7 +318,11 @@ def delete_user(user_id: int, request: Request, db: Session = Depends(get_db), _
         )
     if user.role == "super_admin":
         other_super_admins = db.execute(
-            select(User).where(User.role == "super_admin", User.id != user.id)
+            select(User).where(
+                User.role == "super_admin",
+                User.id != user.id,
+                User.is_active == 1,
+            )
         ).scalars().all()
         if not other_super_admins:
             raise AppError(

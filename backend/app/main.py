@@ -303,6 +303,14 @@ def _public_path(path: str) -> bool:
     candidates.add("/api" + stripped)
     return any(candidate in PUBLIC_PATHS for candidate in candidates)
 
+# Content-Security-Policy for the built React site. It matches the policy in
+# frontend/security_headers.conf (used by nginx).
+FRONTEND_CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data:; font-src 'self' data:; connect-src 'self'; "
+    "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+)
+
 # These endpoints do not use an existing session for authentication, so a
 # CSRF token cannot be checked before the request is processed.
 CSRF_EXEMPT_PATHS = {
@@ -352,6 +360,11 @@ async def security_headers(request, call_next):
     if request.url.path.startswith("/api/"):
         response.headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
         response.headers.setdefault("Cache-Control", "no-store")
+    elif request.url.path not in {"/docs", "/redoc"} and response.headers.get("content-type", "").startswith("text/html"):
+        # The bundled nginx config sets this header too. When the backend serves
+        # the built frontend itself (single-service deploy), HTML needs the same
+        # policy. API docs pages are excluded because they load Swagger assets.
+        response.headers.setdefault("Content-Security-Policy", FRONTEND_CSP)
     if settings.cookie_secure:
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response
@@ -466,9 +479,8 @@ async def request_size_and_rate_limit(request: Request, call_next):
 
         client_ip = _client_ip(request)
         is_login = path == "/api/auth/login" and request.method == "POST"
-        # Failed sign-ins are counted per client in app/routes/auth.py and the
-        # counter clears on a successful sign-in. This middleware limits login
-        # attempts only after that counter is exhausted.
+        # Every login attempt, including failed ones, uses the auth bucket.
+        # The bucket does not reset after a successful sign-in.
         if is_login or path in AUTH_LIMIT_PATHS:
             bucket = f"auth:{client_ip}"
             max_requests = settings.auth_rate_limit_max_requests
