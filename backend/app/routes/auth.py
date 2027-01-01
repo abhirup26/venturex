@@ -29,10 +29,8 @@ PUBLIC_ROLES = ("viewer", "analyst")
 
 class RegisterRequest(BaseModel):
     username: str = Field(..., min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_.-]+$")
-    # Public sign-up needs only a username and a password. Email stays optional
-    # for API clients and admin user creation.
-    email: Optional[str] = Field(
-        default=None,
+    email: str = Field(
+        ...,
         min_length=5,
         max_length=120,
         pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
@@ -132,7 +130,7 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
             code="forbidden",
             status_code=403,
         )
-    email = (payload.email or "").strip() or f"{payload.username}@venturex.local"
+    email = payload.email.strip()
     user = auth_service.create_user(db, payload.username, email, payload.password, payload.role)
     audit_service.log_action(db, "register", user.id, "user", str(user.id), ip_address=_ip(request))
     return envelope({"id": user.id, "username": user.username, "role": user.role}, meta={"authenticated": False})
