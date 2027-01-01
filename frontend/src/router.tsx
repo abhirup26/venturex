@@ -1,11 +1,17 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { createBrowserRouter, Navigate, RouterProvider, useLocation } from "react-router-dom";
 
+import { LoginIntro } from "@/components/auth/LoginIntro";
 import { CustomerDirFiltersProvider } from "@/context/CustomerDirFilters";
 import { AuthProvider } from "@/context/AuthContext";
 import { useAuth } from "@/context/auth-context";
 import { Layout } from "@/layouts/Layout";
+import {
+  armStartupLoginSkip,
+  clearStartupLoginSkip,
+  shouldShowIntro,
+} from "@/lib/intro";
 import { canAccessPage } from "@/lib/permissions";
 
 // Route-level code splitting: each page is a separate chunk, loaded on demand.
@@ -92,6 +98,12 @@ function page(node: ReactNode) {
 function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { isAuthenticated } = useAuth();
+  // A protected page is shown, so a later sign-out must play the intro again
+  // before the sign-in page. A redirect to /login keeps the flag, so the
+  // sign-in page does not repeat the app-open intro.
+  useEffect(() => {
+    if (isAuthenticated) clearStartupLoginSkip();
+  }, [isAuthenticated]);
   if (!isAuthenticated) {
     return (
       <Navigate
@@ -174,6 +186,19 @@ const router = createBrowserRouter([
 ]);
 
 export function AppRouter() {
+  // The welcome intro plays before anything else each time the site opens.
+  // After it ends the routes open: the dashboard when signed in, the sign-in
+  // page otherwise.
+  const [showWelcome, setShowWelcome] = useState(() => shouldShowIntro());
+  const finishWelcome = useCallback(() => {
+    armStartupLoginSkip();
+    setShowWelcome(false);
+  }, []);
+
+  if (showWelcome) {
+    return <LoginIntro onDone={finishWelcome} />;
+  }
+
   return (
     <AuthProvider>
       <RouterProvider router={router} />

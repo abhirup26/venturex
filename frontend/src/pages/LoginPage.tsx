@@ -6,7 +6,7 @@ import { errorMessage, postJson } from "@/services/api";
 import { useAuth } from "@/context/auth-context";
 import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
 import { LoginIntro } from "@/components/auth/LoginIntro";
-import { shouldShowIntro } from "@/lib/intro";
+import { consumeStartupLoginSkip, shouldShowIntro } from "@/lib/intro";
 import type { UserItem } from "@/types/auth";
 
 interface LoginResponse {
@@ -21,8 +21,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  // Play the intro before the sign-in form on every visit.
-  const [showIntro, setShowIntro] = useState(() => shouldShowIntro());
+  // Play the intro before the sign-in form on every visit. The app-open intro
+  // already played when the site just loaded, so that one is not repeated.
+  const [showIntro, setShowIntro] = useState(() => {
+    const skip = consumeStartupLoginSkip();
+    return shouldShowIntro() && !skip;
+  });
   const finishIntro = useCallback(() => setShowIntro(false), []);
 
   const from = (location.state as { from?: string } | null)?.from || "/";
