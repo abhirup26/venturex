@@ -1,10 +1,11 @@
 import { useCallback, useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 
 import { errorMessage, postJson } from "@/services/api";
 import { useAuth } from "@/context/auth-context";
 import { LoginIntro } from "@/components/auth/LoginIntro";
+import { AuthBrandPanel } from "@/components/auth/AuthBrandPanel";
 import { consumeStartupLoginSkip, shouldShowIntro } from "@/lib/intro";
 import type { UserItem } from "@/types/auth";
 
@@ -30,6 +31,7 @@ export default function LoginPage() {
   const finishIntro = useCallback(() => setShowIntro(false), []);
 
   const from = (location.state as { from?: string } | null)?.from || "/";
+  const notice = (location.state as { notice?: string } | null)?.notice || "";
 
   if (user) {
     return <Navigate to={from} replace />;
@@ -71,61 +73,7 @@ export default function LoginPage() {
       </div>
 
       <main className="login-layout">
-        {/* Brand section */}
-        <section className="login-brand">
-          <div className="login-brand-top">
-            <div className="login-logo-icon">
-              <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                <path d="M5 32V23H11V32H5Z" fill="#42A5FF" />
-                <path d="M16 32V15H22V32H16Z" fill="#39C7FF" />
-                <path d="M27 32V7H33V32H27Z" fill="#5BE8F5" />
-                <path
-                  d="M5 18L14 12L21 16L34 5"
-                  stroke="white"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle cx="34" cy="5" r="2.3" fill="white" />
-              </svg>
-            </div>
-
-            <div>
-              <div className="login-brand-name">
-                <span className="login-brand-venture">VENTURE</span>
-                <span className="login-brand-x">X</span>
-              </div>
-              <div className="login-tagline">Intelligence Redefined</div>
-            </div>
-          </div>
-
-          <div className="login-brand-divider" />
-
-          <h1 className="login-hero-heading">
-            Decisions, backed by <span>evidence.</span>
-          </h1>
-
-          <p className="login-hero-description">
-            Transform complex business data into meaningful insights.
-            Understand performance, discover opportunities and make
-            smarter decisions with VentureX.
-          </p>
-
-          <div className="login-features">
-            <div className="login-feature">
-              <div className="login-feature-icon">◈</div>
-              <span>Understand</span>
-            </div>
-            <div className="login-feature">
-              <div className="login-feature-icon">⌁</div>
-              <span>Discover</span>
-            </div>
-            <div className="login-feature">
-              <div className="login-feature-icon">↗</div>
-              <span>Decide</span>
-            </div>
-          </div>
-        </section>
+        <AuthBrandPanel />
 
         {/* Sign-in section */}
         <section className="login-wrapper">
@@ -140,6 +88,11 @@ export default function LoginPage() {
             </p>
 
             <form className="login-form" onSubmit={submit} noValidate>
+              {notice && (
+                <p role="status" className="login-notice">
+                  {notice}
+                </p>
+              )}
               <div className="login-form-group">
                 <label htmlFor="login-username">Username</label>
                 <div className="login-input-wrap">
@@ -202,6 +155,10 @@ export default function LoginPage() {
                 )}
               </button>
             </form>
+
+            <p className="login-switch">
+              New to VentureX? <Link to="/signup">Create an account</Link>
+            </p>
 
             <div className="login-footer">
               Powered by <span>VENTUREX</span>

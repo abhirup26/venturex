@@ -71,6 +71,7 @@ const AuditLogsPage = lazy(() => import("@/pages/AuditLogsPage"));
 const BackupManagementPage = lazy(() => import("@/pages/BackupManagementPage"));
 const UserManagementPage = lazy(() => import("@/pages/UserManagementPage"));
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
+const SignupPage = lazy(() => import("@/pages/SignupPage"));
 const NotFoundPage = lazy(() =>
   import("@/pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage }))
 );
@@ -131,6 +132,7 @@ function RequirePageAccess({ children }: { children: ReactNode }) {
 
 const router = createBrowserRouter([
   { path: "/login", element: page(<LoginPage />) },
+  { path: "/signup", element: page(<SignupPage />) },
   {
     path: "/access-denied",
     element: (
