@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { Bell, ChevronDown, Menu } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Bell, ChevronDown, LogOut, Menu } from "lucide-react";
 
 import { FilterBar } from "@/components/filters/FilterBar";
 import { useClickOutside } from "@/hooks/useClickOutside";
@@ -35,7 +35,8 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
   const showFilters = FILTER_ROUTES.includes(pathname);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const displayName = user?.username ?? "Analyst";
   const initials = displayName.slice(0, 2).toUpperCase();
   const roleLabel = user?.role ? user.role.replace(/_/g, " ") : "Demo workspace";
@@ -44,6 +45,11 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
 
   useClickOutside(notificationsRef, () => setNotificationsOpen(false), notificationsOpen);
   useClickOutside(profileRef, () => setProfileOpen(false), profileOpen);
+
+  async function handleSignOut() {
+    await signOut();
+    navigate("/login", { replace: true });
+  }
 
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-[color:var(--vx-surface)]/95 backdrop-blur">
@@ -114,6 +120,17 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
             </button>
             {profileOpen && <ProfilePopover onClose={() => setProfileOpen(false)} />}
           </div>
+
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="btn-quiet px-2 text-slate-600 hover:text-red-600 dark:text-slate-300 dark:hover:text-red-400"
+            aria-label="Sign out"
+            title="Sign out"
+          >
+            <LogOut size={17} />
+            <span className="hidden text-xs font-medium xl:inline">Sign out</span>
+          </button>
         </div>
       </div>
 
