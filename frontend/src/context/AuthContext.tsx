@@ -4,7 +4,14 @@ import type { ReactNode } from "react";
 import { AuthContext, type AuthContextValue } from "@/context/auth-context";
 
 import type { UserItem } from "@/types/auth";
-import { clearSession, loadUser, saveUser } from "@/services/auth";
+import {
+  clearSession,
+  clearSignedOutMark,
+  loadUser,
+  markSignedOut,
+  saveUser,
+  signedOutRecently,
+} from "@/services/auth";
 import { http } from "@/services/api";
 import {
   canDeleteProductCosts,
@@ -41,6 +48,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           | undefined;
         if (cancelled || !payload) return;
         if (payload.user) {
+          if (signedOutRecently()) {
+            // This tab signed out, but the cookie is still valid because the
+            // server did not get the end-session request yet. Keep the tab
+            // signed out and revoke the cookie instead of signing back in.
+            clearSession();
+            setUser(null);
+            void http.post("/auth/logout").catch(() => undefined);
+            return;
+          }
           const merged: UserItem = {
             ...payload.user,
             permissions: payload.permissions ?? payload.user.permissions,
@@ -49,6 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           saveUser(merged);
           setUser(merged);
         } else if (payload.user === null) {
+          clearSignedOutMark();
           clearSession();
           setUser(null);
         }
@@ -80,19 +97,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = useCallback((nextUser: UserItem) => {
+    clearSignedOutMark();
     saveUser(nextUser);
     setUser(nextUser);
   }, []);
 
   const signOut = useCallback(async () => {
-    try {
-      await http.post("/auth/logout");
-    } catch {
-      // The local session still has to be cleared when the server session ended.
-    } finally {
-      clearSession();
-      setUser(null);
-    }
+    // Sign out locally first. A sleeping trial server can take a minute to
+    // wake, and the user must not wait on it to leave the workspace.
+    clearSession();
+    markSignedOut();
+    setUser(null);
+    // Revoke the server session in the background. The answer clears the
+    // HttpOnly cookie; clear the mark only when that answer arrives.
+    void http.post("/auth/logout").then(
+      () => clearSignedOutMark(),
+      () => undefined
+    );
   }, []);
 
   const value = useMemo<AuthContextValue>(() => {

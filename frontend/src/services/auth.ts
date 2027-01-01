@@ -10,6 +10,11 @@ import type { UserItem } from "@/types/auth";
 
 const USER_STORAGE_KEY = "venturex_user";
 const TOKEN_STORAGE_KEY = "venturex_token";
+const SIGNED_OUT_KEY = "venturex_signed_out";
+// The trial server can need up to a minute to wake. A sign-out that could not
+// reach it leaves a live cookie behind for that time. The mark keeps this tab
+// signed out while that cookie may still exist.
+const SIGNED_OUT_WINDOW_MS = 120000;
 
 /** Read the cached display user. Returns null when nothing is cached. */
 export function loadUser(): UserItem | null {
@@ -41,5 +46,39 @@ export function clearSession(): void {
     window.localStorage.removeItem(TOKEN_STORAGE_KEY);
   } catch {
     // Nothing to clean up when storage is unavailable.
+  }
+}
+
+/** Record that this tab signed out, so a leftover cookie cannot sign it back in. */
+export function markSignedOut(): void {
+  try {
+    window.sessionStorage.setItem(SIGNED_OUT_KEY, String(Date.now()));
+  } catch {
+    // Storage can be disabled; sign-out still clears the local user.
+  }
+}
+
+/** Clear the sign-out mark after a successful sign-in or a confirmed sign-out. */
+export function clearSignedOutMark(): void {
+  try {
+    window.sessionStorage.removeItem(SIGNED_OUT_KEY);
+  } catch {
+    // Nothing to clean up when storage is unavailable.
+  }
+}
+
+/** True when this tab signed out within the last two minutes. */
+export function signedOutRecently(): boolean {
+  try {
+    const raw = window.sessionStorage.getItem(SIGNED_OUT_KEY);
+    if (!raw) return false;
+    const at = Number(raw);
+    if (!Number.isFinite(at) || Date.now() - at > SIGNED_OUT_WINDOW_MS) {
+      window.sessionStorage.removeItem(SIGNED_OUT_KEY);
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
   }
 }
