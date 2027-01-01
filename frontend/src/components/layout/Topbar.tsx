@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Bell, ChevronDown, LogOut, Menu } from "lucide-react";
 
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { FilterBar } from "@/components/filters/FilterBar";
 import { useClickOutside } from "@/hooks/useClickOutside";
 import { titleForPath } from "@/lib/navigation";
@@ -35,6 +36,8 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
   const showFilters = FILTER_ROUTES.includes(pathname);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const displayName = user?.username ?? "Analyst";
@@ -47,11 +50,18 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
   useClickOutside(profileRef, () => setProfileOpen(false), profileOpen);
 
   async function handleSignOut() {
-    await signOut();
-    navigate("/login", { replace: true });
+    setSigningOut(true);
+    try {
+      await signOut();
+      navigate("/login", { replace: true });
+    } finally {
+      setSigningOut(false);
+      setSignOutOpen(false);
+    }
   }
 
   return (
+    <>
     <header className="sticky top-0 z-20 border-b border-line bg-[color:var(--vx-surface)]/95 backdrop-blur">
       <div className="relative flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6 lg:px-8">
         <button
@@ -123,7 +133,11 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
 
           <button
             type="button"
-            onClick={handleSignOut}
+            onClick={() => {
+              setProfileOpen(false);
+              setNotificationsOpen(false);
+              setSignOutOpen(true);
+            }}
             className="btn-quiet px-2 text-slate-600 hover:text-red-600 dark:text-slate-300 dark:hover:text-red-400"
             aria-label="Sign out"
             title="Sign out"
@@ -140,5 +154,18 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
         </div>
       )}
     </header>
+    {/* Outside the header: the header backdrop-blur would otherwise confine this fixed overlay. */}
+    <ConfirmDialog
+      open={signOutOpen}
+      title="Sign out?"
+      message="You will need to sign in again to use VentureX."
+      confirmLabel="Sign out"
+      cancelLabel="Cancel"
+      tone="danger"
+      loading={signingOut}
+      onConfirm={handleSignOut}
+      onCancel={() => setSignOutOpen(false)}
+    />
+    </>
   );
 }

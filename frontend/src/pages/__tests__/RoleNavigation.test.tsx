@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -12,6 +12,8 @@ vi.mock("@/services/api", () => ({
     error instanceof Error ? error.message : "Unexpected error.",
 }));
 
+import { Topbar } from "@/components/layout/Topbar";
+import { http } from "@/services/api";
 import { AuthProvider } from "@/context/AuthContext";
 import { useAuth } from "@/context/auth-context";
 import { FilterProvider } from "@/context/FilterContext";
@@ -201,6 +203,46 @@ describe("direct URL access per role", () => {
     renderApp("/users");
 
     expect(await screen.findByText("Login screen")).toBeTruthy();
+  });
+
+  it("asks for confirmation before signing out from the top bar", async () => {
+    loginAs("admin");
+    vi.mocked(http.post).mockResolvedValue({ data: { success: true } });
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <ToastProvider>
+          <FilterProvider>
+            <AuthProvider>
+              <Routes>
+                <Route path="/" element={<Topbar onOpenMenu={() => undefined} />} />
+                <Route path="/login" element={<div>Login screen</div>} />
+              </Routes>
+            </AuthProvider>
+          </FilterProvider>
+        </ToastProvider>
+      </MemoryRouter>
+    );
+
+    // The first click only opens the confirm dialog.
+    fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Sign out?")).toBeTruthy();
+    expect(http.post).not.toHaveBeenCalled();
+    expect(screen.queryByText("Login screen")).toBeNull();
+
+    // Cancel keeps the user on the page.
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(http.post).not.toHaveBeenCalled();
+    expect(screen.queryByText("Login screen")).toBeNull();
+
+    // Confirm signs out and opens the login page.
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    const confirm = await screen.findByRole("dialog");
+    fireEvent.click(within(confirm).getByRole("button", { name: "Sign out" }));
+    expect(await screen.findByText("Login screen")).toBeTruthy();
+    expect(http.post).toHaveBeenCalledWith("/auth/logout");
   });
 
   it("renders the access-denied page with a way back to the overview", async () => {
