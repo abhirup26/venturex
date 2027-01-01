@@ -543,7 +543,12 @@
   overflow: hidden;
   color: #eef5ff;
   background: radial-gradient(circle at 50% 45%, #143459, #040c1a 70%) fixed;
-  transition: opacity 400ms ease;
+  /* The whole scene fades out in the leaving stage before it unmounts. */
+  transition: opacity 700ms ease;
+}
+
+.login-intro.is-leaving {
+  opacity: 0;
 }
 
 .login-intro-canvas {

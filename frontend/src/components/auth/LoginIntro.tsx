@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+// The brand animates in at 1 s and is fully formed at about 1.9 s. It then
+// holds for over a second before the exit fade. All canvas motion (camera,
+// bars, line chart) finishes by 3 s, so the exit starts only after it settles.
 const BRAND_DELAY_MS = 1000;
-const LEAVE_DELAY_MS = 2250;
-const INTRO_DURATION_MS = 2700;
+const LEAVE_DELAY_MS = 3200;
+// Matches the 700 ms fade-out in .login-intro.is-leaving.
+const INTRO_DURATION_MS = 3950;
 
 type Vec3 = { x: number; y: number; z: number };
 type Stage = "idle" | "named" | "leaving";
