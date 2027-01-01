@@ -1,10 +1,9 @@
 import { useCallback, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { ChartNoAxesCombined, Loader2, LogIn, ShieldCheck } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 import { errorMessage, postJson } from "@/services/api";
 import { useAuth } from "@/context/auth-context";
-import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
 import { LoginIntro } from "@/components/auth/LoginIntro";
 import { consumeStartupLoginSkip, shouldShowIntro } from "@/lib/intro";
 import type { UserItem } from "@/types/auth";
@@ -19,6 +18,7 @@ export default function LoginPage() {
   const { user, signIn } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   // Play the intro before the sign-in form on every visit. The app-open intro
@@ -63,126 +63,152 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="page-enter relative flex min-h-screen bg-canvas dark:bg-canvas-dark">
-      {/* Decorative brand panel: hidden on small screens so login stays simple. */}
-      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-[#101827] p-12 text-white lg:flex">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-40"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.38), transparent 48%), radial-gradient(circle at 85% 88%, rgba(165, 180, 252, 0.16), transparent 42%)",
-          }}
-        />
-        <div className="relative flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6366f1] text-white shadow-lg shadow-indigo-950/40">
-            <ChartNoAxesCombined size={21} strokeWidth={2.2} />
-          </span>
-          <span className="text-lg font-semibold tracking-tight">VentureX</span>
-        </div>
-
-        <div className="relative max-w-md">
-          <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[#a5b4fc]">
-            Business Growth &amp; Market Intelligence
-          </p>
-          <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight">
-            Decisions, backed by evidence.
-          </h1>
-          <p className="mt-4 text-sm leading-relaxed text-slate-300">
-            Revenue, customers and forecast intelligence in one workspace. Sign in to
-            open your dashboards.
-          </p>
-        </div>
-
-        <div className="relative flex items-center gap-2 text-xs text-slate-400">
-          <ShieldCheck size={15} className="text-blue-400" />
-          <span>Sessions are encrypted and protected by CSRF and rate limiting.</span>
-        </div>
+    <div className="login-page">
+      <div className="login-bg" aria-hidden="true">
+        <div className="login-grid" />
+        <div className="login-glow login-glow-one" />
+        <div className="login-glow login-glow-two" />
       </div>
 
-      {/* Form column */}
-      <div className="flex w-full items-center justify-center px-4 py-10 sm:px-12 lg:w-1/2">
-        <div className="w-full max-w-md">
-          <div className="mb-8 flex items-center justify-between">
-            <div className="flex items-center gap-3 lg:hidden">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600 text-white">
-                <ChartNoAxesCombined size={20} strokeWidth={2.2} />
-              </span>
-              <span className="text-lg font-semibold tracking-tight text-ink-900 dark:text-ink-50">
-                VentureX
-              </span>
+      <main className="login-layout">
+        {/* Brand section */}
+        <section className="login-brand">
+          <div className="login-brand-top">
+            <div className="login-logo-icon">
+              <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <path d="M5 32V23H11V32H5Z" fill="#42A5FF" />
+                <path d="M16 32V15H22V32H16Z" fill="#39C7FF" />
+                <path d="M27 32V7H33V32H27Z" fill="#5BE8F5" />
+                <path
+                  d="M5 18L14 12L21 16L34 5"
+                  stroke="white"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="34" cy="5" r="2.3" fill="white" />
+              </svg>
             </div>
-            <div className="ml-auto lg:ml-0">
-              <ThemeSwitcher />
+
+            <div>
+              <div className="login-brand-name">
+                <span className="login-brand-venture">VENTURE</span>
+                <span className="login-brand-x">X</span>
+              </div>
+              <div className="login-tagline">Intelligence Redefined</div>
             </div>
           </div>
 
-          <div className="card p-7 sm:p-8">
-            <h2 className="text-2xl font-semibold tracking-tight text-ink-900 dark:text-ink-50">
-              Sign in
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-              Use your VentureX workspace account to open the dashboards.
+          <div className="login-brand-divider" />
+
+          <h1 className="login-hero-heading">
+            Decisions, backed by <span>evidence.</span>
+          </h1>
+
+          <p className="login-hero-description">
+            Transform complex business data into meaningful insights.
+            Understand performance, discover opportunities and make
+            smarter decisions with VentureX.
+          </p>
+
+          <div className="login-features">
+            <div className="login-feature">
+              <div className="login-feature-icon">◈</div>
+              <span>Understand</span>
+            </div>
+            <div className="login-feature">
+              <div className="login-feature-icon">⌁</div>
+              <span>Discover</span>
+            </div>
+            <div className="login-feature">
+              <div className="login-feature-icon">↗</div>
+              <span>Decide</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Sign-in section */}
+        <section className="login-wrapper">
+          <div className="login-card">
+            <div className="login-label">WELCOME BACK</div>
+
+            <h2 className="login-title">Sign in to VentureX</h2>
+
+            <p className="login-subtitle">
+              Access your intelligence dashboard and continue
+              making informed business decisions.
             </p>
 
-            <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
-              <div>
-                <label htmlFor="login-username" className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                  Username
-                </label>
-                <input
-                  id="login-username"
-                  name="username"
-                  autoComplete="username"
-                  className="input-field mt-1.5"
-                  value={username}
-                  onChange={(event) => setUsername(event.target.value)}
-                  aria-label="Username"
-                  placeholder="Username"
-                />
+            <form className="login-form" onSubmit={submit} noValidate>
+              <div className="login-form-group">
+                <label htmlFor="login-username">Username</label>
+                <div className="login-input-wrap">
+                  <input
+                    id="login-username"
+                    name="username"
+                    type="text"
+                    autoComplete="username"
+                    placeholder="Enter your username"
+                    value={username}
+                    onChange={(event) => setUsername(event.target.value)}
+                  />
+                </div>
               </div>
-              <div>
-                <label htmlFor="login-password" className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                  Password
-                </label>
-                <input
-                  id="login-password"
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  className="input-field mt-1.5"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  aria-label="Password"
-                  placeholder="Password"
-                />
+
+              <div className="login-form-group">
+                <label htmlFor="login-password">Password</label>
+                <div className="login-input-wrap">
+                  <input
+                    id="login-password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    className="login-password-input"
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                  <button
+                    className="login-toggle-password"
+                    type="button"
+                    onClick={() => setShowPassword((value) => !value)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
               </div>
 
               {error && (
-                <p
-                  role="alert"
-                  className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300"
-                >
+                <p role="alert" className="login-error">
                   {error}
                 </p>
               )}
 
               <button
-                className="btn-primary w-full disabled:opacity-60"
                 type="submit"
+                className="login-button"
                 disabled={submitting}
               >
-                {submitting ? <Loader2 size={15} className="animate-spin" /> : <LogIn size={15} />}
-                {submitting ? "Signing in…" : "Sign in"}
+                {submitting ? (
+                  <>
+                    <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+                    Signing in…
+                  </>
+                ) : (
+                  <>
+                    Sign in <span aria-hidden="true">→</span>
+                  </>
+                )}
               </button>
             </form>
-          </div>
 
-          <p className="mt-5 text-center text-2xs leading-relaxed text-slate-400 dark:text-slate-500">
-            Account login is enforced by the VentureX backend.
-          </p>
-        </div>
-      </div>
+            <div className="login-footer">
+              Powered by <span>VENTUREX</span>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
   );
 }
