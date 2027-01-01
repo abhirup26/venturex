@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 
 import { errorMessage, postJson } from "@/services/api";
-import { useAuth } from "@/context/auth-context";
 import { AuthBrandPanel } from "@/components/auth/AuthBrandPanel";
 
 type PublicRole = "viewer" | "analyst";
@@ -14,38 +13,26 @@ interface RegisterResponse {
   role: string;
 }
 
-const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const USERNAME_PATTERN = /^[A-Za-z0-9_.-]+$/;
 
 export default function SignupPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
   const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<PublicRole>("analyst");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  if (user) {
-    return <Navigate to="/" replace />;
-  }
-
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     const name = username.trim();
-    const mail = email.trim();
-    if (!name || !mail || !password) {
-      setError("Enter a username, an email address and a password.");
+    if (!name || !password) {
+      setError("Enter a username and a password.");
       return;
     }
-    if (name.length < 3 || !USERNAME_PATTERN.test(name)) {
+    if (name.length < 3 || name.length > 50 || !USERNAME_PATTERN.test(name)) {
       setError("Use 3 to 50 letters, numbers, dots, dashes or underscores for the username.");
-      return;
-    }
-    if (!EMAIL_PATTERN.test(mail)) {
-      setError("Enter a valid email address.");
       return;
     }
     if (password.length < 8) {
@@ -63,7 +50,6 @@ export default function SignupPage() {
       // rejects any other role even if this check is bypassed.
       await postJson<RegisterResponse>("/auth/register", {
         username: name,
-        email: mail,
         password,
         role,
       });
@@ -96,8 +82,8 @@ export default function SignupPage() {
             <h2 className="login-title">Create your VentureX account</h2>
 
             <p className="login-subtitle">
-              Pick a role, set your details and open your intelligence
-              dashboard.
+              Pick a role, choose a username and a password, and open your
+              intelligence dashboard.
             </p>
 
             <form className="login-form" onSubmit={submit} noValidate>
@@ -112,21 +98,6 @@ export default function SignupPage() {
                     placeholder="Enter a username"
                     value={username}
                     onChange={(event) => setUsername(event.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div className="login-form-group">
-                <label htmlFor="signup-email">Email address</label>
-                <div className="login-input-wrap">
-                  <input
-                    id="signup-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="Enter your email address"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
                   />
                 </div>
               </div>

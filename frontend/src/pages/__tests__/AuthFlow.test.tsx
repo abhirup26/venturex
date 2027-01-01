@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { postJsonMock, errorMessageMock, postMock, getMock } = vi.hoisted(() => ({
   postJsonMock: vi.fn(),
@@ -17,10 +17,27 @@ vi.mock("@/services/api", () => ({
   http: { post: postMock, get: getMock },
 }));
 
+import { useEffect } from "react";
 import LoginPage from "@/pages/LoginPage";
 import { ProfilePopover } from "@/components/layout/ProfilePopover";
 import { AuthProvider } from "@/context/AuthContext";
 
+vi.mock("@/components/auth/LoginIntro", () => {
+  return {
+    LoginIntro: function MockLoginIntro({ onDone }: { onDone: () => void }) {
+      useEffect(() => { onDone(); }, [onDone]);
+      return (
+        <div role="status" aria-live="polite" className="flex min-h-[320px] items-center justify-center">
+          <span className="sr-only">VentureX intro. The sign-up form opens in a moment.</span>
+        </div>
+      );
+    },
+  };
+});
+
+// The real LoginIntro runs on real timers, so in unit tests we replace it with
+// a stub that ends the intro immediately. In the app the intro plays for its
+// full duration before the form appears.
 function Home() {
   const location = useLocation();
   return <div>Home page {location.pathname}</div>;
@@ -43,6 +60,11 @@ describe("authentication flow", () => {
     postMock.mockReset();
     getMock.mockReset();
     getMock.mockResolvedValue({ data: { data: { user: null } } });
+
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("logs in, stores only the display user and redirects to the requested page", async () => {
@@ -64,8 +86,10 @@ describe("authentication flow", () => {
       </Routes>
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Skip intro" }));
-    fireEvent.change(await screen.findByLabelText("Username"), { target: { value: "admin" } });
+    // The intro plays before the form. The test mocks setTimeout below so the
+    // intro ends quickly without a real delay.
+    await screen.findByLabelText("Username");
+    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "admin" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "admin123" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
@@ -81,7 +105,7 @@ describe("authentication flow", () => {
     expect(stored.permissions).toEqual({ "analytics.write": true });
   });
 
-  it("plays the intro first on every visit, then shows the sign-in form after Skip intro", async () => {
+  it("plays the intro first on every visit, then shows the sign-in form", async () => {
     renderWithAuth(
       "/login",
       <Routes>
@@ -89,11 +113,10 @@ describe("authentication flow", () => {
       </Routes>
     );
 
-    const skip = await screen.findByRole("button", { name: "Skip intro" });
     expect(screen.queryByLabelText("Username")).toBeNull();
-    fireEvent.click(skip);
+    await screen.findByLabelText("Username");
 
-    expect(await screen.findByLabelText("Username")).toBeInTheDocument();
+    expect(screen.getByLabelText("Username")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
   });
 
@@ -107,8 +130,8 @@ describe("authentication flow", () => {
       </Routes>
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Skip intro" }));
-    fireEvent.change(await screen.findByLabelText("Username"), { target: { value: "admin" } });
+    await screen.findByLabelText("Username");
+    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "admin" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "wrong" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // The brand animates in at 1 s and is fully formed at about 1.9 s. It then
 // holds for over a second before the exit fade. All canvas motion (camera,
@@ -266,18 +266,12 @@ interface LoginIntroProps {
 /**
  * Cinematic intro shown before the sign-in form on every visit. It uses a local
  * canvas animation, so it needs no network access and fits the app
- * Content-Security-Policy. "Skip intro" reveals the form at once.
+ * Content-Security-Policy.
  */
 export function LoginIntro({ onDone }: LoginIntroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const timers = useRef<number[]>([]);
   const [stage, setStage] = useState<Stage>("idle");
-
-  const skip = useCallback(() => {
-    timers.current.forEach((timer) => window.clearTimeout(timer));
-    timers.current = [];
-    onDone();
-  }, [onDone]);
 
   useEffect(() => {
     timers.current.push(
@@ -338,12 +332,7 @@ export function LoginIntro({ onDone }: LoginIntroProps) {
       <div className="login-intro-brand" aria-hidden="true">
         VENTUREX
       </div>
-      <p className="sr-only">VentureX intro. The sign-in form opens in a moment.</p>
-      {stage !== "leaving" && (
-        <button type="button" className="login-intro-skip" onClick={skip}>
-          Skip intro
-        </button>
-      )}
+      <p className="sr-only">VentureX intro. The sign-up form opens in a moment.</p>
     </div>
   );
 }

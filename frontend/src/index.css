@@ -357,22 +357,23 @@
 
   /* ---------- navigation (dark sidebar in both themes) ---------- */
   .sidebar-link {
-    @apply flex items-center gap-3 rounded-[10px] px-3 py-2 text-[13px] font-medium transition-colors duration-150;
+    @apply flex items-center gap-3 rounded-[10px] px-3 py-2 text-[13px] font-medium transition-colors duration-200;
     color: #94a3b8;
+    cursor: pointer;
   }
 
   .sidebar-link:hover {
-    background-color: rgba(255, 255, 255, 0.06);
-    color: #f1f5f9;
+    background-color: rgba(59, 91, 219, 0.35);
+    color: #ffffff;
   }
 
   .sidebar-link-active {
-    background-color: rgba(99, 102, 241, 0.22);
+    background-color: #2f52d6;
     color: #ffffff;
   }
 
   .sidebar-link-active:hover {
-    background-color: rgba(99, 102, 241, 0.28);
+    background-color: #2f52d6;
     color: #ffffff;
   }
 

@@ -8,7 +8,7 @@ token as ``Authorization: Bearer <token>``.
 """
 
 import logging
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
@@ -29,8 +29,10 @@ PUBLIC_ROLES = ("viewer", "analyst")
 
 class RegisterRequest(BaseModel):
     username: str = Field(..., min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_.-]+$")
-    email: str = Field(
-        ...,
+    # Public sign-up needs only a username and a password. Email stays optional
+    # for API clients and admin user creation.
+    email: Optional[str] = Field(
+        default=None,
         min_length=5,
         max_length=120,
         pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
@@ -40,6 +42,12 @@ class RegisterRequest(BaseModel):
 
 
 class CreateUserRequest(RegisterRequest):
+    email: str = Field(
+        ...,
+        min_length=5,
+        max_length=120,
+        pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+    )
     role: str = Field(..., pattern="^(super_admin|admin|business_manager|analyst|viewer)$")
 
 
@@ -124,7 +132,8 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
             code="forbidden",
             status_code=403,
         )
-    user = auth_service.create_user(db, payload.username, payload.email, payload.password, payload.role)
+    email = (payload.email or "").strip() or f"{payload.username}@venturex.local"
+    user = auth_service.create_user(db, payload.username, email, payload.password, payload.role)
     audit_service.log_action(db, "register", user.id, "user", str(user.id), ip_address=_ip(request))
     return envelope({"id": user.id, "username": user.username, "role": user.role}, meta={"authenticated": False})
 
