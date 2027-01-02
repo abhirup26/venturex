@@ -13,7 +13,7 @@ import { ChartTooltip } from "@/components/charts/ChartTooltip";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { CityRow } from "@/types/api";
 import { formatINR, formatINRShort } from "@/utils/format";
-import { useChartTheme } from "@/components/charts/chartTheme";
+import { CHART_ANIMATION, useChartTheme } from "@/components/charts/chartTheme";
 
 interface CityRevenueChartProps {
   cities: CityRow[];
@@ -93,6 +93,7 @@ export function CityRevenueChart({
                 fill="#2563eb"
                 radius={[0, 4, 4, 0]}
                 maxBarSize={18}
+                {...CHART_ANIMATION}
               />
             </BarChart>
           </ResponsiveContainer>

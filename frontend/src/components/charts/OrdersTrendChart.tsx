@@ -13,7 +13,7 @@ import { ChartTooltip } from "@/components/charts/ChartTooltip";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { TrendPoint } from "@/types/api";
 import { formatMonth, formatNumber, incompleteMonthNote } from "@/utils/format";
-import { useChartTheme } from "@/components/charts/chartTheme";
+import { CHART_ANIMATION, useChartTheme } from "@/components/charts/chartTheme";
 
 interface OrdersTrendChartProps {
   points: TrendPoint[];
@@ -63,6 +63,7 @@ export function OrdersTrendChart({
                 tick={{ fontSize: 11, fill: chartTheme.axis }}
                 interval="preserveStartEnd"
                 minTickGap={12}
+                tickMargin={6}
               />
               <YAxis
                 tickLine={false}
@@ -81,6 +82,7 @@ export function OrdersTrendChart({
                 fill="#3b82f6"
                 radius={[4, 4, 0, 0]}
                 maxBarSize={28}
+                {...CHART_ANIMATION}
               />
             </BarChart>
           </ResponsiveContainer>

@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
+import { useSectionReveal } from "@/hooks/useSectionReveal";
 
 const COLLAPSED_KEY = "venturex_sidebar_collapsed";
 
@@ -18,6 +19,9 @@ export function Layout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const { pathname } = useLocation();
+  const pageRef = useRef<HTMLDivElement | null>(null);
+
+  useSectionReveal(pageRef, pathname);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -67,7 +71,7 @@ export function Layout() {
       <div className={`flex min-h-screen flex-col transition-[padding] duration-200 ${asideWidth}`}>
         <Topbar onOpenMenu={() => setMobileOpen(true)} collapsed={collapsed} />
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <div key={pathname} className="page-enter">
+          <div key={pathname} ref={pageRef} className="page-enter">
             <Outlet />
           </div>
         </main>

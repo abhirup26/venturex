@@ -14,7 +14,7 @@ import { ChartTooltip } from "@/components/charts/ChartTooltip";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { ProfitabilityMonth } from "@/types/api";
 import { formatINR, formatINRShort, formatMonth } from "@/utils/format";
-import { useChartTheme } from "@/components/charts/chartTheme";
+import { CHART_ANIMATION, useChartTheme } from "@/components/charts/chartTheme";
 
 interface RevenueProfitChartProps {
   months: ProfitabilityMonth[];
@@ -89,6 +89,7 @@ export function RevenueProfitChart({
                 fill="#bfdbfe"
                 radius={[4, 4, 0, 0]}
                 maxBarSize={26}
+                {...CHART_ANIMATION}
               />
               <Line
                 type="monotone"
@@ -97,7 +98,8 @@ export function RevenueProfitChart({
                 stroke="#0f766e"
                 strokeWidth={2}
                 dot={false}
-                activeDot={{ r: 4, strokeWidth: 2, stroke: "#ffffff" }}
+                activeDot={{ r: 4.5, strokeWidth: 2, stroke: "#ffffff" }}
+                {...CHART_ANIMATION}
               />
             </ComposedChart>
           </ResponsiveContainer>

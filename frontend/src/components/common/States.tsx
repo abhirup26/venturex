@@ -3,7 +3,7 @@ import { AlertTriangle, Inbox, RefreshCw } from "lucide-react";
 
 export function ChartSkeleton({ height = 260 }: { height?: number }) {
   return (
-    <div className="flex items-end gap-2.5 px-1" style={{ height }} aria-hidden="true">
+    <div className="chart-skeleton flex items-end gap-2.5 px-1" style={{ height }} aria-hidden="true">
       {[38, 62, 45, 74, 56, 82, 64, 90, 58, 70].map((value, index) => (
         <div
           key={index}

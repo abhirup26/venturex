@@ -8,22 +8,30 @@ function motionAllowed(): boolean {
 }
 
 /**
- * Smoothly counts a numeric value from the previous value to the new one.
+ * Smoothly counts a numeric value when it changes. The first value is shown
+ * immediately so a page load does not animate every number from zero.
  * Falls back to the final value when motion is reduced, during tests or when
  * the browser cannot animate.
  */
-export function useAnimatedNumber(target: number | null, duration = 550): number | null {
+export function useAnimatedNumber(target: number | null, duration = 450): number | null {
   const [value, setValue] = useState<number | null>(target);
-  const previousRef = useRef(0);
+  const previousRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (target === null || !Number.isFinite(target) || !motionAllowed()) {
+      previousRef.current = target;
       setValue(target);
-      previousRef.current = target ?? 0;
       return;
     }
 
-    const from = previousRef.current;
+    const previous = previousRef.current;
+    if (previous === null || previous === target) {
+      previousRef.current = target;
+      setValue(target);
+      return;
+    }
+
+    const from = previous;
     const startedAt = performance.now();
     let frame = 0;
     setValue(from);

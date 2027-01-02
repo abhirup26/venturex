@@ -42,6 +42,16 @@ export function GlobalSearch() {
 
   useClickOutside(containerRef, () => setOpen(false), open);
 
+  // Escape closes the results panel even after focus leaves the input.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
   const trimmed = query.trim();
 
   useEffect(() => {
@@ -91,7 +101,7 @@ export function GlobalSearch() {
   return (
     <div
       ref={containerRef}
-      className="relative order-last w-full transition-[width] duration-200 ease-out sm:order-none sm:w-56 sm:focus-within:w-80 lg:w-64 lg:focus-within:w-96"
+      className="relative order-last w-full transition-[width] duration-[220ms] ease-out sm:order-none sm:w-56 sm:focus-within:w-80 lg:w-64 lg:focus-within:w-96"
     >
       <Search
         size={15}
@@ -128,7 +138,7 @@ export function GlobalSearch() {
       )}
 
       {open && trimmed.length >= 2 && (
-        <div className="absolute left-0 top-full z-50 mt-2 w-full overflow-hidden rounded-xl border border-line bg-surface shadow-pop sm:left-auto sm:right-0 sm:w-[420px]">
+        <div className="vx-popover absolute left-0 top-full z-50 mt-2 w-full overflow-hidden rounded-xl border border-line bg-surface shadow-pop sm:left-auto sm:right-0 sm:w-[420px]">
           <div className="max-h-[65vh] overflow-y-auto">
             {loading && (
               <div className="flex items-center gap-2 px-4 py-5 text-xs text-slate-500 dark:text-slate-400">
@@ -163,7 +173,7 @@ export function GlobalSearch() {
                           <button
                             type="button"
                             onClick={() => goTo(result.route)}
-                            className="flex w-full items-start gap-2.5 px-4 py-2 text-left hover:bg-slate-50 dark:hover:bg-white/5"
+                            className="flex w-full items-start gap-2.5 px-4 py-2 text-left transition-colors duration-150 hover:bg-slate-50 dark:hover:bg-white/5"
                           >
                             <span
                               className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-2xs font-semibold ${KIND_ICONS[group.kind] ?? "bg-slate-100 text-slate-600 dark:bg-white/5 dark:text-slate-300"}`}

@@ -27,7 +27,10 @@ export function ChartCard({
   headerExtra,
 }: ChartCardProps) {
   return (
-    <section className={`card flex min-w-0 flex-col p-5 ${className}`}>
+    <section
+      aria-busy={loading || undefined}
+      className={`card flex min-w-0 flex-col p-5 ${className}`}
+    >
       <header className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="section-title truncate">{title}</h3>

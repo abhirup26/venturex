@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Bell, ChevronDown, LogOut, Menu } from "lucide-react";
 
@@ -49,6 +49,19 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
   useClickOutside(notificationsRef, () => setNotificationsOpen(false), notificationsOpen);
   useClickOutside(profileRef, () => setProfileOpen(false), profileOpen);
 
+  // Escape closes an open dropdown and returns focus to normal page flow.
+  useEffect(() => {
+    if (!notificationsOpen && !profileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setNotificationsOpen(false);
+        setProfileOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [notificationsOpen, profileOpen]);
+
   async function handleSignOut() {
     setSigningOut(true);
     try {
@@ -94,12 +107,12 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
                 setNotificationsOpen((open) => !open);
                 setProfileOpen(false);
               }}
-              className="btn-quiet relative px-2"
+              className="btn-quiet group relative px-2"
               aria-label="Notifications"
               aria-expanded={notificationsOpen}
             >
-              <Bell size={18} />
-              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#6366f1] ring-2 ring-[color:var(--vx-surface)]" />
+              <Bell size={18} className="transition-transform duration-200 group-hover:-rotate-6" />
+              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#6366f1] ring-2 ring-[color:var(--vx-surface)] transition-transform duration-200 group-hover:scale-125 group-active:scale-95" />
             </button>
             {notificationsOpen && <NotificationsPopover />}
           </div>
@@ -111,7 +124,7 @@ export function Topbar({ onOpenMenu, collapsed = false }: TopbarProps) {
                 setProfileOpen((open) => !open);
                 setNotificationsOpen(false);
               }}
-              className="flex items-center gap-2 rounded-[10px] border border-line bg-surface py-1 pl-1 pr-2 transition-colors hover:border-blue-300/70 hover:bg-slate-50 dark:hover:border-blue-500/40 dark:hover:bg-white/[0.04]"
+              className="flex items-center gap-2 rounded-[10px] border border-line bg-surface py-1 pl-1 pr-2 transition-[color,background-color,border-color,transform] duration-200 hover:border-blue-300/70 hover:bg-slate-50 active:scale-[0.98] dark:hover:border-blue-500/40 dark:hover:bg-white/[0.04]"
               aria-label="Open user menu"
               aria-expanded={profileOpen}
             >

@@ -18,6 +18,13 @@ export interface ChartTheme {
   palette: string[];
 }
 
+/** Shared motion settings for chart series: short, consistent and non-looping. */
+export const CHART_ANIMATION = {
+  isAnimationActive: true,
+  animationDuration: 450,
+  animationEasing: "ease-out" as const,
+};
+
 export function useChartTheme(): ChartTheme {
   // Fall back to the light palette when no provider is mounted (for example a
   // component rendered outside App in a test) so charts never crash.

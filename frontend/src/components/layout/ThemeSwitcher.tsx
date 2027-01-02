@@ -27,7 +27,7 @@ export function ThemeSwitcher({ className = "" }: { className?: string }) {
         aria-pressed={theme === "light"}
         aria-label="Use light theme"
         title="Light theme"
-        className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+        className={`flex h-7 w-7 items-center justify-center rounded-lg transition-[color,background-color,transform,box-shadow] duration-200 active:scale-95 ${
           theme === "light"
             ? "bg-blue-600 text-white shadow-sm"
             : "text-slate-500 hover:bg-slate-100 hover:text-ink-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-100"
@@ -41,7 +41,7 @@ export function ThemeSwitcher({ className = "" }: { className?: string }) {
         aria-pressed={theme === "dark"}
         aria-label="Use dark theme"
         title="Dark theme"
-        className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+        className={`flex h-7 w-7 items-center justify-center rounded-lg transition-[color,background-color,transform,box-shadow] duration-200 active:scale-95 ${
           theme === "dark"
             ? "bg-blue-600 text-white shadow-sm"
             : "text-slate-500 hover:bg-slate-100 hover:text-ink-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-100"

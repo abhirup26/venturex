@@ -13,7 +13,7 @@ import { ChartTooltip } from "@/components/charts/ChartTooltip";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { TrendPoint } from "@/types/api";
 import { formatINR, formatINRShort, formatMonth, incompleteMonthNote } from "@/utils/format";
-import { useChartTheme } from "@/components/charts/chartTheme";
+import { CHART_ANIMATION, useChartTheme } from "@/components/charts/chartTheme";
 
 interface RevenueTrendChartProps {
   points: TrendPoint[];
@@ -63,6 +63,7 @@ export function RevenueTrendChart({
                 tick={{ fontSize: 11, fill: chartTheme.axis }}
                 interval="preserveStartEnd"
                 minTickGap={12}
+                tickMargin={6}
               />
               <YAxis
                 tickLine={false}
@@ -82,7 +83,8 @@ export function RevenueTrendChart({
                 stroke="#2563eb"
                 strokeWidth={2}
                 dot={false}
-                activeDot={{ r: 4, strokeWidth: 2, stroke: "#ffffff" }}
+                activeDot={{ r: 4.5, strokeWidth: 2, stroke: "#ffffff" }}
+                {...CHART_ANIMATION}
               />
             </LineChart>
           </ResponsiveContainer>

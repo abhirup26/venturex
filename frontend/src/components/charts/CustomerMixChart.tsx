@@ -14,7 +14,7 @@ import { ChartTooltip } from "@/components/charts/ChartTooltip";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { CustomerSummary } from "@/types/api";
 import { formatNumber, formatPercent } from "@/utils/format";
-import { useChartTheme } from "@/components/charts/chartTheme";
+import { CHART_ANIMATION, useChartTheme } from "@/components/charts/chartTheme";
 
 interface CustomerMixChartProps {
   customers: CustomerSummary | null;
@@ -95,6 +95,7 @@ export function CustomerMixChart({
                 name="Customers"
                 radius={[0, 4, 4, 0]}
                 maxBarSize={26}
+                {...CHART_ANIMATION}
               >
                 {data.map((entry) => (
                   <Cell key={entry.name} fill={entry.color} />

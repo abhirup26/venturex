@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { NavLink } from "react-router-dom";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import { ChartNoAxesCombined, PanelLeftClose, X } from "lucide-react";
 
 import { NAV_ITEMS } from "@/lib/navigation";
@@ -11,8 +11,22 @@ interface SidebarProps {
   onToggleCollapse: () => void;
 }
 
+interface IndicatorState {
+  top: number;
+  height: number;
+  visible: boolean;
+}
+
 export function Sidebar({ open, onClose, collapsed, onToggleCollapse }: SidebarProps) {
   const asideRef = useRef<HTMLElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
+  const { pathname } = useLocation();
+  const [indicator, setIndicator] = useState<IndicatorState>({
+    top: 0,
+    height: 0,
+    visible: false,
+  });
 
   // iOS Safari ignores overflow:hidden on the page root, so block touch scrolling
   // on anything outside the drawer. Touches inside the drawer keep scrolling its
@@ -31,6 +45,67 @@ export function Sidebar({ open, onClose, collapsed, onToggleCollapse }: SidebarP
     document.addEventListener("touchmove", blockPageTouch, { passive: false });
     return () => document.removeEventListener("touchmove", blockPageTouch);
   }, [open]);
+
+  // Measure the active link so one indicator can slide between items instead of
+  // each item flashing its own marker.
+  const updateIndicator = useCallback(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const active = nav.querySelector<HTMLElement>('a[aria-current="page"]');
+    if (!active) {
+      setIndicator((current) =>
+        current.visible ? { ...current, visible: false } : current
+      );
+      return;
+    }
+    const navRect = nav.getBoundingClientRect();
+    const linkRect = active.getBoundingClientRect();
+    setIndicator({
+      top: linkRect.top - navRect.top + 7,
+      height: Math.max(12, linkRect.height - 14),
+      visible: true,
+    });
+  }, []);
+
+  // Bring a newly selected item into view inside the sidebar's own scroller.
+  const scrollActiveIntoView = useCallback(() => {
+    const container = scrollRef.current;
+    const active = navRef.current?.querySelector<HTMLElement>('a[aria-current="page"]');
+    if (!container || !active) return;
+    const box = container.getBoundingClientRect();
+    const link = active.getBoundingClientRect();
+    const pad = 12;
+    if (link.top < box.top + pad || link.bottom > box.bottom - pad) {
+      const target =
+        container.scrollTop + (link.top - box.top) - (box.height - link.height) / 2;
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) {
+        container.scrollTop = target;
+      } else {
+        container.scrollTo({ top: target, behavior: "smooth" });
+      }
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    updateIndicator();
+    scrollActiveIntoView();
+  }, [pathname, collapsed, open, updateIndicator, scrollActiveIntoView]);
+
+  // Keep the indicator aligned when the drawer is resized or fonts finish loading.
+  useEffect(() => {
+    const handleResize = () => updateIndicator();
+    window.addEventListener("resize", handleResize);
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && navRef.current) {
+      observer = new ResizeObserver(handleResize);
+      observer.observe(navRef.current);
+    }
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      observer?.disconnect();
+    };
+  }, [updateIndicator]);
 
   // On desktop the sidebar is always visible; the collapse state only changes
   // the width. The mobile drawer follows the `open` prop.
@@ -91,13 +166,26 @@ export function Sidebar({ open, onClose, collapsed, onToggleCollapse }: SidebarP
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
+        <div
+          ref={scrollRef}
+          className="sidebar-scroll flex-1 overflow-y-auto overscroll-contain px-3 pb-4"
+        >
           {!collapsed && (
             <p className="px-3 pb-2 pt-1 text-2xs font-semibold uppercase tracking-[0.14em] text-slate-500">
               Workspace
             </p>
           )}
-          <nav aria-label="Menu">
+          <nav ref={navRef} aria-label="Menu" className="relative">
+            <span
+              aria-hidden="true"
+              className={`sidebar-indicator ${
+                indicator.visible ? "sidebar-indicator-visible" : ""
+              }`}
+              style={{
+                transform: `translateY(${indicator.top}px)`,
+                height: `${indicator.height}px`,
+              }}
+            />
             <ul className="space-y-0.5">
               {NAV_ITEMS.map((item) => (
                 <li key={item.path}>

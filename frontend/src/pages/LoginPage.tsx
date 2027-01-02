@@ -87,6 +87,10 @@ export default function LoginPage() {
               making informed business decisions.
             </p>
 
+            <p className="login-rule">
+              You must have an existing account before you can sign in.
+            </p>
+
             <form className="login-form" onSubmit={submit} noValidate>
               {notice && (
                 <p role="status" className="login-notice">

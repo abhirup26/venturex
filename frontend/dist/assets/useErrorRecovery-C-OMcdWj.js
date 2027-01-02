@@ -1,1 +1,0 @@
-import{r as o}from"./react-vendor-C-ugTcfd.js";function c(i,e){o.useEffect(()=>{if(!i)return;const t=()=>e(),n=()=>{document.visibilityState==="visible"&&e()};return window.addEventListener("focus",t),document.addEventListener("visibilitychange",n),()=>{window.removeEventListener("focus",t),document.removeEventListener("visibilitychange",n)}},[i,e])}export{c as u};

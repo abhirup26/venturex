@@ -5,6 +5,7 @@ import { ChartTooltip } from "@/components/charts/ChartTooltip";
 import { ChartSkeleton, EmptyPanel, ErrorPanel } from "@/components/common/States";
 import type { CategoryRow } from "@/types/api";
 import { formatINR, formatPercent } from "@/utils/format";
+import { CHART_ANIMATION } from "@/components/charts/chartTheme";
 
 const PALETTE = [
   "#1d4ed8",
@@ -77,6 +78,7 @@ export function CategoryDonutChart({
                   paddingAngle={2}
                   stroke="#ffffff"
                   strokeWidth={2}
+                  {...CHART_ANIMATION}
                 >
                   {data.map((entry, index) => (
                     <Cell
@@ -97,7 +99,7 @@ export function CategoryDonutChart({
             {data.map((entry, index) => (
               <li
                 key={entry.name}
-                className="flex items-center justify-between gap-2 text-[11px]"
+                className="flex items-center justify-between gap-2 text-xs"
               >
                 <span className="flex min-w-0 items-center gap-1.5 text-slate-600">
                   <span

@@ -8,7 +8,7 @@ export function NotificationsPopover() {
   const { loading, items } = useNotifications(filters, true);
 
   return (
-    <div className="absolute right-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-surface shadow-pop max-sm:left-4 max-sm:right-4 max-sm:mt-1 max-sm:w-auto max-sm:max-w-none">
+    <div className="vx-popover absolute right-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-surface shadow-pop max-sm:left-4 max-sm:right-4 max-sm:mt-1 max-sm:w-auto max-sm:max-w-none">
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
         <p className="text-sm font-semibold text-ink-900 dark:text-ink-100">Data notices</p>
         <span className="badge bg-slate-100 text-slate-500">

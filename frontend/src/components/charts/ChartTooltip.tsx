@@ -26,7 +26,7 @@ export function ChartTooltip({
 
   return (
     <div
-      className="shadow-pop rounded-lg border px-3 py-2"
+      className="chart-tooltip min-w-[132px] rounded-lg border px-3 py-2 shadow-pop"
       style={{
         borderColor: theme.tooltipBorder,
         backgroundColor: theme.tooltipSurface,
@@ -45,7 +45,7 @@ export function ChartTooltip({
         {payload.map((entry, index) => (
           <div
             key={`${entry.dataKey ?? index}`}
-            className="flex items-center justify-between gap-4 text-xs"
+            className="flex items-center justify-between gap-5 text-xs"
           >
             <span className="flex items-center gap-1.5" style={{ color: theme.tooltipMuted }}>
               <span
@@ -55,7 +55,7 @@ export function ChartTooltip({
               {entry.name}
             </span>
             <span
-              className="font-semibold tabular-nums"
+              className="font-semibold tabular-nums tracking-tight"
               style={{ color: theme.tooltipText }}
             >
               {typeof entry.value === "number" ? formatter(entry.value) : entry.value}
